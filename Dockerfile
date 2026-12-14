@@ -11,7 +11,7 @@ FROM base AS builder
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
-RUN npm run build
+RUN SCENT_DOCKER_BUILD=1 npm run build
 
 # Запуск в production
 FROM base AS runner

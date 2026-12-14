@@ -6,7 +6,12 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "check:integrity": "node scripts/check-integrity.mjs",
+    "predev": "npm run check:integrity",
+    "prebuild": "npm run check:integrity",
+    "typecheck": "next typegen && tsc --noEmit",
+    "verify": "npm run check:integrity && npm run typecheck && npm run lint && npm run build"
   },
   "dependencies": {
     "next": "16.4.3",
