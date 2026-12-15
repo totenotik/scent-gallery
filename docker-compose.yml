@@ -1,13 +1,14 @@
-version: '3.8'
-
 services:
   scentory-app:
     build: .
     container_name: scentory-app
     restart: always
+    command: ["node", "--import", "./scripts/database-url.mjs", "server.js"]
     environment:
-      - NODE_ENV=production
-      - DATABASE_URL=postgresql://scentory_user:8%mGY76B$N?WuCp@db:5432/scentory_db
+      NODE_ENV: production
+      DB_USER: ${DB_USER:?DB_USER is required}
+      DB_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD is required}
+      DB_NAME: ${DB_NAME:?DB_NAME is required}
     networks:
       - scentory-internal
       - souwers-feedback-server_feedback # Подключаемся к сети старого Caddy!
@@ -17,9 +18,9 @@ services:
     container_name: scentory-db
     restart: always
     environment:
-      POSTGRES_USER: scentory_user
-      POSTGRES_PASSWORD: 8%mGY76B$N?WuCp
-      POSTGRES_DB: scentory_db
+      POSTGRES_USER: ${DB_USER:?DB_USER is required}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?DB_PASSWORD is required}
+      POSTGRES_DB: ${DB_NAME:?DB_NAME is required}
     volumes:
       - scentory_pgdata:/var/lib/postgresql/data
     networks:

@@ -25,6 +25,8 @@ COPY --from=builder /app/public ./public
 COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
 COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
 
+COPY --from=builder /app/scripts/database-url.mjs ./scripts/database-url.mjs
+
 USER nextjs
 EXPOSE 3000
 ENV PORT 3000
