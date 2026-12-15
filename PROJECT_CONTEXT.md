@@ -11,3 +11,7 @@
 ## PostgreSQL в Compose
 
 Оба сервиса получают обязательные DB_USER, DB_PASSWORD и DB_NAME из окружения Compose или локального .env. Для db они сопоставлены с POSTGRES_USER, POSTGRES_PASSWORD и POSTGRES_DB. Перед запуском server.js Node загружает scripts/database-url.mjs и формирует DATABASE_URL для db на порту 5432 с кодированием компонентов URI. Сборка Next.js не требует доступа к базе или её пароля.
+
+## Эксплуатация
+
+Рабочий сайт https://scentory.ru/ размещён в Selectel. Подтверждённое состояние Brenda, границы резервного копирования и восстановление описаны в [OPERATIONS.md](OPERATIONS.md). При работе с инфраструктурой прочитать этот документ и [RECOVERY.md](RECOVERY.md).

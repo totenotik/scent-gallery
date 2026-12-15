@@ -9,6 +9,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 <!-- END:nextjs-agent-rules -->
 
 ## Работа с scent-gallery
+- Перед работой с рабочим сервером прочитай OPERATIONS.md. Не путай локальную копию Codex с сервером Selectel.
 
 - Начинай с чтения AGENTS.md, PROJECT_CONTEXT.md, PROGRESS.md, TODO.md, RECOVERY.md, CHANGELOG.md и README.md. Проверь ветку и изменения через `git status -sb`, текущий коммит через `git log -1 --oneline`.
 - До записи проверь наличие и размеры основных файлов, выполни `node scripts/check-integrity.mjs`. При неожиданно пустых или отсутствующих файлах останови запись и проведи диагностику по RECOVERY.md. При отсутствии .git в рабочей копии выясни причину.
