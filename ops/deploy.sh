@@ -1,0 +1,116 @@
+#!/bin/bash
+# Install outside the checkout. Run from the production repository as root.
+set -Eeuo pipefail
+umask 077
+state=/var/lib/scentory-deploy
+backup=/usr/local/sbin/scentory-backup.sh
+app=scentory-app
+image=scent-gallery-scentory-app:latest
+previous=scentory-rollback:previous
+compose=(docker compose --project-name scent-gallery --env-file .env -f docker-compose.yml)
+
+fail() { echo "$*" >&2; exit 1; }
+clean_main() {
+  [[ $(git branch --show-current) == main && -z $(git status --porcelain --untracked-files=all) ]] &&
+    git diff --quiet && git diff --cached --quiet
+}
+current_verified() {
+  git fetch --quiet --no-tags origin refs/heads/main:refs/remotes/origin/main \
+    refs/heads/deploy/verified:refs/remotes/origin/deploy/verified || return 1
+  [[ $(git rev-parse origin/main) == "$target" && $(git rev-parse origin/deploy/verified) == "$target" ]]
+}
+probe() {
+  local container=$1 attempt
+  for attempt in {1..15}; do
+    if docker exec "$container" node -e '
+      fetch("http://" + (process.env.HOSTNAME || "127.0.0.1") + ":3000/", {signal: AbortSignal.timeout(3000), redirect:"manual"})
+        .then(async r => { if (r.status !== 200 || !(await r.text()).includes("<main")) process.exit(1) })
+        .catch(() => process.exit(1))' 2>/dev/null; then return 0; fi
+    sleep 2
+  done
+  return 1
+}
+site() {
+  curl -fsS --max-time 10 --retry 2 --retry-delay 2 https://scentory.ru/ | grep -F '<main' >/dev/null
+}
+activate() {
+  local expected
+  expected=$(docker image inspect -f '{{.Id}}' "$1") && [[ -n $expected ]] &&
+    docker image tag "$1" "$image" &&
+    "${compose[@]}" up -d --no-deps --no-build --pull never --force-recreate "$app" &&
+    [[ $(docker inspect -f '{{.Image}}' "$app") == "$expected" ]] &&
+    probe "$app" && site
+}
+
+install -d -m 700 "$state"
+exec 9>"$state/lock"
+flock -n 9 || exit 0
+clean_main || fail 'Expected a clean main branch'
+old=$(git rev-parse HEAD)
+target=$(git ls-remote --exit-code origin refs/heads/main | cut -f1)
+[[ $target =~ ^[0-9a-f]{40}$ ]] || fail 'Invalid main SHA'
+[[ ! -e $state/pending ]] || fail 'Interrupted deployment. Inspect pending state before resuming.'
+if [[ ${1:-} == --check ]]; then
+  current_verified || fail 'main is not verified'
+  [[ $old == "$target" ]] || fail 'Verify initial server checkout first'
+  [[ -x $backup && $(stat -c '%u:%a' .env) == 0:600 && ! -L .env ]] || fail 'Check backups and .env'
+  "${compose[@]}" config --quiet
+  probe "$app" && site || fail 'Health check failed'
+  echo "Ready: $target"
+  exit 0
+fi
+[[ $# == 0 ]] || fail 'Unknown option'
+[[ $old != "$target" ]] || exit 0
+if [[ -f $state/failed && $(cat "$state/failed") == "$target" ]]; then exit 0; fi
+current_verified || { echo 'Waiting for Verify'; exit 0; }
+git merge-base --is-ancestor "$old" "$target" || fail 'Not a fast-forward'
+# Host configuration, service definitions and persistent data changes need review.
+git diff --quiet "$old" "$target" -- . ':!app/**' ':!components/**' ':!public/**' \
+  ':!package.json' ':!package-lock.json' ':(exclude,top,glob)*.md' || fail 'Infrastructure change requires manual deployment'
+[[ $(stat -c '%u:%a' .env) == 0:600 && ! -L .env ]] || fail 'Check .env owner and mode'
+"${compose[@]}" config --quiet
+if git diff --quiet "$old" "$target" -- . ':(exclude,top,glob)*.md'; then
+  git merge --ff-only "$target"
+  exit 0
+fi
+
+running=$(docker inspect -f '{{.Image}}' "$app")
+probe "$app" && site || fail 'Existing site unhealthy'
+candidate="scentory-candidate:$target"
+trial="scentory-check-${target:0:12}-$$"
+cleanup() {
+  local rc=$?
+  trap - EXIT INT TERM
+  if [[ -f $state/pending && $(git rev-parse HEAD) == "$old" ]]; then
+    echo "Rolling back to $old" >&2
+    if activate "$previous"; then
+      rm -f "$state/pending"
+      echo 'Rollback verified' >&2
+    else
+      echo 'URGENT: check rollback and public site' >&2
+    fi
+    rc=1
+  fi
+  docker container rm -f "$trial" >/dev/null 2>&1 || true
+  docker image rm "$candidate" >/dev/null 2>&1 || true
+  if (( rc != 0 )); then echo "$target" > "$state/failed"; fi
+  exit "$rc"
+}
+trap cleanup EXIT
+trap 'exit 1' INT TERM
+# Only tracked files, no server secrets or checkout metadata in the build context.
+git archive "$target" | docker build -t "$candidate" -
+docker run -d --network none --name "$trial" -e HOSTNAME=127.0.0.1 \
+  -e DB_USER=test -e DB_PASSWORD=test -e DB_NAME=test "$candidate" \
+  node --import ./scripts/database-url.mjs server.js >/dev/null
+probe "$trial" || fail 'Candidate failed'
+"$backup"
+current_verified || fail 'Target changed during build'
+clean_main && [[ $(git rev-parse HEAD) == "$old" ]] || fail 'Checkout changed'
+[[ $(docker inspect -f '{{.Image}}' "$app") == "$running" ]] || fail 'Container changed'
+docker image tag "$running" "$previous"
+printf '%s %s\n' "$old" "$target" > "$state/pending"
+activate "$candidate" || fail 'Deployment failed health checks'
+git merge --ff-only "$target"
+rm -f "$state/pending" "$state/failed"
+echo "Published $target"
