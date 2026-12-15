@@ -18,3 +18,24 @@ jobs:
       - run: node scripts/check-integrity.mjs
       - run: npm ci
       - run: npm run verify
+      - name: Test release and rollback with isolated fixtures
+        run: bash ops/test-deploy.sh
+
+  publish-ref:
+    needs: verify
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Advance verified branch only for the current main
+        run: |
+          set -euo pipefail
+          main=$(git ls-remote --exit-code origin refs/heads/main | cut -f1)
+          if [[ "$main" == "$GITHUB_SHA" ]]; then
+            git push origin "$GITHUB_SHA:refs/heads/deploy/verified"
+          fi

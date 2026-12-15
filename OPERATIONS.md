@@ -33,3 +33,56 @@ Rclone использует закрытый файл `/opt/scentory/rclone.conf
 2. Скачать нужный архив через личную учётную запись владельца. На доверенном компьютере расшифровать age 1.4.0 в закрытый каталог. Проверить состав архива, распаковать и сверить все три хеша SHA-256 с SHA256SUMS. Для первой облачной копии это проверено в памяти. Внутренний config.tar.gz содержит секреты.
 3. Для репетиции использовать отдельный PostgreSQL 15 без подключения рабочего тома или производственной сети. Восстановить database.dump через pg_restore с остановкой при ошибке в пустую тестовую БД. Проверить схемы, таблицы и контрольные данные. Зафиксировать результат. Проверка читаемости дампа не заменяет эту репетицию.
 4. Для восстановления сервера отдельно потребуются инфраструктурные настройки Caddy, доступ к GitHub, конфигурация резервирования и новые учётные данные S3. Архив приложения их не содержит. До переключения проверить версию из commit.txt, совместимость схемы и работоспособность сайта.
+
+## Автоматическая публикация
+
+После успешного Verify для push в main отдельная задача GitHub Actions с правом contents:write продвигает ветку `deploy/verified` без force. PR не запускает эту задачу. Не отправлять коммиты в эту ветку вручную. Ограничить запись в main и служебную ветку доверенными участниками. Не передавать GitHub ключи SSH сервера. Для чтения GitHub на Brenda нужен неинтерактивный доступ к origin с правами чтения.
+
+Таймер на Brenda каждые пять минут сверяет SHA обеих веток. Разрешены только fast-forward, чистая main и изменения приложения в app, components, public, манифестах npm и корневых Markdown. Для одних документов нет пересборки. Смена Compose, Dockerfile, схемы БД, служб и других файлов требует ручной проверки. Код приложения получает доступ к переменным БД, поэтому обязательна проверка кода до слияния.
+
+Сборка идёт из git archive. Проверка нового образа запускается без сети с тестовыми переменными. Перед переключением создаётся локальная копия. Сервис заменяет только scentory-app, затем проверяет ID образа, HTML внутри контейнера и HTTPS на публичном домене. Краткий перерыв возможен. Приложение должно возвращать на / статус 200 и элемент main. Проверка сайта не подтверждает работоспособность БД.
+
+### Первое включение на Brenda под root
+
+Сначала сверить исходное состояние, резервные копии и точный SHA после Verify. Требуется отдельное выполнение на сервере. Слияние PR само по себе таймер не включает. Для начального перехода с 1191c1c допустимы только документы, workflow и ops. При других изменениях остановиться.
+
+```bash
+cd /root/scent-gallery
+git status -sb
+GIT_TERMINAL_PROMPT=0 git fetch origin main deploy/verified
+git ls-remote origin refs/heads/main refs/heads/deploy/verified
+git diff --name-status HEAD origin/main
+```
+
+После сверки задать SHA проверенного коммита переменной RELEASE. Не копировать в /usr/local/sbin файлы из непроверенного коммита.
+
+```bash
+(
+  set -eu
+  test "$(git branch --show-current)" = main
+  test -z "$(git status --porcelain)"
+  test "$(git rev-parse origin/main)" = "${RELEASE:?}"
+  test "$(git rev-parse origin/deploy/verified)" = "$RELEASE"
+  git merge --ff-only "$RELEASE"
+  install -m 700 ops/deploy.sh /usr/local/sbin/scentory-deploy
+  install -m 644 ops/scentory-deploy.{service,timer} /etc/systemd/system/
+  systemd-analyze verify /etc/systemd/system/scentory-deploy.{service,timer}
+  systemctl daemon-reload
+  GIT_TERMINAL_PROMPT=0 /usr/local/sbin/scentory-deploy --check
+  systemctl enable --now scentory-deploy.timer
+  systemctl list-timers --all scentory-deploy.timer
+)
+```
+
+Проверить журнал через `journalctl -u scentory-deploy.service -n 50 --no-pager`. Первый реальный выпуск проверить вручную. Следить за местом через df и docker system df. Автоочистки образов нет.
+
+### Остановка и откат
+
+- Остановить новые запуски через `systemctl disable --now scentory-deploy.timer`. Проверить состояние службы, не прерывать текущую замену контейнера.
+- До переключения ошибка оставляет приложение в работе. При ошибке после начала замены служба пытается вернуть образ `scentory-rollback:previous` и повторяет проверки. До успешной проверки рабочая копия остаётся на старом коммите. Данные и миграции автоматически не откатываются.
+- Файл `/var/lib/scentory-deploy/failed` блокирует повтор того же неудачного SHA. После устранения причины выпустить исправление либо перенести маркер в отдельный архив и повторить запуск службы.
+- Файл pending в том же каталоге указывает на незавершённое переключение. Сверить записанные SHA, HEAD и ID образа. Если HEAD остался на старой версии, проверить тег previous и при необходимости восстановить его командами ниже из корня проекта. Только после проверки контейнера и сайта убрать pending и заблокировать повтор неудачного SHA. Для уже опубликованной версии подготовить исправление через GitHub.
+  ```bash
+  docker image tag scentory-rollback:previous scent-gallery-scentory-app:latest &&
+    docker compose -p scent-gallery --env-file .env -f docker-compose.yml up -d --no-deps --no-build --pull never --force-recreate scentory-app
+  ```

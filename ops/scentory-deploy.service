@@ -1,0 +1,14 @@
+[Unit]
+Description=Publish verified scent-gallery main
+After=network-online.target docker.service
+Wants=network-online.target
+ConditionPathExists=/root/scent-gallery/.env
+
+[Service]
+Type=oneshot
+WorkingDirectory=/root/scent-gallery
+Environment=HOME=/root GIT_TERMINAL_PROMPT=0
+UMask=0077
+ExecStart=/usr/local/sbin/scentory-deploy
+TimeoutStartSec=45min
+TimeoutStopSec=150s
