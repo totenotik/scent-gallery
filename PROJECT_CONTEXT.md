@@ -7,3 +7,7 @@
 - `next.config.ts` задаёт standalone для Docker, cacheComponents, partialPrefetching и agentFeedback. Dockerfile собирает проект на Node 20 Alpine и запускает server.js на порту 3000. Compose описывает приложение, PostgreSQL 15, том данных и внешнюю сеть. Код страницы не обращается к БД.
 - TypeScript 5 работает в строгом режиме. Типы маршрутов для LayoutProps генерирует Next.js. ESLint 9 использует конфигурации Next.js для TypeScript и Core Web Vitals.
 - npm фиксирует дерево зависимостей в package-lock.json. Скрипт в `scripts/` проверяет рабочие файлы до запуска и сборки. GitHub Actions в `.github/workflows/` запускает проверки на Node 24.
+
+## PostgreSQL в Compose
+
+Оба сервиса получают обязательные DB_USER, DB_PASSWORD и DB_NAME из окружения Compose или локального .env. Для db они сопоставлены с POSTGRES_USER, POSTGRES_PASSWORD и POSTGRES_DB. Перед запуском server.js Node загружает scripts/database-url.mjs и формирует DATABASE_URL для db на порту 5432 с кодированием компонентов URI. Сборка Next.js не требует доступа к базе или её пароля.
