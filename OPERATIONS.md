@@ -86,3 +86,11 @@ git diff --name-status HEAD origin/main
   docker image tag scentory-rollback:previous scent-gallery-scentory-app:latest &&
     docker compose -p scent-gallery --env-file .env -f docker-compose.yml up -d --no-deps --no-build --pull never --force-recreate scentory-app
   ```
+
+## Защита приложения Scentory
+
+Изменения next.config.ts, Dockerfile и docker-compose.yml требуют ручного выпуска. Автопубликация остановится до обновления рабочей копии. До слияния согласуйте окно выпуска, сохраните прежний образ и Compose для отката. При переключении пересоздавайте только scentory-app с --no-deps. Сеть и Caddy общие с другим проектом.
+
+Проверяйте production-сборку командой `node ops/check-headers.mjs http://127.0.0.1:3000`. После выпуска повторите с `https://scentory.ru`. Для контейнера проверьте `docker exec scentory-app grep -E '^(CapEff|CapBnd|NoNewPrivs):' /proc/1/status`. Ожидаются нулевые маски и NoNewPrivs равный 1.
+
+HSTS действует сутки для текущего хоста. CSP допускает встроенные скрипты и стили статической страницы Next.js. Перед подключением внешних ресурсов, форм оплаты или виджетов проверьте их в браузере и разрешите только нужные источники. Для строгой политики с одноразовыми значениями nonce потребуется пересмотреть статический рендеринг.
