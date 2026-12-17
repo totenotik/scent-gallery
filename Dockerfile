@@ -26,6 +26,7 @@ COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
 COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
 
 COPY --from=builder /app/scripts/database-url.mjs ./scripts/database-url.mjs
+RUN chmod 0555 ./scripts && chmod 0444 ./scripts/database-url.mjs && chmod -R a=rX ./public
 
 USER nextjs
 EXPOSE 3000

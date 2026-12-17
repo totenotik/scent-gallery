@@ -2,6 +2,10 @@ services:
   scentory-app:
     build: .
     container_name: scentory-app
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
     restart: always
     command: ["node", "--import", "./scripts/database-url.mjs", "server.js"]
     environment:
