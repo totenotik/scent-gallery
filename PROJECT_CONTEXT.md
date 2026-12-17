@@ -10,7 +10,7 @@
 
 ## PostgreSQL в Compose
 
-Оба сервиса получают обязательные DB_USER, DB_PASSWORD и DB_NAME из окружения Compose или локального .env. Для db они сопоставлены с POSTGRES_USER, POSTGRES_PASSWORD и POSTGRES_DB. Перед запуском server.js Node загружает scripts/database-url.mjs и формирует DATABASE_URL для db на порту 5432 с кодированием компонентов URI. Сборка Next.js не требует доступа к базе или её пароля.
+Сервис db получает DB_USER, DB_PASSWORD и DB_NAME как POSTGRES_USER, POSTGRES_PASSWORD и POSTGRES_DB. Для scentory-app Compose задаёт DB_USER=scentory_app, берёт DB_PASSWORD из обязательного APP_DB_PASSWORD и передаёт DB_NAME. Порядок раздельной настройки ролей описан в OPERATIONS.md. Перед запуском server.js Node загружает scripts/database-url.mjs и формирует DATABASE_URL для db на порту 5432 с кодированием компонентов URI. Сборка Next.js не требует доступа к базе или её пароля.
 
 ## Эксплуатация
 
