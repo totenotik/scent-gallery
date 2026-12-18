@@ -31,6 +31,14 @@ const item = z.object({
     .max(100),
 });
 export const schema = z.object({
+  banners: z
+    .object({
+      winter: z.uuid().optional(),
+      hit: z.uuid().optional(),
+      header: z.uuid().optional(),
+      logo: z.uuid().optional(),
+    })
+    .default({}),
   revision: z.int().nonnegative(),
   pages: z
     .array(z.object({ ...common, path: z.enum(["/", "/candlescience"]) }))
@@ -43,6 +51,7 @@ export type Product = Catalog["products"][number];
 export type PageData = Catalog["pages"][number];
 export const initial: Catalog = {
   revision: 0,
+  banners: {},
   products: [],
   sections: [
     { id: "cs", name: "CandleScience" },

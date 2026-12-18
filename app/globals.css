@@ -1,1 +1,13 @@
 @import "tailwindcss";
+:root {
+  --plum: #302637;
+  --terracotta: #BE5938;
+  --warm: #F7F5F0;
+  --sand: #E7DCD1;
+  --graphite: #252525;
+}
+body:has(.oil) { background:var(--warm); }
+.oil, .shop p {color:var(--graphite)}
+.oil h1, .oil a, .shop h2 {color:var(--plum)}
+.oil div, .shop .grid a {border-color:var(--sand)}
+.shop :focus-visible, .oil :focus-visible {outline: 2px solid var(--terracotta);outline-offset:2px}

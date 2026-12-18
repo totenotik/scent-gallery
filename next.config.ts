@@ -34,6 +34,7 @@ const nextConfig: NextConfig = {
     }];
   },
   experimental: {
+    serverActions: {bodySizeLimit:"9mb"},
     agentFeedback: true,
   },
   turbopack: {

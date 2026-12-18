@@ -6,6 +6,7 @@ export async function GET(_: Request, { params }: RouteContext<"/media/[id]">) {
   if (!/^[a-f0-9-]{36}$/.test(id)) return new Response(null, { status: 404 });
   const data = read();
   if (
+    !Object.values(data.banners).includes(id) &&
     !data.pages.some((p) => p.cover === id) &&
     !data.products.some((p) => p.visible && p.cover === id) &&
     !(await owner())

@@ -5,7 +5,9 @@ import { type Product, money, pathOf } from "@/lib/catalog";
 export async function listing(index: 0 | 1) {
   await connection();
   const db = catalog();
+
   return {
+    banners: db.banners,
     page: db.pages[index],
     products: db.products.filter(
       (p) => p.visible && (!index || p.sections.includes("cs")),

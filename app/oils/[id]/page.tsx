@@ -14,7 +14,7 @@ export async function generateMetadata(props: PageProps<"/oils/[id]">) {
 export default async function Oil(props: PageProps<"/oils/[id]">) {
   const p = await get(props);
   return (
-    <main className="mx-auto max-w-3xl p-8">
+    <main className="oil mx-auto max-w-3xl p-8">
       <Link href="/">← SCENTORY</Link>
       <h1 className="text-3xl font-bold my-8">{p.name}</h1>
       {cover(p.cover)}

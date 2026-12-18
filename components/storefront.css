@@ -1,0 +1,190 @@
+.shop {
+  background: var(--warm);
+  color: var(--plum);
+  font:
+    600 clamp(14px, 1.32vw, 24px)/1.4 Manrope,
+    Arial,
+    sans-serif;
+  min-height: 100vh;
+  overflow-wrap: anywhere;
+}
+.shop header,
+.shop nav,
+.shop form,
+.shop summary,
+.shop form button {
+  display: flex;
+  align-items: center;
+}
+.shop header {
+  position: relative;
+  padding: 0 3.55%;
+  height: clamp(60px, 4.7vw, 100px);
+  gap: 2vw;
+}
+.shop .word {
+  width: 16%;
+  font: bold 2.32vw Arial;
+  letter-spacing: 0.13em;
+}
+.shop img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.shop nav {
+  justify-content: space-between;
+  width: 35%;
+  margin: auto;
+}
+.shop summary,
+.shop button {
+  cursor: pointer;
+  list-style: none;
+}
+.shop summary::-webkit-details-marker {
+  display: none;
+}
+.shop .current,
+.shop summary:hover,
+.shop aside a:hover {
+  color: var(--terracotta);
+}
+.shop .current {
+  border-bottom: 2px solid;
+  padding-block: 0.48em;
+}
+.shop form {
+  width: 26%;
+  border: 1px solid var(--sand);
+  border-radius: 6px;
+  padding: 0.35em 0.65em;
+  gap: 0.65em;
+  font-size: 0.92em;
+}
+.shop input {
+  min-width: 0;
+  width: 100%;
+}
+.shop input::placeholder {
+  color: var(--graphite);
+}
+.shop svg {
+  width: 1.55em;
+  height: 1.55em;
+  stroke-width: 1.5;
+}
+.shop form svg {
+  width: 1.25em;
+}
+.shop aside {
+  position: absolute;
+  right: 3%;
+  top: 100%;
+  z-index: 2;
+  background: var(--warm);
+  box-shadow: 0 5px 25px #3212;
+  padding: 1em;
+  width: min(290px, 94%);
+  font-size: 16px;
+  border-radius: 8px;
+}
+.shop nav aside {
+  left: 28%;
+}
+.shop aside a {
+  display: block;
+  padding: 0.5em;
+}
+.shop .hero a,
+.shop .pair a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 4.58;
+  background: var(--sand);
+  font-size: 2.5vw;
+}
+.shop .hero img,
+.shop .pair img {
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 54%;
+  position: absolute;
+  inset: 0;
+}
+.shop .pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 0.68vw;
+  gap: 0.68vw;
+}
+.shop .pair a {
+  aspect-ratio: 4.4;
+  border-radius: 5px;
+  background: var(--plum);
+  color: var(--warm);
+  font-size: 2vw;
+}
+.shop .hero a,
+.shop .pair a {
+  position: relative;
+  overflow: hidden;
+}
+.shop .results,
+.shop .brandIntro {
+  max-width: 1280px;
+  margin: auto;
+  padding: 2vw 4vw;
+}
+.shop .brandIntro h1 {
+  width: min(300px, 75%);
+  margin: 0 auto 1em;
+  text-align: center;
+}
+.shop .brandIntro p {
+  text-align: center;
+  margin-top: 1em;
+}
+.shop .results h1,
+.shop .brandIntro h1 {
+  font-size: 1.7em;
+}
+@media (max-width: 850px) {
+  .shop header {
+    height: auto;
+    flex-wrap: wrap;
+    padding: 10px 4%;
+    gap: 10px 4%;
+  }
+  .shop .word {
+    width: 40%;
+    margin-right: auto;
+    font-size: 5.5vw;
+  }
+  .shop nav,
+  .shop form {
+    width: 100%;
+    order: 1;
+  }
+  .shop nav aside {
+    left: 3%;
+  }
+  .shop input {
+    font-size: 16px;
+  }
+  .shop .hero a,
+  .shop .pair a {
+    aspect-ratio: 3;
+    font-size: 4vw;
+  }
+  .shop .pair {
+    grid-template-columns: 1fr;
+    gap: 8px;
+    padding: 8px;
+  }
+  .shop .brandIntro,
+  .shop .results {
+    padding: 18px;
+  }
+}

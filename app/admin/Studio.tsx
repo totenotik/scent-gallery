@@ -214,14 +214,18 @@ export default function Studio({ initial }: { initial: Catalog }) {
       </header>
       <main>
         <div className="crumb">
-          scentory.ru <ChevronRight /> Кабинет владельца{" "}
-          <span>Локальная версия</span>
+          scentory.ru <ChevronRight /> Кабинет владельца <span>SCENTORY</span>
         </div>
         <div className="line">
           <h1>
             {products ? "Товары" : "Страницы сайта"}{" "}
             <sup>{products ? rows.length : db.pages.length}</sup>
           </h1>
+          {!products && (
+            <a className="primary" href="/admin/banners">
+              Баннеры
+            </a>
+          )}
           {products && (
             <button className="primary" onClick={() => open(blank(section))}>
               <Plus />
@@ -597,7 +601,7 @@ export default function Studio({ initial }: { initial: Catalog }) {
                         checked={product.visible}
                         onChange={(e) => change({ visible: e.target.checked })}
                       />
-                      Показывать на локальной витрине
+                      Показывать на витрине
                     </label>
                     <button
                       type="button"
