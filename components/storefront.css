@@ -341,12 +341,11 @@ html:has(.stickyNav){scroll-padding-top:80px}
 .selections button:last-child{background:none;color:#963e25}
 .selections svg{width:14px;height:14px}
 .catalogSplit{display:grid;grid-template-columns:212px minmax(0,1fr);gap:20px;align-items:start}
-.filters{font-size:13px;max-height:calc(100dvh - 100px);position:sticky;top:80px;overflow:auto;scrollbar-width:thin;padding-right:6px}
+.filters{font-size:13px;padding-right:6px}
 .filters details{border-top:1px solid var(--sand);padding-bottom:10px}
 .filters summary{font-size:15px;justify-content:space-between;font-weight:700;padding:10px 0}
 .filters summary:after{content:"+";color:#963e25}
 .filters [open] summary:after{content:"−"}
-.filters .choices{max-height:228px;overflow:auto;scrollbar-width:thin}
 .filters label{min-height:37px;cursor:pointer;gap:6px;padding-right:4px}
 .filters label:has(:disabled){opacity:.55;cursor:default}
 .filters label:has(:checked),.filters label:hover{color:#943b1e}
@@ -365,14 +364,6 @@ html:has(.stickyNav){scroll-padding-top:80px}
 .cardPacks{container-type:inline-size}
 .cardPacks .packOptions{gap:3px}
 .cardPacks .packOptions button{flex-basis:33px;font-size:11px;padding:0;white-space:nowrap}
-@container(max-width:205px){
-.cardTotal .coverBasket b{display:none}
-.cardTotal .coverBasket{min-width:34px;padding:4px}
-}
-@container(max-width:158px){
-.cardTotal .coverBasket{order:1;width:100%}
-.cardTotal .coverBasket b{display:block}
-}
 [data-view=compact] .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
 [data-view=compact] .listingCard{display:grid;grid-template-columns:minmax(0,1fr) 32%;grid-template-rows:auto 1fr auto;column-gap:10px}
 [data-view=compact] .coverLink{display:contents}
@@ -382,7 +373,6 @@ html:has(.stickyNav){scroll-padding-top:80px}
 [data-view=compact] .traitTabs button{font-size:12px;min-height:30px}
 [data-view=compact] .traitValues span{font-size:11px;padding:3px 6px}
 @media(max-width:1150px){
-.filters{top:128px;max-height:calc(100dvh - 145px)}
 html:has(.stickyNav){scroll-padding-top:130px}
 [data-view=compact] .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
@@ -416,3 +406,53 @@ html:has(.stickyNav){scroll-padding-top:145px}
 @container(max-width:154px){
 .cardPacks .packOptions button{flex-basis:28%}
 }
+
+.shop .catalogMenu aside {left:20%;max-height:calc(100dvh - 150px);overflow:auto}
+.collectionTiles {
+ display:grid;grid-template-columns:30% repeat(2,minmax(0,1fr));gap:clamp(8px,1vw,14px);
+ grid-template-rows:repeat(3,minmax(0,1fr));aspect-ratio:2.17;
+ margin:14px auto 26px;width:94%;
+}
+.collectionTiles a {
+ display:flex;align-items:center;position:relative;isolation:isolate;overflow:hidden;
+ background:var(--plum);color:white;border-radius:12px;padding:0 7%;
+ font-size:clamp(19px,2.1vw,30px);letter-spacing:-.03em;
+}
+.collectionTiles a:first-child{grid-row:span 3;align-items:flex-start;padding-top:20%;font-size:clamp(21px,2.65vw,38px);line-height:1.16}
+.collectionTiles strong{font-weight:700;text-shadow:0 1px 9px #24142055}
+.collectionTiles span,.collectionTiles a::before{position:absolute;inset:0;z-index:-2;background:center / cover}
+.collectionTiles a::before{content:"";z-index:-1;background:linear-gradient(90deg,#150c1b91,transparent 85%)}
+.collectionTiles a:first-child::before{background:linear-gradient(155deg,#1d0a2180,transparent 70%)}
+.shop .collectionTiles svg{position:absolute;width:22px;height:22px;right:13px;top:13px;filter:drop-shadow(0 1px 4px #302637)}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ .collectionTiles span{transition:transform .4s ease}
+ .collectionTiles a:hover span{transform:scale(1.055)}
+}
+.filters .moreOptions {width:100%;margin:7px 0 2px;padding:8px 6px;border-radius:10px;background:#eee6de;color:var(--plum)}
+.filters .moreOptions:hover{background:var(--sand)}
+.filters label i{height:28px;width:28px}
+.cardTotal{display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto;gap:2px 6px}
+.cardTotal strong{font-size:21px}
+.cardTotal>span{font-size:12px;color:#625a63;grid-row:2}
+.cardTotal .coverBasket{grid-row:1/3;grid-column:2;min-height:42px;padding:8px 13px;border-radius:24px;font-size:13px}
+.cardTotal .coverBasket svg{display:none}
+@container(max-width:185px){
+ .cardTotal .coverBasket{min-height:36px;font-size:11px;padding:6px 9px}
+ .cardTotal strong{font-size:16px}
+ .cardTotal>span{font-size:10px}
+ .cardTotal{column-gap:2px}
+}
+@container(max-width:139px){
+ .cardTotal .coverBasket{padding:5px 7px;font-size:10px}
+ .cardTotal strong{font-size:14px}
+}
+@media(max-width:850px){
+ .shop .catalogMenu aside{left:3%}
+ .collectionTiles{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:1.45fr repeat(3,1fr);aspect-ratio: .94}
+ .collectionTiles a{font-size:clamp(16px,4.2vw,24px)}
+ .collectionTiles a:first-child{grid-area:1/1/2/3;padding:0 5%;align-items:center;font-size:clamp(20px,5.5vw,32px)}
+ .collectionTiles a:first-child strong{max-width:54%}
+ .collectionTiles a:first-child span{background-position:center 67%}
+ .shop .collectionTiles svg{width:16px;height:16px;right:6px;top:6px}
+}
+.cardTotal .coverBasket span{right:0;top:-10px}

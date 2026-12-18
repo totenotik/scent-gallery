@@ -4,7 +4,7 @@ export const metadata = {
   description:
     "Как сообщить о браке, оформить возврат товара и получить деньги за заказ.",
 };
-const support = <a href="mailto:totenot.ru@yandex.ru">totenot.ru@yandex.ru</a>;
+const support = <a href="mailto:souwers.ru@yandex.ru">souwers.ru@yandex.ru</a>;
 export default function HelpReturn() {
   return (
     <InfoPage title="Условия возврата товара">
@@ -102,7 +102,7 @@ export default function HelpReturn() {
         <ol>
           <li>
             Отправьте фото товара в оригинальной упаковке на{" "}
-            <a href="mailto:souwers.ru@yandex.ru">souwers.ru@yandex.ru</a>.
+            {support}.
             Укажите номер заказа и причину возврата.
           </li>
           <li>

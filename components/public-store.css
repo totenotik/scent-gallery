@@ -252,3 +252,5 @@ body:has(.storeBasket[open]) {
 .storeBasket .shipping .pvzResults button{display:block;color:var(--plum);text-align:left;background:var(--warm);width:100%;margin-bottom:4px}
 .pvzResults{max-height:180px;overflow:auto}
 .pickupInfo{display:grid;gap:6px}
+.footWord img {width:196px;height:auto;max-width:100%;display:block;background:var(--warm);padding:7px 10px;border-radius:6px}
+.footWord:has(img)::after {display:none}
