@@ -230,6 +230,8 @@ try {
       const button = p.locator(".weights button").nth(i);
       await button.click();
       assert.equal(await button.getAttribute("aria-pressed"), "true");
+      assert.equal(await button.evaluate(el => getComputedStyle(el).backgroundColor), "rgb(237, 230, 242)");
+      assert.equal(await p.locator(".weights button[aria-pressed=false]").first().evaluate(el => getComputedStyle(el).backgroundColor), "rgb(255, 255, 255)");
       assert.equal(await p.locator(".unitPrice").innerText(), ["17,5", "15", "", "", "11,67"][i]+" ₽ / г");
       assert.equal(await p.locator(".packPrice span").innerText(), "За "+oak.variants[i].mg/1000+" г");
     }
