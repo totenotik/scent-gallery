@@ -233,3 +233,22 @@ body:has(.storeBasket[open]) {
   text-align:center;
   font:500 14px/1.4 Arial,sans-serif;
 }
+.storeBasket.orderDrawer {width:min(100%,560px);padding:0 clamp(14px,4vw,28px) 28px}
+.orderDrawer .basketTop {position:sticky;top:0;background:var(--warm);padding:16px 0;z-index:3}
+.shipping{display:grid;gap:14px;margin-top:12px;font-size:15px}
+.shipping label,.shipping fieldset{display:grid;gap:6px;min-width:0}
+.shipping input:not([type=checkbox]){background:white;border:1px solid var(--sand);border-radius:11px;width:100%;padding:11px 12px;color:var(--graphite);font-size:16px;min-width:0}
+.shipping input:focus{outline:2px solid var(--terracotta)}
+.shipping fieldset{background:white;border:1px solid var(--sand);border-radius:16px;padding:14px;gap:12px;margin:12px 0}
+.shipping legend{font-weight:bold;font-size:18px}
+.shipping p{font-size:14px;margin:0;color:#645a60}
+.shipping p:empty{display:none}
+.shipping a{color:#973a1b;text-decoration:underline}
+.shipping .ack{display:flex;align-items:flex-start;gap:10px;font-size:14px}
+.shipping .ack input{accent-color:var(--plum);width:18px;height:18px;flex:none}
+.shipping .pickupLinks,.orderAmount{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.shipping .pickupLinks{font-size:14px}
+.storeBasket .shipping button:not(.basketBack){width:auto;height:auto;min-height:40px;padding:8px 14px;border-radius:10px;background:var(--plum);color:white}
+.storeBasket .shipping .pvzResults button{display:block;color:var(--plum);text-align:left;background:var(--warm);width:100%;margin-bottom:4px}
+.pvzResults{max-height:180px;overflow:auto}
+.pickupInfo{display:grid;gap:6px}
