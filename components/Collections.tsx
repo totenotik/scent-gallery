@@ -16,7 +16,7 @@ export function Collections() {
       aria-label="Каталог ароматических масел"
     >
       {collections.map(([key, title, href]) => (
-        <a key={key} href={href} data-tile={key}>
+        <a key={key} href={`/candlescience${href.slice(1)}`} data-tile={key}>
           <span
             aria-hidden
             style={{ backgroundImage: "url(/collections/" + key + "-bg.webp)" }}
