@@ -17,7 +17,12 @@ verify(){
 }
 verify
 [[ ! -L .env && $(stat -c '%u:%a' .env) == 0:600 ]]
-[[ ! -e /var/lib/scentory-studio && ! -L /var/lib/scentory-studio ]]
+studio=/var/lib/scentory-studio
+[[ ! -L $studio ]]
+if [[ -e $studio ]]; then
+  [[ -d $studio && $(stat -c '%u:%g:%a' "$studio") == 1001:1001:700 ]]
+  [[ -z $(ls -A "$studio") ]] || { echo "Studio already contains data"; exit 1; }
+fi
 if grep -q SCENT_STUDIO_PASSWORD .env; then exit 1; fi
 current=$(docker inspect -f '{{.Image}}' scentory-app)
 tag=scent-gallery-scentory-app:latest
@@ -27,10 +32,11 @@ backup=$(mktemp -d /root/backups/studio-XXXXXXXX)
 echo "Rollback files: $backup"
 cp .env docker-compose.yml "$backup/"
 git show "$target:docker-compose.yml" > "$backup/new.yml"
+printf 'services:\n  scentory-app:\n    environment:\n      HOSTNAME: "0.0.0.0"\n' > "$backup/listen.yml"
 compose=(docker compose --project-directory "$PWD" -p scent-gallery --env-file .env)
 activate(){
   docker image tag "$1" "$tag" &&
-  "${compose[@]}" -f "$2" up -d --no-deps --no-build --pull never --force-recreate scentory-app
+  "${compose[@]}" -f "$2" -f "$backup/listen.yml" up -d --no-deps --no-build --pull never --force-recreate scentory-app
 }
 probe(){
   for i in {1..25}; do
@@ -55,7 +61,14 @@ trap cleanup EXIT
 trap 'exit 1' INT TERM
 "${compose[@]}" -f "$backup/new.yml" config --quiet
 probe
-git archive "$target" | DOCKER_BUILDKIT=0 docker build --memory 2g --cpu-period 100000 --cpu-quota 140000 -t "$candidate" -
+base=94a3902008d4c20129ea83062348dcc4a11534f4
+if git diff --quiet "$base" "$target" -- . ':!docker-compose.yml' ':!ops/install-studio.sh' ':(exclude,top,glob)*.md' &&
+   [[ $(docker image inspect -f '{{.Id}}' "scentory-studio:$base" 2>/dev/null) == sha256:068ad175e0c5* ]]; then
+  candidate=scentory-studio:$base
+  echo "Using tested studio image"
+else
+  git archive "$target" | DOCKER_BUILDKIT=0 docker build --memory 2g --cpu-period 100000 --cpu-quota 140000 -t "$candidate" -
+fi
 docker run -d --name "$trial" --network none -e HOSTNAME=127.0.0.1 "$candidate" >/dev/null
 for i in {1..20}; do
   if docker exec "$trial" node -e 'fetch("http://127.0.0.1:3000/").then(r=>process.exit(r.ok?0:1))' 2>/dev/null; then break; fi
