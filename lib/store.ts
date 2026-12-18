@@ -51,7 +51,7 @@ export function commit(next: Catalog) {
     ])
   )
     return "ID уже используется";
-  if (!unique(vs.map((v) => v.sku.toUpperCase())))
+  if (!unique(vs.map((v) => v.sku.toUpperCase()).filter(Boolean)))
     return "Артикул должен быть уникальным";
   if (
     !unique(next.sections.map((s) => s.id)) ||
@@ -65,14 +65,21 @@ export function commit(next: Catalog) {
       old.variants.some(
         (v) =>
           !p.variants.some(
-            (x) => x.variant_id === v.variant_id && x.mg === v.mg,
+            (x) => x.variant_id === v.variant_id && (!v.mg || x.mg === v.mg),
           ),
       )
     )
       return "Сохранённые ID и веса менять нельзя";
   }
   for (const p of next.products) {
-    if (!unique(p.variants.map((v) => String(v.mg))))
+    if (
+      p.visible &&
+      (!p.name ||
+        !p.sections.length ||
+        p.variants.some((v) => !v.mg || !v.price || !v.sku))
+    )
+      return "Для витрины заполните название, раздел, вес, цену и артикул. Для черновика снимите отметку видимости.";
+    if (!unique(p.variants.filter((v) => v.mg).map((v) => String(v.mg))))
       return "Укажите разные веса";
     if (p.sections.some((id) => !next.sections.some((s) => s.id === id)))
       return "Выберите раздел";

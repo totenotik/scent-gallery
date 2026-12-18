@@ -1,0 +1,186 @@
+.oil {
+  font:
+    500 16px/1.6 Manrope,
+    sans-serif;
+  padding: 28px clamp(16px, 4vw, 56px) 60px;
+  overflow-wrap: anywhere;
+}
+.oil nav {
+  font-size: 14px;
+  margin-bottom: 32px;
+  color: #6b6165;
+}
+.oil nav a:hover,
+.oil small a {
+  text-decoration: underline;
+}
+.oil .intro,
+.oilGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: clamp(20px, 4vw, 60px);
+}
+.oil .oilPhoto {
+  border-radius: 22px;
+  background: var(--sand);
+  display: grid;
+  place-items: center;
+  align-self: start;
+  aspect-ratio: 1;
+  overflow: hidden;
+  color: var(--terracotta);
+}
+.oilPhoto img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  max-width: none;
+  margin: 0;
+}
+.oil h1 {
+  font-size: clamp(25px, 2.7vw, 38px);
+  font-weight: 700;
+  line-height: 1.26;
+  letter-spacing: -0.03em;
+}
+.oil h2 {
+  color: var(--plum);
+  font-size: 21px;
+  font-weight: 700;
+  margin-bottom: 15px;
+}
+.oilTags {
+  font:
+    500 13px/1.4 Manrope,
+    sans-serif;
+  margin: 18px 0;
+}
+.oilTags div,
+.oil .weights {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+  align-items: center;
+}
+.oilTags small {
+  font-size: 13px;
+  width: 100%;
+  color: #635b5e;
+}
+.oilTags span {
+  padding: 5px 11px;
+  background: #efe6dd;
+  border-radius: 20px;
+  color: var(--plum);
+}
+.oilTags div:nth-child(2) span {
+  background: #fbe9e0;
+  color: #87391e;
+}
+.oil .weights div {
+  display: grid;
+  gap: 3px;
+  min-width: 86px;
+  padding: 10px 14px;
+  border: 1px solid var(--sand);
+  border-radius: 12px;
+  background: white;
+}
+.oil .weights strong {
+  font-size: 13px;
+}
+.oilGrid {
+  grid-template-columns: 1fr 1fr;
+  gap: 22px;
+  margin-top: 30px;
+}
+.oil section {
+  border: 1px solid var(--sand);
+  border-radius: 18px;
+  padding: clamp(16px, 2.3vw, 32px);
+  background: white;
+  margin-bottom: 20px;
+}
+.oil section p {
+  white-space: pre-line;
+}
+.oil .pairLine,
+.oil .pdf {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  border-bottom: 1px solid var(--sand);
+  padding: 10px 0;
+  font-size: 15px;
+}
+.oil .pairLine {
+  justify-content: space-between;
+}
+.oil .pairLine > :last-child {
+  text-align: right;
+  color: #813e28;
+  max-width: 60%;
+}
+.oil .pdf {
+  background: var(--warm);
+  border: 1px solid var(--sand);
+  border-radius: 9px;
+  padding: 0 12px 0 0;
+  margin-top: 12px;
+  overflow: hidden;
+  font-weight: bold;
+}
+.oil .pdf i {
+  padding: 14px;
+  color: white;
+  background: #537b27;
+}
+.oil .pdf.IFRA i {
+  background: #182544;
+}
+.oil .pdf.Allergen i {
+  background: #426d9e;
+}
+.oil .pdf > svg {
+  margin-left: auto;
+}
+.oil .pdf:hover {
+  border-color: var(--terracotta);
+}
+.oil .reed {
+  background: var(--warm);
+  margin-top: 20px;
+  border-radius: 12px;
+  padding: 16px;
+  font-size: 15px;
+}
+.oil summary {
+  cursor: pointer;
+  margin-top: 10px;
+}
+.oil h3 {
+  font-weight: bold;
+  margin-bottom: 5px;
+}
+.oil section small {
+  display: block;
+  color: #61565b;
+  margin-top: 18px;
+}
+@media (max-width: 740px) {
+  .oil .intro,
+  .oilGrid {
+    grid-template-columns: 1fr;
+  }
+  .oilGrid {
+    gap: 0;
+  }
+  .oil .oilPhoto {
+    width: min(100%, 320px);
+    justify-self: center;
+  }
+  .oil .pairLine {
+    font-size: 14px;
+  }
+}

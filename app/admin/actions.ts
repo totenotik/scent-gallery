@@ -1,4 +1,6 @@
 "use server";
+import { isDeepStrictEqual } from "node:util";
+import seed from "@/lib/cs16.json";
 import { read } from "@/lib/store";
 import { slots } from "@/lib/banners";
 import { cookies } from "next/headers";
@@ -35,11 +37,19 @@ export async function logout() {
   (await cookies()).delete("scent_owner");
   redirect("/admin");
 }
-export async function save(data: Catalog, photo?: File, target?: string) {
+export async function save(
+  data: Catalog,
+  photo?: File,
+  target?: string,
+  baseline?: Catalog["products"][number],
+) {
   if (!(await owner())) return { error: "Войдите в кабинет заново" };
   const result = schema.safeParse(data);
   if (!result.success)
-    return { error: "Проверьте название, раздел, артикул, вес и цену" };
+    return {
+      error:
+        "Проверьте поля карточки. Ссылки должны начинаться с https://, а диапазоны — идти от меньшего к большему (до 100%).",
+    };
   const next = result.data;
   try {
     if (photo) {
@@ -68,6 +78,22 @@ export async function save(data: Catalog, photo?: File, target?: string) {
           .toBuffer(),
         { mode: 0o600 },
       );
+    }
+    const current = read();
+    if (current.revision !== next.revision) {
+      const changed = next.products.find((x) => x.product_id === target);
+      const existing = current.products.find((x) => x.product_id === target);
+      if (!changed || !isDeepStrictEqual(existing, baseline))
+        return {
+          error:
+            "Эта запись изменилась в другой вкладке. Ваши поля сохранены в форме. Сверьте обе версии перед повтором.",
+        };
+      if (existing)
+        current.products = current.products.map((x) =>
+          x === existing ? changed : x,
+        );
+      else current.products.unshift(changed);
+      return { error: commit(current), data: current };
     }
     return { error: commit(next), data: next };
   } catch {
@@ -151,4 +177,18 @@ export async function banner(form: FormData) {
     ok = !commit(d);
   } catch {}
   redirect("/admin/banners?status=" + (ok ? "ok" : "error"));
+}
+
+export async function importOils() {
+  if (!(await owner())) return { error: "Войдите заново" };
+  const db = read();
+  const fresh = seed.filter(
+    (p) =>
+      !db.products.some(
+        (x) => x.product_id === p.product_id || x.legacy === p.legacy,
+      ),
+  );
+  if (!fresh.length) return { error: "Все 16 масел уже добавлены", data: db };
+  const next = schema.parse({ ...db, products: [...db.products, ...fresh] });
+  return { error: commit(next), data: next };
 }

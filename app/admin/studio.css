@@ -492,3 +492,35 @@
 .studio header nav button {
   padding-inline: 3px;
 }
+.studio dialog nav {
+  overflow-x: auto;
+  flex-shrink: 0;
+  gap: 18px;
+}
+.studio dialog nav button {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.studio .oil-fields section {
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+}
+.studio .oil-fields :is(input, select) {
+  width: 100%;
+  margin-top: 8px;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.studio .oil-fields a {
+  margin-top: 6px;
+  color: #984724;
+}
+.studio .oil-fields .fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.studio .oil-fields .chips {
+  flex-wrap: wrap;
+}

@@ -28,7 +28,10 @@ async function stop() {
 const browser = await chromium.launch({
   executablePath: process.env.CHROMIUM || "/usr/bin/chromium",
 });
-const p = await browser.newPage({ viewport: { width: 1366, height: 900 } });
+const context = await browser.newContext({
+  viewport: { width: 1366, height: 900 },
+});
+const p = await context.newPage();
 const errors = [];
 p.on("pageerror", (e) => errors.push(e.message));
 p.setDefaultTimeout(5000);
@@ -109,6 +112,7 @@ try {
       .toBuffer(),
   });
   await click("Фасовки");
+  await fill("Вес, г", "10");
   await fill("Цена, ₽", "165");
   await fill("Остаток, шт.", "12");
   await click("Добавить фасовку");
@@ -173,6 +177,97 @@ try {
       first.variants.every((v) => v.variant_id !== x.variant_id),
     ),
   );
+  // Oil integration
+  // A stale tab saving an unrelated new draft must preserve the import.
+  const second = await p.context().newPage();
+  await second.goto(url + "/admin");
+  await second.getByRole("button", { name: "Товары", exact: true }).click();
+  await second
+    .getByRole("button", { name: "Добавить товар", exact: true })
+    .click();
+  await click("Добавить 16 черновиков CandleScience");
+  await p.getByText("Масла добавлены в черновики").first().waitFor();
+  await second.getByRole("button", { name: "Сохранить и закрыть" }).click();
+  await second.locator("dialog").waitFor({ state: "hidden", timeout: 5000 });
+  await second.close();
+  const imported = (await data()).products;
+  assert.equal(imported[0].name, "");
+  const oils = imported.filter((x) => x.legacy);
+  assert.equal(oils.length, 16);
+  assert.equal(
+    new Set(oils.flatMap((x) => x.variants.map((v) => v.variant_id))).size,
+    80,
+  );
+  assert.equal(new Set(oils.flatMap((x) => Object.values(x.docs))).size, 48);
+  const oak = oils.find((x) => x.name.includes("White Oak"));
+  const previewPath = url + "/admin/preview/" + oak.product_id;
+  assert.equal((await fetch(previewPath)).status, 404);
+  assert.deepEqual(await (await fetch(url + "/api/search?q=White")).json(), []);
+  await p.goto(previewPath);
+  await p.getByText(/не более 22,16%/).waitFor();
+  await p.locator("summary").click();
+  await p.getByText(/Для этой базы — до 22,1%/).waitFor();
+  assert.equal(await p.locator(".pdf").count(), 3);
+  for (const width of [320, 390, 1440]) {
+    await p.setViewportSize({ width, height: 900 });
+    assert.ok(
+      await p.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    );
+    await p.screenshot({ path: "out/oil" + width + ".png", fullPage: true });
+  }
+  await p.goto(url + "/admin");
+  await click("Товары");
+  await p.getByPlaceholder("Название, артикул или ID").fill("white oak");
+  await click("Редактировать");
+  for (const t of [
+    "Документы",
+    "Пирамида нот",
+    "Характеристики",
+    "Концентрации",
+    "SEO",
+  ])
+    await click(t);
+  await fill("ALT обложки", "Белый дуб");
+  await click("Основное");
+  await p.getByRole("checkbox").check();
+  await done();
+  await p.goto(url);
+  const input = p.getByRole("searchbox");
+  await input.fill("Blue");
+  await input.fill("дуб ваниль");
+  await p.locator(".suggest a").first().click();
+  await p.waitForURL("**/oils/" + oak.product_id);
+  for (const q of ["white oak", oak.variants[1].sku, "пачули", "дуб ваниль"]) {
+    const hits = await (
+      await fetch(url + "/api/search?q=" + encodeURIComponent(q))
+    ).json();
+    assert.ok(hits.some((x) => x.name === oak.name));
+  }
+  await p.goto(url + "/admin");
+  await click("Товары");
+  const box = p.getByPlaceholder("Название, артикул или ID");
+  for (const oil of oils) {
+    await box.fill(oil.product_id);
+    if (oil.product_id !== oak.product_id) {
+      await click("Черновик");
+      await p
+        .getByRole("button", { name: "На витрине", exact: true })
+        .waitFor();
+    }
+    const en = oil.name.split(" / ")[1].split(" – ")[0];
+    const found = await (
+      await fetch(url + "/api/search?q=" + encodeURIComponent(en))
+    ).json();
+    assert.ok(
+      found.some((x) => x.path === "/oils/" + oil.product_id),
+      en,
+    );
+  }
+  await p.goto(url + "/candlescience?family=coniferous&facet=spruce");
+  await p.getByText(/Голубая Ель \/ Blue Spruce/).waitFor();
+  await p.goto(url + "/admin");
   await click("Выйти");
   await p.getByLabel("Пароль").waitFor();
   assert.deepEqual(errors, []);
