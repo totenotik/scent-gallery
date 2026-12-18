@@ -32,7 +32,7 @@ export function OilCard({
   const limit = p.ifra10a;
   return (
     <main className="oil">
-      <OilSearch />
+      {preview && <OilSearch />}
       <nav aria-label="Хлебные крошки">
         {preview ? (
           <Link href="/admin">Кабинет · Предпросмотр</Link>

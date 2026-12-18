@@ -91,19 +91,10 @@
   justify-content: center;
   cursor: pointer;
 }
-.coverBasket {
-  position: absolute;
-  top: 21px;
-  right: 21px;
-  width: 42px;
-  height: 42px;
-  background: #fff;
-  color: var(--plum);
-  border-radius: 50%;
-  box-shadow: 0 2px 10px #30263730;
-}
-.coverBasket:hover,
-.coverBasket:focus-visible,
+.cardTotal .coverBasket {position:relative;gap:4px;background:var(--plum);color:white;min-height:34px;padding:5px 9px;border-radius:20px;font-size:11px;white-space:nowrap}
+.cardTotal .coverBasket:hover,.packActions .packBasket:hover {background:#9e4529}
+.shop .cardTotal svg {width:17px;height:17px}
+.packCheckout {display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;column-gap:12px}
 .packBasket,
 .basketBack {
   color: white;
@@ -120,23 +111,6 @@
   background: #a94324;
   color: white;
   font: 600 12px/20px Arial;
-}
-[data-view="list"] .coverBasket {
-  right: auto;
-  left: 64px;
-  top: 18px;
-}
-@media (max-width: 700px) {
-  .coverBasket {
-    top: 14px;
-    right: 14px;
-    width: 36px;
-    height: 36px;
-  }
-  [data-view="list"] .coverBasket {
-    left: 40px;
-    top: 12px;
-  }
 }
 .packBasket,
 .basketBack {
@@ -209,12 +183,6 @@ body:has(.storeBasket[open]) {
 .storeBasket button:disabled {
   opacity: 0.55;
   cursor: default;
-}
-.detailBasket {
-  display: flex;
-  justify-content: end;
-  width: min(92%, 1170px);
-  margin: 18px auto 0;
 }
 .deliveryInfo ol {
   list-style: decimal;

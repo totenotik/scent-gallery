@@ -11,6 +11,9 @@ export async function listing(index: 0 | 1) {
 
   return {
     banners: db.banners,
+    winterSection: db.sections.find(
+      (s) => s.name.trim().toLowerCase() === "зимняя коллекция",
+    )?.id,
     page: db.pages[index],
     products: db.products.filter(
       (p) => p.visible && (!index || p.sections.includes("cs")),
@@ -36,8 +39,12 @@ export function cards(rows: Product[]) {
       path={pathOf(p)}
       name={p.name}
       photo={cover(p.cover, p.alt || p.name) || <Droplet aria-hidden />}
-      rows={p.variants.map(({variant_id, mg, price, stock}) =>
-        ({variant_id, mg, price, stock}))}
+      rows={p.variants.map(({ variant_id, mg, price, stock }) => ({
+        variant_id,
+        mg,
+        price,
+        stock,
+      }))}
     >
       <TraitTabs family={labels(p, "family")} facet={labels(p, "facet")} />
     </CatalogCard>

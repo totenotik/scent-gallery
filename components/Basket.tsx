@@ -6,17 +6,31 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
-import {
-  Heart,
-  Share2,
-  ShoppingCart,
-  Plus,
-  Minus,
-  X,
-  Trash2,
-} from "lucide-react";
+import { Heart, Share2, Plus, Minus, X, Trash2 } from "lucide-react";
 import Link from "next/link";
 
+function ScentBag({ size = 24 }: { size?: number }) {
+  return (
+    <svg
+      aria-hidden
+      width={size}
+      height={size}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.7"
+      strokeLinejoin="round"
+      strokeLinecap="round"
+    >
+      <path d="M4.6 7h14.8l1.2 12a2.3 2.3 0 0 1-2.3 2.5H5.7A2.3 2.3 0 0 1 3.4 19Z M8.5 8V5.8a3.5 3.5 0 1 1 7 0V8" />
+      <path
+        d="M12 10.5c-1 1.6-2.6 3.2-2.6 4.7a2.6 2.6 0 1 0 5.2 0c0-1.5-1.6-3.1-2.6-4.7Z"
+        fill="currentColor"
+        stroke="none"
+      />
+    </svg>
+  );
+}
 type Pack = {
   id: string;
   name: string;
@@ -165,7 +179,7 @@ export function Basket({
                   add(p.id);
                 }}
               >
-                <ShoppingCart />
+                <ScentBag />
               </button>
               <button
                 aria-label="Убрать из избранного"
@@ -255,7 +269,7 @@ export function BasketButton() {
         aria-label="Корзина"
         onClick={cart.open}
       >
-        <ShoppingCart />
+        <ScentBag />
         {cart.total > 0 && <span>{cart.total}</span>}
       </button>
     </div>
@@ -289,8 +303,15 @@ export function AddPack({
       disabled={!limit}
       onClick={() => (n >= limit ? cart.open() : cart.add(id))}
     >
-      <ShoppingCart size={20} />
-      {name ? n > 0 && <span>{n}</span> : label}
+      <ScentBag size={20} />
+      {name ? (
+        <>
+          <b>{label}</b>
+          {n > 0 && <span>{n}</span>}
+        </>
+      ) : (
+        label
+      )}
     </button>
   );
 }
