@@ -142,6 +142,12 @@ try {
   assert.equal(await p.title(), "Тестовая карточка");
   await p.goto(url + "/candlescience");
   await p.getByText("Новое название").waitFor();
+  const cover = p.locator(".cardPhoto img").first();
+  await cover.hover();
+  await p.waitForFunction(() => getComputedStyle(document.querySelector(".cardPhoto img")).transform.startsWith("matrix(1.075"));
+  await p.emulateMedia({reducedMotion:"reduce"});
+  assert.equal(await cover.evaluate(el => getComputedStyle(el).transform), "none");
+  await p.emulateMedia({reducedMotion:"no-preference"});
   await p.goto(url + "/admin");
   await click("Товары");
   await p
@@ -230,8 +236,8 @@ try {
       .evaluateAll(nodes => nodes.every(el => getComputedStyle(el).color === "rgb(0, 0, 0)")));
     assert.ok(await p.locator(".weights").evaluate(el => {
       const buttons = [...el.querySelectorAll("button")];
-      return (buttons.every(b => b.offsetTop === buttons[0].offsetTop))
-        && buttons.every(b => b.offsetHeight >= 44 && b.offsetHeight <= 46 && b.scrollWidth <= b.clientWidth);
+      return (innerWidth < 390 || buttons.every(b => b.offsetTop === buttons[0].offsetTop))
+        && buttons.every(b => b.offsetHeight >= 54 && b.offsetHeight <= 66 && b.scrollWidth <= b.clientWidth);
     }));
     for (const i of [1,4,0]) {
       const button = p.locator(".weights button").nth(i);
@@ -320,6 +326,43 @@ try {
   await p.reload();
   await p.getByText("Найдено 7", {exact:true}).waitFor();
   assert.equal(await p.locator(".grid h2").count(), 7);
+  await p.goto(url + "/candlescience");
+  const tiles = p.locator(".listingCard");
+  const spruce = tiles.filter({hasText:"Blue Spruce"});
+  const other = tiles.filter({hasText:"White Oak"});
+  await spruce.locator(".packOptions button").nth(1).click();
+  assert.equal(await other.locator("[aria-pressed=true]").innerText(), "10 г");
+  assert.equal(await spruce.locator(".cardTotal strong").innerText(), "420 ₽");
+  for (const width of [1440,1080,768,430,390,320]) {
+    await p.setViewportSize({width,height:900});
+    for (const mode of ["Крупные карточки","Компактные карточки","Список"]) {
+      await click(mode);
+      assert.equal(await p.locator(".catalogArea .grid").evaluate(el =>
+        getComputedStyle(el).gridTemplateColumns.split(" ").length), mode==="Список" ? 1 : width >=1080 ? 4 : 2);
+      assert.equal(await spruce.locator(".traitTabs").isVisible(), mode==="Компактные карточки");
+      assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth &&
+        [...document.querySelectorAll(".listingCard, .packOptions button")].every(el=>el.scrollWidth<=el.clientWidth+1)), mode+width);
+      assert.equal(await spruce.locator("[aria-pressed=true]").innerText(), "30 г");
+    }
+  }
+  await click("Компактные карточки");
+  await spruce.getByRole("button",{name:"Семейства"}).click();
+  await spruce.getByText("Хвойный",{exact:true}).waitFor();
+  await spruce.getByRole("button",{name:"Оттенки"}).click();
+  await spruce.getByText("Еловый",{exact:true}).waitFor();
+  await spruce.locator("h2").click();
+  await p.waitForURL("**/oils/*?variant=*");
+  await p.reload();
+  await p.getByText("За 30 г",{exact:true}).waitFor();
+  await p.locator("nav").getByText("Каталог",{exact:true}).click();
+  await p.locator(".crumbs [aria-current]").waitFor();
+  await p.setViewportSize({width:1440,height:900});
+  await click("Список");
+  await p.selectOption("select[name=family]", "coniferous");
+  await p.selectOption("select[name=facet]", "spruce");
+  await click("Применить");
+  await p.waitForURL(/view=list/);
+  await p.locator('[data-view="list"] .listingCard').first().waitFor();
   await p.goto(url + "/candlescience?family=coniferous&facet=spruce");
   await p.getByText(/Голубая Ель \/ Blue Spruce/).waitFor();
   await p.goto(url + "/admin");

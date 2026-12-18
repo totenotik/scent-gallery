@@ -226,3 +226,118 @@
     padding: 9px;
   }
 }
+.shop nav.crumbs {
+  width: 94%;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 18px auto 6px;
+  font-size: 14px;
+  color: #665c65;
+}
+.crumbs > * + *::before { content: "/"; margin-right: 6px; color: #998e89; }
+.crumbs a:hover { color: var(--terracotta); }
+.shop .catalogArea { width: 94%; margin: 20px auto 42px; }
+.catalogArea .grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(12px, 1.4vw, 20px);
+}
+.listingCard {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: white;
+  padding: 12px;
+  border-radius: 16px;
+  border: 1px solid var(--sand);
+}
+.cardPhoto {
+  display: grid;
+  place-items: center;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  aspect-ratio: 4 / 5;
+  background: var(--sand);
+  color: var(--terracotta);
+  overflow: hidden;
+  border-radius: 11px;
+}
+.shop .cardPhoto img { height: 100%; object-fit: cover; margin: 0; border-radius: 0; }
+.shop .cardPhoto svg { width: 44px; height: 44px; }
+.coverLink h2 { font-size: 16px; margin: 13px 0; line-height: 1.4; }
+.coverLink:hover h2 { color: #974427; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .cardPhoto img { transition: transform .42s ease; }
+  .coverLink:hover img { transform: scale(1.075); }
+}
+.cardPacks { margin-top: auto; }
+.packOptions { display: flex; flex-wrap: wrap; gap: 4px; }
+.packOptions button {
+  flex: 1 0 38px;
+  max-width: 68px;
+  min-height: 36px;
+  font-size: 12px;
+  background: #f0f0f0;
+  border-radius: 8px;
+  color: black;
+  white-space: nowrap;
+}
+.packOptions button[aria-pressed=true] { color: white; background: #69468a; }
+.packOptions button[data-empty=true] { text-decoration: line-through; }
+.cardTotal { display: flex; flex-wrap: wrap; gap: 4px; justify-content: space-between; align-items: baseline; margin-top: 12px; color: black; font-size: 13px; }
+.cardTotal strong { font-size: 20px; }
+@media (max-width: 1079px) {
+  .catalogArea .grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
+}
+@media (max-width: 819px) {
+  .catalogArea .grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 550px) {
+  .listingCard { padding: 8px; border-radius: 12px; }
+  .catalogArea .grid { gap: 8px; }
+  .coverLink h2 { font-size: 14px; }
+  .cardTotal strong { font-size: 17px; }
+  .cardTotal { font-size: 12px; }
+  .packOptions button { min-height: 38px; }
+}
+.viewModes {
+  display: flex;
+  gap: 5px;
+  justify-content: flex-end;
+  margin-bottom: 14px;
+}
+.viewModes button {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  font-size: 13px;
+  border: 1px solid var(--sand);
+  background: white;
+  border-radius: 9px;
+}
+.viewModes button[aria-pressed=true] { background: var(--plum); color: white; }
+.traitTabs { display: none; }
+[data-view=compact] .traitTabs { display: block; margin-bottom: 10px; }
+[data-view=compact] .cardPhoto { aspect-ratio: 3/2; }
+[data-view=compact] .coverLink h2 { font-size: 15px; margin: 10px 0 6px; }
+.traitTabs [role=group] { display: flex; gap: 12px; flex-wrap: wrap; }
+.traitTabs button { min-height: 34px; font-size: 13px; border-bottom: 2px solid transparent; }
+.traitTabs button[aria-expanded=true] { border-color: var(--terracotta); color: #973a1b; }
+.traitValues { display: flex; flex-wrap: wrap; gap: 4px; padding: 8px 0; }
+.traitValues span { font-size: 12px; background: #efe6dd; padding: 4px 8px; border-radius: 16px; }
+.traitValues[data-kind=facet] span { background: #fbe9e0; color: #87391e; }
+[data-view=list] .grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+[data-view=list] .listingCard,
+[data-view=list] .coverLink { display: flex; align-items: center; flex-direction: row; gap: 20px; }
+[data-view=list] .cardPhoto { flex: 0 0 100px; aspect-ratio: 1; }
+[data-view=list] .cardPacks { margin: 0 0 0 auto; flex: 0 0 34%; }
+@media (max-width: 700px) {
+  [data-view=list] .listingCard { display: grid; gap: 10px; }
+  [data-view=list] .coverLink { gap: 10px; }
+  [data-view=list] .cardPhoto { flex-basis: 74px; }
+  [data-view=list] .cardPacks { margin: 0; }
+  .traitTabs [role=group] { gap: 4px; justify-content: space-between; }
+  .traitTabs button { font-size: 11px; }
+  [data-view=compact] .coverLink h2 { font-size: 13px; }
+}

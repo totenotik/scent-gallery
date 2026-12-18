@@ -1,3 +1,4 @@
+import { CatalogGrid } from "./CatalogCards";
 import OilSearch from "./OilSearch";
 import { keys, categories, terms, hasNote, matchesOil } from "@/lib/oil";
 import Link from "next/link";
@@ -36,17 +37,21 @@ export default async function Storefront({
   const group =
     params.group === "winter" || params.group === "hit" ? params.group : null;
   const note = typeof params.note === "string" ? params.note : "";
+  const view = params.view === "compact" || params.view === "list" ? params.view : "large";
   const filterKeys = keys(categories);
   const matches = products.filter(
     (p) =>
       (!note || hasNote(p, note)) &&
       (!group || p.sections.includes(group)) &&
       filterKeys.every(
-        (k) => !brand || !params[k] || p[k]?.some((id) => id === params[k]),
+        (k) => (!brand && params.catalog !== "1") || !params[k] || p[k]?.some((id) => id === params[k]),
       ) &&
       matchesOil(p, q),
   );
-  const filtered = Boolean(group || q || note);
+  const catalog = params.catalog === "1";
+  const filtered = Boolean(group || q || note || catalog);
+  const title = note ? (Object.hasOwn(terms.note, note) ? "Ароматы с нотой «" + terms.note[note] + "»" : "Нота не найдена")
+    : group ? groups[group] : q ? "Поиск по каталогу" : "Каталог";
   return (
     <main className="shop">
       <header>
@@ -54,9 +59,9 @@ export default async function Storefront({
           {photo(banners.header, "SCENTORY")}
         </Link>
         <nav>
-          <a className="current" href="/candlescience">
+          <Link className="current" href="/?catalog=1">
             Каталог
-          </a>
+          </Link>
           <details name="shop">
             <summary>Бренды</summary>
             <aside>
@@ -92,6 +97,13 @@ export default async function Storefront({
           <aside>Корзина пуста. Оформление заказов пока недоступно.</aside>
         </details>
       </header>
+      {(brand || filtered) && (
+        <nav className="crumbs" aria-label="Хлебные крошки">
+          <Link href="/">Главная</Link>
+          {(brand || title !== "Каталог") && <Link href="/?catalog=1">Каталог</Link>}
+          <span aria-current="page">{brand ? "CandleScience" : title}</span>
+        </nav>
+      )}
       {brand ? (
         <div className="brandIntro">
           <h1>{photo(banners.logo, page.name)}</h1>
@@ -127,8 +139,7 @@ export default async function Storefront({
       )}
       {filtered && (
         <div className="results">
-          <Link href="/">{note ? "← Все ароматы" : "← На главную"}</Link>
-          <h1>{note ? (Object.hasOwn(terms.note, note) ? "Ароматы с нотой «" + terms.note[note] + "»" : "Нота не найдена") : group ? groups[group] : "Поиск по каталогу"}</h1>
+          <h1>{title}</h1>
           {note && <p>Найдено {matches.length}</p>}
           {q && <p>Запрос «{q}»</p>}
           {!note && !matches.length && (
@@ -140,8 +151,9 @@ export default async function Storefront({
           )}
         </div>
       )}
-      {brand && products.length > 0 && (
-        <form className="oilFilters" action="/candlescience">
+      {(brand || catalog) && products.length > 0 && (
+        <form id="catalogFilters" className="oilFilters" action={brand ? "/candlescience" : "/"}>
+          {!brand && <input type="hidden" name="catalog" value="1" />}
           {filterKeys.map((k) => {
             const ids = [...new Set(products.flatMap((p) => p[k] || []))];
             return ids.length ? (
@@ -163,14 +175,12 @@ export default async function Storefront({
             ) : null;
           })}
           <button>Применить</button>
-          <Link href="/candlescience">Сбросить</Link>
+          <Link href={brand ? "/candlescience" : "/?catalog=1"}>Сбросить</Link>
           <span>Найдено {matches.length}</span>
         </form>
       )}
       {!!matches.length && (
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl mx-auto p-6">
-          {cards(matches)}
-        </div>
+        <CatalogGrid initial={view}>{cards(matches)}</CatalogGrid>
       )}
     </main>
   );

@@ -281,3 +281,40 @@
   text-underline-offset: 4px;
 }
 .oil .noteLink:hover { text-decoration-style: solid; }
+.oil .packPanel {
+  margin-top: 20px;
+  padding: clamp(14px, 2vw, 26px);
+  border: 1px solid var(--sand);
+  border-radius: 18px;
+  background: white;
+}
+.oil .packPanel .weights {
+  max-width: 486px;
+  gap: 8px;
+  grid-template-columns: repeat(auto-fit, minmax(82px, 1fr));
+}
+.oil .packPanel .weights button {
+  min-height: 62px;
+  max-width: 96px;
+  padding: 8px 4px;
+  border-radius: 11px;
+}
+.oil .weights strong { font-size: 15px; }
+.oil .weights b { font-size: 16px; }
+@media (max-width: 940px) {
+  .oil .packPanel .weights {
+    gap: 5px;
+    grid-template-columns: repeat(auto-fit, minmax(60px, 1fr));
+  }
+  .oil .packPanel .weights button { min-height: 54px; padding: 6px 1px; }
+  .oil .weights strong { font-size: 13px; }
+  .oil .weights b { font-size: 14px; }
+  .oil .weightHeading h2 { font-size: 17px; }
+}
+@media (max-width: 360px) {
+  .oil .packPanel .weights { grid-template-columns: repeat(3, 1fr); }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .oilPhoto img { transition: transform .42s ease; }
+  .oilPhoto:hover img { transform: scale(1.075); }
+}
