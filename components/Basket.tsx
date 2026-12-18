@@ -3,13 +3,14 @@ import {
   createContext,
   useContext,
   useRef,
+  useEffect,
   useState,
   useSyncExternalStore,
 } from "react";
 import { Heart, Share2, Plus, Minus, X, Trash2 } from "lucide-react";
 import Link from "next/link";
 
-function ScentBag({ size = 24 }: { size?: number }) {
+function ScentoryBasket({ size = 24 }: { size?: number }) {
   return (
     <svg
       aria-hidden
@@ -22,11 +23,12 @@ function ScentBag({ size = 24 }: { size?: number }) {
       strokeLinejoin="round"
       strokeLinecap="round"
     >
-      <path d="M4.6 7h14.8l1.2 12a2.3 2.3 0 0 1-2.3 2.5H5.7A2.3 2.3 0 0 1 3.4 19Z M8.5 8V5.8a3.5 3.5 0 1 1 7 0V8" />
+      <path d="M6 9 10 3M18 9 14 3M2 9h20M3 9l2.1 10a2.6 2.6 0 0 0 2.6 2h8.6a2.6 2.6 0 0 0 2.6-2L21 9" />
       <path
-        d="M12 10.5c-1 1.6-2.6 3.2-2.6 4.7a2.6 2.6 0 1 0 5.2 0c0-1.5-1.6-3.1-2.6-4.7Z"
+        d="M7 18.5C8.5 13.1 14.5 15.2 17 11.4 15.6 17 9.8 14.8 7 18.5Z"
         fill="currentColor"
-        stroke="none"
+        stroke="currentColor"
+        strokeWidth=".65"
       />
     </svg>
   );
@@ -136,18 +138,39 @@ export function Basket({
     const p = packs.find((v) => v.id === id);
     return p ? Math.min(9999, p.stock ?? 9999) : 0;
   };
-  const open = () => dialog.current?.showModal();
+  const [notice, notify] = useState<{ text: string }>();
+  useEffect(() => {
+    if (!notice) return;
+    const timeout = window.setTimeout(() => notify(undefined), 2000);
+    return () => window.clearTimeout(timeout);
+  }, [notice]);
+  const open = () => {
+    notify(undefined);
+    dialog.current?.showModal();
+  };
   const change = (id: string, delta: number) =>
     updateBasket(id, delta, limit(id));
   function add(id: string) {
+    const pack = find(id);
+    if (!pack || (qty[id] || 0) >= limit(id)) return;
     change(id, 1);
-    open();
+    notify({
+      text:
+        "Добавлено в корзину · " +
+        pack.mg / 1000 +
+        " г · " +
+        ((qty[id] || 0) + 1) +
+        " шт.",
+    });
   }
   return (
     <Context.Provider
       value={{ favorites, showFavorites, find, open, qty, total, limit, add }}
     >
       {children}
+      <div role="status" className="basketNotice">
+        {notice?.text}
+      </div>
       <dialog ref={savedDialog} className="storeBasket" aria-label="Избранное">
         <div className="basketTop">
           <h2>Избранное</h2>
@@ -173,13 +196,13 @@ export function Basket({
               <strong>{rub(p.price)}</strong>
               <button
                 aria-label="В корзину"
-                disabled={!limit(p.id)}
+                disabled={(qty[p.id] || 0) >= limit(p.id)}
                 onClick={() => {
                   savedDialog.current?.close();
                   add(p.id);
                 }}
               >
-                <ScentBag />
+                <ScentoryBasket />
               </button>
               <button
                 aria-label="Убрать из избранного"
@@ -269,7 +292,7 @@ export function BasketButton() {
         aria-label="Корзина"
         onClick={cart.open}
       >
-        <ScentBag />
+        <ScentoryBasket />
         {cart.total > 0 && <span>{cart.total}</span>}
       </button>
     </div>
@@ -289,21 +312,17 @@ export function AddPack({
   const n = cart.qty[id] || 0,
     limit = cart.limit(id);
   const label =
-    limit === 0
-      ? "Нет в наличии"
-      : n >= limit
-        ? "Открыть корзину"
-        : "В корзину";
+    limit === 0 ? "Нет в наличии" : n >= limit ? "Максимум" : "В корзину";
   return (
     <button
       type="button"
       className={name ? "coverBasket" : "packBasket"}
       title={label}
       aria-label={label + " · " + grams + " г " + (name || "")}
-      disabled={!limit}
-      onClick={() => (n >= limit ? cart.open() : cart.add(id))}
+      disabled={n >= limit}
+      onClick={() => cart.add(id)}
     >
-      <ScentBag size={20} />
+      <ScentoryBasket size={20} />
       {name ? (
         <>
           <b>{label}</b>
