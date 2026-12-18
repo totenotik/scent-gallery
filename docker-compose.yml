@@ -10,6 +10,7 @@ services:
     command: ["node", "--import", "./scripts/database-url.mjs", "server.js"]
     environment:
       NODE_ENV: production
+      HOSTNAME: "0.0.0.0"
       SCENT_STUDIO_DIR: /data/studio
       SCENT_STUDIO_SECURE: "1"
       SCENT_STUDIO_PASSWORD: ${SCENT_STUDIO_PASSWORD:-}
