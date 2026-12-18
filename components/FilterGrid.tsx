@@ -1,16 +1,6 @@
 "use client";
 import { Children, useState, type ReactNode } from "react";
-import {
-  Grid2X2,
-  Grid3X3,
-  List,
-  SlidersHorizontal,
-  Sparkles,
-  Flame,
-  Snowflake,
-  Leaf,
-  X,
-} from "lucide-react";
+import { Grid2X2, Grid3X3, List, SlidersHorizontal, X } from "lucide-react";
 import { terms, normalize, keys } from "@/lib/oil";
 const tags: Record<string, string> = {
   new: "Новинка",
@@ -66,24 +56,89 @@ const tiles = [
   /цветоч|розов/,
   /груш|фрукт/,
 ];
+const ingredients = [
+  /бальзам|смолист/,
+  /водн/,
+  /алкогол/,
+  /алоэ/,
+  /анис/,
+  /бергамот/,
+  /бренди/,
+  /винн|вино/,
+  /виски/,
+  /выпеч/,
+  /душистый перец/,
+  /ежеви/,
+  /жарен/,
+  /изюм/,
+  /кокос/,
+  /кориандр/,
+  /кофе/,
+  /маслянист/,
+  /^масло$|сливоч/,
+  /мед/,
+  /молоко/,
+  /^морской$/,
+  /мускат/,
+  /озон/,
+  /пальм/,
+  /попкорн/,
+  /пралине/,
+  /фенхел/,
+  /шалфе/,
+  /шафран/,
+  /ягодн/,
+  /пирога/,
+];
+const thumbnails = new Map([
+  [tags.new, "new"],
+  [tags.hit, "popular"],
+  [tags.winter, "winter"],
+  ["Зима", "winter"],
+  ["Весна", "spring-bg"],
+  ["Лето", "summer-bg"],
+  ["Осень", "autumn-bg"],
+]);
 function Art({ label }: { label: string }) {
-  const i = tiles.findIndex((r) => r.test(normalize(label)));
-  const Icon =
-    label === tags.new
-      ? Sparkles
-      : label === tags.hit
-        ? Flame
-        : label === tags.winter
-          ? Snowflake
-          : Leaf;
-  return i < 0 ? (
-    <Icon aria-hidden />
-  ) : (
+  const thumb = thumbnails.get(label);
+  if (thumb)
+    return (
+      <i
+        aria-hidden
+        style={{
+          background: "center / cover url(/collections/" + thumb + ".webp)",
+        }}
+      />
+    );
+  const value = normalize(label);
+  const extra = ingredients.findIndex((r) => r.test(value));
+  if (extra >= 0)
+    return (
+      <i
+        aria-hidden
+        style={{
+          backgroundImage: "url(/collections/ingredients.webp)",
+          backgroundSize: "800% 400%",
+          backgroundPosition:
+            ((extra % 8) * 100) / 7 +
+            "% " +
+            (Math.floor(extra / 8) * 100) / 3 +
+            "%",
+        }}
+      />
+    );
+  const i = tiles.findIndex((r) => r.test(value));
+  return (
     <i
       aria-hidden
-      style={{
-        backgroundPosition: (i % 6) * 20 + "% " + Math.floor(i / 6) * 20 + "%",
-      }}
+      style={
+        i < 0
+          ? { background: "center / cover url(/collections/all-bg.webp)" }
+          : {
+              backgroundPosition:
+                (i % 6) * 20 + "% " + Math.floor(i / 6) * 20 + "%",
+            }
+      }
     />
   );
 }
@@ -113,6 +168,7 @@ export function CatalogGrid({
 }) {
   const [mode, setMode] = useState(initial);
   const [selected, set] = useState(() => parse(params));
+  const [expanded, expand] = useState<Partial<Record<Field, boolean>>>({});
   const [open, toggle] = useState(false);
   const [search, find] = useState<Partial<Record<Field, string>>>({});
   const active = fields.flatMap((k) => selected[k].map((id) => ({ k, id })));
@@ -219,7 +275,7 @@ export function CatalogGrid({
                   />
                 )}
                 <div className="choices">
-                  {options.map((id) => {
+                  {options.slice(0, expanded[k] ? undefined : 8).map((id) => {
                     const checked = selected[k].includes(id);
                     return (
                       <label key={id}>
@@ -239,6 +295,18 @@ export function CatalogGrid({
                   })}
                   {!options.length && "Нет совпадений"}
                 </div>
+                {options.length > 8 && (
+                  <button
+                    type="button"
+                    className="moreOptions"
+                    aria-expanded={!!expanded[k]}
+                    onClick={() => expand({ ...expanded, [k]: !expanded[k] })}
+                  >
+                    {expanded[k]
+                      ? "Свернуть"
+                      : "Показать все (" + options.length + ")"}
+                  </button>
+                )}
               </details>
             );
           })}

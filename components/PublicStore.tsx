@@ -3,7 +3,7 @@ import { catalog } from "@/lib/store";
 import { Basket } from "./Basket";
 import "./public-store.css";
 
-import { ShopHeader } from "./ShopHeader";
+import { ShopHeader, photo } from "./ShopHeader";
 export async function PublicStore({
   children,
   active,
@@ -35,12 +35,9 @@ export async function PublicStore({
           <div className="footGrid">
             <div>
               <Link href="/" className="footWord">
-                SCENTORY
+                {photo(data.banners.header, "SCENTORY")}
               </Link>
-              <p>
-                Производитель отдушек
-                <br />и ароматических масел
-              </p>
+              <p>Поставщик ароматических масел</p>
               <p>г. Пермь, ул. Солдатова, 26А</p>
             </div>
             <div>
@@ -65,7 +62,7 @@ export async function PublicStore({
               ИНН 590418844770
             </p>
             <p>
-              © 2023–2026 scentory.ru. Все права защищены.
+              © 2026 scentory.ru.
               <br />
               Использование материалов допускается только с согласия
               правообладателей. Полное или частичное копирование сайта без

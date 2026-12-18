@@ -56,14 +56,14 @@ export function OilCard({
         </div>
         <div>
           <h1>{p.name || "Без названия"}</h1>
+          <OilWeights variant={variant} key={p.product_id + (variant ?? "")} rows={p.variants.map(({variant_id, mg, price, stock}) =>
+            ({variant_id, mg, price, stock}))} />
           {!!(p.family?.length || p.facet?.length) ? (
             <details className="oilTraits">
               <summary>Семейства и оттенки</summary>
               <Tags p={p} />
             </details>
           ) : p.season?.length ? <Tags p={p} /> : null}
-          <OilWeights variant={variant} key={p.product_id + (variant ?? "")} rows={p.variants.map(({variant_id, mg, price, stock}) =>
-            ({variant_id, mg, price, stock}))} />
         </div>
       </div>
       <div className="oilGrid">

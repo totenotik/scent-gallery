@@ -20,7 +20,7 @@ export function photo(id: string | undefined, alt: string, priority = false) {
     alt
   );
 }
-export const groups = { winter: "Зимняя коллекция", hit: "Популярные ароматы" };
+import { collections } from "./Collections";
 export function ShopHeader({
   logo,
   q = "",
@@ -37,12 +37,18 @@ export function ShopHeader({
           {photo(logo, "SCENTORY", true)}
         </Link>
         <nav>
-          <Link
-            className={active === "catalog" ? "current" : undefined}
-            href="/?catalog=1"
-          >
-            Каталог
-          </Link>
+          <details name="shop" className="catalogMenu">
+            <summary className={active === "catalog" ? "current" : undefined}>
+              Каталог
+            </summary>
+            <aside>
+              {collections.map(([key, label, href]) => (
+                <a key={key} href={href}>
+                  {label}
+                </a>
+              ))}
+            </aside>
+          </details>
           <details name="shop">
             <summary>Бренды</summary>
             <aside>
@@ -52,8 +58,8 @@ export function ShopHeader({
           <details name="shop">
             <summary>Коллекции</summary>
             <aside>
-              {Object.entries(groups).map(([k, title]) => (
-                <a key={k} href={"/?group=" + k}>
+              {collections.slice(1).map(([k, title, href]) => (
+                <a key={k} href={href}>
                   {title}
                 </a>
               ))}

@@ -1,5 +1,6 @@
 import { PublicStore } from "./PublicStore";
-import { groups, photo } from "./ShopHeader";
+import { Collections } from "./Collections";
+import { photo } from "./ShopHeader";
 import { CatalogGrid } from "./CatalogCards";
 import { matchesOil } from "@/lib/oil";
 import Link from "next/link";
@@ -21,7 +22,7 @@ export default async function Storefront({
   const view =
     params.view === "compact" || params.view === "list" ? params.view : "large";
   const filtered = Boolean(
-    q || params.catalog === "1" || params.note || params.group,
+    q || params.catalog === "1" || params.note || params.group || params.season,
   );
   const title = q ? "Поиск по каталогу" : "Каталог";
   return (
@@ -52,13 +53,7 @@ export default async function Storefront({
                   )}
                 </a>
               </h1>
-              <div className="pair">
-                {Object.entries(groups).map(([key, title]) => (
-                  <a key={key} href={"/?group=" + key}>
-                    {photo(banners[key as keyof typeof groups], title)}
-                  </a>
-                ))}
-              </div>
+              <Collections />
             </>
           )
         )}
