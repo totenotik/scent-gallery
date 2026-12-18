@@ -3,6 +3,7 @@ import {
   createContext,
   useContext,
   useRef,
+  useEffect,
   useState,
   useSyncExternalStore,
 } from "react";
@@ -137,18 +138,39 @@ export function Basket({
     const p = packs.find((v) => v.id === id);
     return p ? Math.min(9999, p.stock ?? 9999) : 0;
   };
-  const open = () => dialog.current?.showModal();
+  const [notice, notify] = useState<{ text: string }>();
+  useEffect(() => {
+    if (!notice) return;
+    const timeout = window.setTimeout(() => notify(undefined), 2000);
+    return () => window.clearTimeout(timeout);
+  }, [notice]);
+  const open = () => {
+    notify(undefined);
+    dialog.current?.showModal();
+  };
   const change = (id: string, delta: number) =>
     updateBasket(id, delta, limit(id));
   function add(id: string) {
+    const pack = find(id);
+    if (!pack || (qty[id] || 0) >= limit(id)) return;
     change(id, 1);
-    open();
+    notify({
+      text:
+        "Добавлено в корзину · " +
+        pack.mg / 1000 +
+        " г · " +
+        ((qty[id] || 0) + 1) +
+        " шт.",
+    });
   }
   return (
     <Context.Provider
       value={{ favorites, showFavorites, find, open, qty, total, limit, add }}
     >
       {children}
+      <div role="status" className="basketNotice">
+        {notice?.text}
+      </div>
       <dialog ref={savedDialog} className="storeBasket" aria-label="Избранное">
         <div className="basketTop">
           <h2>Избранное</h2>
@@ -174,7 +196,7 @@ export function Basket({
               <strong>{rub(p.price)}</strong>
               <button
                 aria-label="В корзину"
-                disabled={!limit(p.id)}
+                disabled={(qty[p.id] || 0) >= limit(p.id)}
                 onClick={() => {
                   savedDialog.current?.close();
                   add(p.id);
@@ -290,19 +312,15 @@ export function AddPack({
   const n = cart.qty[id] || 0,
     limit = cart.limit(id);
   const label =
-    limit === 0
-      ? "Нет в наличии"
-      : n >= limit
-        ? "Открыть корзину"
-        : "В корзину";
+    limit === 0 ? "Нет в наличии" : n >= limit ? "Максимум" : "В корзину";
   return (
     <button
       type="button"
       className={name ? "coverBasket" : "packBasket"}
       title={label}
       aria-label={label + " · " + grams + " г " + (name || "")}
-      disabled={!limit}
-      onClick={() => (n >= limit ? cart.open() : cart.add(id))}
+      disabled={n >= limit}
+      onClick={() => cart.add(id)}
     >
       <ScentoryBasket size={20} />
       {name ? (

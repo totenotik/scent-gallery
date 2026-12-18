@@ -217,3 +217,19 @@ body:has(.storeBasket[open]) {
 .packActions button[aria-pressed=true],.packActions button:not(.packBasket):hover,.savedIcon:hover {color:var(--terracotta)}
 .packActions span {width:100%;user-select:all;font-size:14px}
 @media(max-width:390px){.packActions .packBasket{padding-inline:10px;font-size:14px}.packActions{gap:5px}}
+.basketNotice:not(:empty) {
+  position:fixed;
+  z-index:25;
+  bottom:calc(18px + env(safe-area-inset-bottom));
+  left:50%;
+  transform:translateX(-50%);
+  width:max-content;
+  max-width:94vw;
+  pointer-events:none;
+  background:var(--plum);
+  color:white;
+  border-radius:20px;
+  padding:10px 16px;
+  text-align:center;
+  font:500 14px/1.4 Arial,sans-serif;
+}
