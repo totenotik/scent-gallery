@@ -9,7 +9,8 @@ import {
   Droplet,
 } from "lucide-react";
 import { cover } from "./Listing";
-import { type Product, money } from "@/lib/catalog";
+import OilWeights from "./OilWeights";
+import { type Product } from "@/lib/catalog";
 import { keys, levels, labels, applications, files, range } from "@/lib/oil";
 import "@fontsource/manrope/500.css";
 import "@fontsource/manrope/700.css";
@@ -57,23 +58,8 @@ export function OilCard({
               <Tags p={p} />
             </details>
           ) : p.season?.length ? <Tags p={p} /> : null}
-          <h2>Фасовки</h2>
-          <div className="weights">
-            {p.variants.map((v) => (
-              <div key={v.variant_id}>
-                <strong>{v.mg ? v.mg / 1000 + " г" : "Вес не задан"}</strong>
-                <b>{v.price ? money(v.price) : "Цена не задана"}</b>
-                {v.mg > 0 && v.price > 0 && (
-                  <small className="unitPrice">
-                    {money(Math.round((v.price * 1000) / v.mg))}/г
-                  </small>
-                )}
-                {v.stock !== null && (
-                  <small>{v.stock ? "В наличии" : "Нет в наличии"}</small>
-                )}
-              </div>
-            ))}
-          </div>
+          <OilWeights key={p.product_id} rows={p.variants.map(({variant_id, mg, price, stock}) =>
+            ({variant_id, mg, price, stock}))} />
         </div>
       </div>
       <div className="oilGrid">
@@ -87,8 +73,18 @@ export function OilCard({
         </div>
         <div className="oilData">
           {notes.length > 0 && (
-            <section>
-              <h2>Пирамида нот</h2>
+            <section className="oilNotes">
+              <h2 className="notesTitle">
+                <svg viewBox="0 0 48 44" width="38" height="35" aria-hidden="true">
+                  <path fill="#edaa82" d="M24 1 14 16l10 4Z"/>
+                  <path fill="#be5938" d="M24 1l10 15-10 4Z"/>
+                  <path fill="#d87950" d="m13 18-5 7 16 6v-9Z"/>
+                  <path fill="#914028" d="m35 18 5 7-16 6v-9Z"/>
+                  <path fill="#71516a" d="m7 27-6 8 23 9V33Z"/>
+                  <path fill="#302637" d="m41 27 6 8-23 9V33Z"/>
+                </svg>
+                Пирамида нот
+              </h2>
               {notes.map((k) => (
                 <div className="pairLine" key={k}>
                   <b>{levels[k]}</b>
@@ -98,7 +94,7 @@ export function OilCard({
             </section>
           )}
           {doses?.length || limit != null || p.reedWarning || diffuser ? (
-            <section>
+            <section className="oilUses">
               <h2>Рекомендуемые концентрации</h2>
               {doses?.map((u) => (
                 <div className="pairLine" key={u.kind}>
@@ -106,12 +102,12 @@ export function OilCard({
                   <b>{range(u)}</b>
                 </div>
               ))}
+              {p.reedWarning && <p className="oilWarning">{p.reedWarning}</p>}
               {(limit != null || p.reedWarning || diffuser) && (
-                <div className="reed">
-                  <h3>Диффузоры с палочками</h3>
+                <details className="reed">
+                  <summary>Диффузоры с палочками</summary>
                   {p.reedWarning ? (
                     <p>
-                      <b>{p.reedWarning}</b>{" "}
                       {limit != null && `Предел IFRA 10A — ${limit.toLocaleString("ru-RU")}%. Это ограничение, а не разрешение на применение.`}
                     </p>
                   ) : limit != null && (
@@ -142,16 +138,16 @@ export function OilCard({
                     </p>
                   )}
                   {diffuser && !p.reedWarning && (
-                    <details>
-                      <summary>Для фирменной базы CandleScience</summary>
+                    <p>
+                      <b>Для фирменной базы CandleScience</b><br />
                       {diffuser.high === null
                         ? "Производитель не одобряет применение с этой базой."
                         : limit != null && diffuser.high > limit
                           ? "Требуется сверка с сертификатом IFRA."
                           : "Для этой базы — " + range(diffuser) + "."}
-                    </details>
+                    </p>
                   )}
-                </div>
+                </details>
               )}
               <small>
                 Проверьте совместимость с выбранной базой и актуальный

@@ -202,13 +202,17 @@ try {
   assert.ok(oils.every(o => o.description.length > 300));
   const hearth = oils.find(o => o.name.includes("Christmas Hearth"));
   await p.goto(url + "/admin/preview/" + hearth.product_id);
-  assert.match(await p.locator(".reed").innerText(), /не одобряет.*4,13%/s);
+  assert.match(await p.locator(".oilWarning").innerText(), /не одобряет/);
+  await p.locator(".reed summary").click();
+  assert.match(await p.locator(".reed").innerText(), /4,13%/);
   assert.doesNotMatch(await p.locator(".reed").innerText(), /до 25%/);
   const oak = oils.find((x) => x.name.includes("White Oak"));
   const previewPath = url + "/admin/preview/" + oak.product_id;
   assert.equal((await fetch(previewPath)).status, 404);
   assert.deepEqual(await (await fetch(url + "/api/search?q=White")).json(), []);
   await p.goto(previewPath);
+  assert.equal(await p.locator(".reed p").first().isVisible(), false);
+  await p.locator(".reed summary").click();
   await p.getByText(/не более 22,16%/).waitFor();
   const toggle = p.locator(".oilTraits summary");
   const tags = p.locator(".oilTraits .oilTags");
@@ -217,17 +221,23 @@ try {
   assert.ok(await tags.isVisible());
   await toggle.press("Enter");
   assert.equal(await tags.isVisible(), false);
-  await p.locator(".reed summary").click();
   await p.getByText(/Для этой базы — до 22,1%/).waitFor();
+  await p.locator(".reed summary").click();
   assert.equal(await p.locator(".pdf").count(), 3);
   async function checkOil() {
-    assert.deepEqual(await p.locator(".unitPrice").allTextContents(),
-      oak.variants.map(v => (Math.round(v.price * 1000 / v.mg) / 100).toLocaleString("ru-RU") + " ₽/г"));
+    assert.equal(await p.locator(".weights .unitPrice").count(), 0);
+    for (const i of [1,4,0]) {
+      const button = p.locator(".weights button").nth(i);
+      await button.click();
+      assert.equal(await button.getAttribute("aria-pressed"), "true");
+      assert.equal(await p.locator(".unitPrice").innerText(), ["17,5", "15", "", "", "11,67"][i]+" ₽ / г");
+      assert.equal(await p.locator(".packPrice span").innerText(), "За "+oak.variants[i].mg/1000+" г");
+    }
     assert.ok(await p.evaluate(() => {
       const box = selector => document.querySelector(selector).getBoundingClientRect();
       return innerWidth <= 740
         ? box(".oilDocs").top >= box(".oilData").bottom
-        : box(".oilDocs").right <= box(".oilData").left;
+        : box(".oilDocs").top === box(".oilUses").top;
     }));
   }
   for (const width of [320, 390, 430, 740, 768, 1440]) {
