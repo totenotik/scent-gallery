@@ -86,7 +86,7 @@
 .oil .weights button {
   cursor: pointer;
   display: grid;
-  gap: 2px;
+  gap: 4px;
   line-height: 1.35;
   padding: 6px 2px;
   min-height: 48px;
@@ -96,16 +96,14 @@
   border: 1px solid #e3dfdc;
   border-radius: 9px;
   background: white;
-  color: var(--plum);
+  color: #000;
 }
 .oil .weights strong {
-  color: #6a6467;
   font-size: 12px;
   font-weight: 500;
 }
 .oil .weights b {
   font-size: 14px;
-  color: #504852;
   letter-spacing: -0.02em;
 }
 .oilGrid {
@@ -230,7 +228,7 @@
   margin-top: 0;
 }
 .oil .unitPrice {
-  color: #635b5e;
+  color: #000;
   font-size: 16px;
 }
 @media (min-width: 741px) {
@@ -260,19 +258,19 @@
   align-items: baseline;
   margin-bottom: 12px;
 }
-.oil .weightHeading h2 { margin: 0; }
+.oil .weightHeading h2 { margin: 0; color: #000; }
 .oil .weights button[aria-pressed="true"] {
-  background: #f5f0f8;
-  border-color: #a895b4;
+  background: #69468a;
+  color: #fff;
+  border-color: #69468a;
 }
-.oil .weights button[aria-pressed="true"] strong { color: var(--plum); }
 @media (hover: hover) {
   .oil .weights button[aria-pressed="false"]:hover { border-color: var(--plum); }
 }
 .oil .packPrice {
   display: grid;
   margin-top: 14px;
-  color: var(--plum);
+  color: #000;
 }
 .oil .packPrice strong { font-size: 28px; }
 .oil .reed p { padding-bottom: 14px; }

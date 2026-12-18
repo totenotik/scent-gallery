@@ -226,6 +226,8 @@ try {
   assert.equal(await p.locator(".pdf").count(), 3);
   async function checkOil() {
     assert.equal(await p.locator(".weights .unitPrice").count(), 0);
+    assert.ok(await p.locator(".weightHeading h2, .unitPrice, .weights button[aria-pressed=false] strong, .weights button[aria-pressed=false] b, .packPrice strong, .packPrice span")
+      .evaluateAll(nodes => nodes.every(el => getComputedStyle(el).color === "rgb(0, 0, 0)")));
     assert.ok(await p.locator(".weights").evaluate(el => {
       const buttons = [...el.querySelectorAll("button")];
       return (innerWidth < 390 || buttons.every(b => b.offsetTop === buttons[0].offsetTop))
@@ -235,7 +237,8 @@ try {
       const button = p.locator(".weights button").nth(i);
       await button.click();
       assert.equal(await button.getAttribute("aria-pressed"), "true");
-      assert.equal(await button.evaluate(el => getComputedStyle(el).backgroundColor), "rgb(245, 240, 248)");
+      assert.equal(await button.evaluate(el => getComputedStyle(el).backgroundColor), "rgb(105, 70, 138)");
+      assert.ok(await button.locator("strong, b").evaluateAll(nodes => nodes.every(el => getComputedStyle(el).color === "rgb(255, 255, 255)")));
       assert.equal(await p.locator(".weights button[aria-pressed=false]").first().evaluate(el => getComputedStyle(el).backgroundColor), "rgb(255, 255, 255)");
       assert.equal(await p.locator(".unitPrice").innerText(), ["17,5", "15", "", "", "11,67"][i]+" ₽ / г");
       assert.equal(await p.locator(".packPrice span").innerText(), "За "+oak.variants[i].mg/1000+" г");
