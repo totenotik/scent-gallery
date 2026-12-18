@@ -55,8 +55,7 @@
     sans-serif;
   margin: 18px 0;
 }
-.oilTags div,
-.oil .weights {
+.oilTags div {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
@@ -78,17 +77,28 @@
   background: #fbe9e0;
   color: #87391e;
 }
+.oil .weights {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(103px, 100%), 1fr));
+  gap: 9px;
+}
 .oil .weights div {
   display: grid;
   gap: 3px;
-  min-width: 86px;
-  padding: 10px 14px;
-  border: 1px solid var(--sand);
-  border-radius: 12px;
-  background: white;
+  padding: 11px 6px;
+  text-align: center;
+  border: 1px solid #e6a58e;
+  border-radius: 14px;
+  background: #ffe4d5;
+  color: var(--plum);
 }
 .oil .weights strong {
-  font-size: 13px;
+  color: #913c22;
+  font-size: 14px;
+}
+.oil .weights b {
+  font-size: 20px;
+  letter-spacing: -0.02em;
 }
 .oilGrid {
   grid-template-columns: 1fr 1fr;
@@ -182,5 +192,45 @@
   }
   .oil .pairLine {
     font-size: 14px;
+  }
+}
+.oil .oilTraits {
+  margin: 14px 0 22px;
+  border-block: 1px solid var(--sand);
+}
+.oilTraits summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  list-style: none;
+  min-height: 46px;
+  margin: 0;
+  font-weight: 700;
+}
+.oilTraits summary::-webkit-details-marker {
+  display: none;
+}
+.oilTraits summary::after {
+  content: "+";
+  color: var(--terracotta);
+  font-size: 24px;
+}
+.oilTraits[open] summary::after {
+  content: "−";
+}
+.oilTraits .oilTags {
+  margin-top: 0;
+}
+.oil .unitPrice {
+  color: #635b5e;
+  font-size: 13px;
+}
+@media (min-width: 741px) {
+  .oilGrid {
+    grid-template-rows: max-content 1fr;
+    row-gap: 0;
+  }
+  .oilData {
+    grid-area: 1 / 2 / 3 / 3;
   }
 }

@@ -26,6 +26,7 @@ const item = z.object({
   ...common,
   name: z.string().trim().max(250),
   alt: text.optional(),
+  reedWarning: text.optional(),
   ifra10a: percent.optional(),
   ifraDate: z.iso.date().optional(),
   legacy: name.optional(),

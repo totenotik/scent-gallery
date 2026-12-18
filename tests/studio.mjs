@@ -199,17 +199,40 @@ try {
     80,
   );
   assert.equal(new Set(oils.flatMap((x) => Object.values(x.docs))).size, 48);
+  assert.ok(oils.every(o => o.description.length > 300));
+  const hearth = oils.find(o => o.name.includes("Christmas Hearth"));
+  await p.goto(url + "/admin/preview/" + hearth.product_id);
+  assert.match(await p.locator(".reed").innerText(), /не одобряет.*4,13%/s);
+  assert.doesNotMatch(await p.locator(".reed").innerText(), /до 25%/);
   const oak = oils.find((x) => x.name.includes("White Oak"));
   const previewPath = url + "/admin/preview/" + oak.product_id;
   assert.equal((await fetch(previewPath)).status, 404);
   assert.deepEqual(await (await fetch(url + "/api/search?q=White")).json(), []);
   await p.goto(previewPath);
   await p.getByText(/не более 22,16%/).waitFor();
-  await p.locator("summary").click();
+  const toggle = p.locator(".oilTraits summary");
+  const tags = p.locator(".oilTraits .oilTags");
+  assert.equal(await tags.isVisible(), false);
+  await toggle.click();
+  assert.ok(await tags.isVisible());
+  await toggle.press("Enter");
+  assert.equal(await tags.isVisible(), false);
+  await p.locator(".reed summary").click();
   await p.getByText(/Для этой базы — до 22,1%/).waitFor();
   assert.equal(await p.locator(".pdf").count(), 3);
-  for (const width of [320, 390, 1440]) {
+  async function checkOil() {
+    assert.deepEqual(await p.locator(".unitPrice").allTextContents(),
+      oak.variants.map(v => (Math.round(v.price * 1000 / v.mg) / 100).toLocaleString("ru-RU") + " ₽/г"));
+    assert.ok(await p.evaluate(() => {
+      const box = selector => document.querySelector(selector).getBoundingClientRect();
+      return innerWidth <= 740
+        ? box(".oilDocs").top >= box(".oilData").bottom
+        : box(".oilDocs").right <= box(".oilData").left;
+    }));
+  }
+  for (const width of [320, 390, 430, 740, 768, 1440]) {
     await p.setViewportSize({ width, height: 900 });
+    await checkOil();
     assert.ok(
       await p.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,
@@ -239,6 +262,10 @@ try {
   await input.fill("дуб ваниль");
   await p.locator(".suggest a").first().click();
   await p.waitForURL("**/oils/" + oak.product_id);
+  await p.setViewportSize({width:390,height:900});
+  await checkOil();
+  await p.setViewportSize({width:1440,height:900});
+  await checkOil();
   for (const q of ["white oak", oak.variants[1].sku, "пачули", "дуб ваниль"]) {
     const hits = await (
       await fetch(url + "/api/search?q=" + encodeURIComponent(q))
