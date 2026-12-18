@@ -1,8 +1,10 @@
-import { Tags } from "./Tags";
+import { Droplet } from "lucide-react";
+import { CatalogCard, TraitTabs } from "./CatalogCards";
+import { labels } from "@/lib/oil";
 import Image from "next/image";
 import { connection } from "next/server";
 import { catalog } from "@/lib/store";
-import { type Product, money, pathOf } from "@/lib/catalog";
+import { type Product, pathOf } from "@/lib/catalog";
 export async function listing(index: 0 | 1) {
   await connection();
   const db = catalog();
@@ -29,15 +31,15 @@ export function cover(id: string, alt = "") {
 }
 export function cards(rows: Product[]) {
   return rows.map((p) => (
-    <a
+    <CatalogCard
       key={p.product_id}
-      href={pathOf(p)}
-      className="border border-gray-200 rounded-xl p-4 shadow-sm bg-white hover:shadow-lg"
+      path={pathOf(p)}
+      name={p.name}
+      photo={cover(p.cover, p.alt || p.name) || <Droplet aria-hidden />}
+      rows={p.variants.map(({variant_id, mg, price, stock}) =>
+        ({variant_id, mg, price, stock}))}
     >
-      {cover(p.cover, p.alt || p.name)}
-      <h2 className="text-xl font-bold">{p.name}</h2>
-      <Tags p={p} />
-      <p>от {money(Math.min(...p.variants.map((v) => v.price)))}</p>
-    </a>
+      <TraitTabs family={labels(p, "family")} facet={labels(p, "facet")} />
+    </CatalogCard>
   ));
 }

@@ -18,9 +18,11 @@ import "./oil.css";
 export function OilCard({
   p,
   preview = false,
+  variant,
 }: {
   p: Product;
   preview?: boolean;
+  variant?: string;
 }) {
   const docs = keys(files).filter((k) => p.docs?.[k]);
   const notes = keys(levels).filter((k) => p[k]?.length);
@@ -30,12 +32,13 @@ export function OilCard({
   return (
     <main className="oil">
       <OilSearch />
-      <nav>
+      <nav aria-label="Хлебные крошки">
         {preview ? (
           <Link href="/admin">Кабинет · Предпросмотр</Link>
         ) : (
           <Link href="/">Главная</Link>
         )}
+        {!preview && <> / <Link href="/?catalog=1">Каталог</Link></>}
         {p.sections.includes("cs") && (
           <>
             {" "}
@@ -58,7 +61,7 @@ export function OilCard({
               <Tags p={p} />
             </details>
           ) : p.season?.length ? <Tags p={p} /> : null}
-          <OilWeights key={p.product_id} rows={p.variants.map(({variant_id, mg, price, stock}) =>
+          <OilWeights variant={variant} key={p.product_id + (variant ?? "")} rows={p.variants.map(({variant_id, mg, price, stock}) =>
             ({variant_id, mg, price, stock}))} />
         </div>
       </div>

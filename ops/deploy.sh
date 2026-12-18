@@ -61,8 +61,13 @@ if [[ ${1:-} == --check ]]; then
 fi
 extra=()
 if [[ $# == 2 && $1 == --oil-cards ]]; then
-  [[ $2 == "$target" && $old == 734b90b061388f43f7dcc6c4c109502ffe274fc6 ]] || fail 'Unexpected oil release'
-  extra=(':!lib/catalog.ts' ':!lib/store.ts' ':!lib/oil.ts' ':!lib/terms.json' ':!lib/cs16.json' ':!tests/studio.mjs' ':!ops/deploy.sh' ':!docs/studio/**' ':!.agents/skills/scentory-oils/SKILL.md' )
+  [[ $2 == "$target" ]] || fail 'Unexpected target'
+  if [[ $old == 37c60f620f81d4f6e83c8d150d9af6dbf078a196 ]]; then
+    extra=(':!tests/studio.mjs' ':!ops/deploy.sh' ':!docs/studio/**')
+  else
+    [[ $old == 734b90b061388f43f7dcc6c4c109502ffe274fc6 ]] || fail 'Unexpected oil release'
+    extra=(':!lib/catalog.ts' ':!lib/store.ts' ':!lib/oil.ts' ':!lib/terms.json' ':!lib/cs16.json' ':!tests/studio.mjs' ':!ops/deploy.sh' ':!docs/studio/**' ':!.agents/skills/scentory-oils/SKILL.md' )
+  fi
 elif [[ $# != 0 ]]; then
   fail 'Unknown option'
 fi

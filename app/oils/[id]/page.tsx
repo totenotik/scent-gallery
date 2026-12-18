@@ -13,5 +13,6 @@ export async function generateMetadata(props: PageProps<"/oils/[id]">) {
 }
 export default async function Oil(props: PageProps<"/oils/[id]">) {
   const p = await get(props);
-  return <OilCard p={p} />;
+  const { variant } = await props.searchParams;
+  return <OilCard p={p} variant={typeof variant === "string" ? variant : undefined} />;
 }
