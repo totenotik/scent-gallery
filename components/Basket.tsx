@@ -9,6 +9,7 @@ import {
 } from "react";
 import { Heart, Share2, Plus, Minus, X, Trash2 } from "lucide-react";
 import Link from "next/link";
+import { Checkout } from "./Checkout";
 
 function ScentoryBasket({ size = 24 }: { size?: number }) {
   return (
@@ -122,6 +123,7 @@ export function Basket({
   packs: Pack[];
   children: React.ReactNode;
 }) {
+  const [opened, setOpened] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const savedDialog = useRef<HTMLDialogElement>(null);
   const saved = savedItems(
@@ -146,6 +148,7 @@ export function Basket({
   }, [notice]);
   const open = () => {
     notify(undefined);
+    setOpened(true);
     dialog.current?.showModal();
   };
   const change = (id: string, delta: number) =>
@@ -214,7 +217,12 @@ export function Basket({
           </div>
         ))}
       </dialog>
-      <dialog ref={dialog} className="storeBasket" aria-label="Корзина">
+      <dialog
+        ref={dialog}
+        onClose={() => setOpened(false)}
+        className="storeBasket orderDrawer"
+        aria-label="Корзина"
+      >
         <div className="basketTop">
           <h2>Корзина</h2>
           <button aria-label="Закрыть" onClick={() => dialog.current?.close()}>
@@ -265,6 +273,7 @@ export function Basket({
               Оформление на сайте пока недоступно. Уточнить наличие можно по
               телефону <a href="tel:+79091019706">+7 (909) 101-97-06</a>.
             </p>
+            <Checkout sum={sum} opened={opened} />
           </>
         )}
         <button className="basketBack" onClick={() => dialog.current?.close()}>
