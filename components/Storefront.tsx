@@ -1,9 +1,11 @@
+import {PublicStore} from "./PublicStore";
+import {BasketButton} from "./Basket";
 import { CatalogGrid } from "./CatalogCards";
 import OilSearch from "./OilSearch";
 import { keys, categories, terms, hasNote, matchesOil } from "@/lib/oil";
 import Link from "next/link";
 import Image from "next/image";
-import { UserRound, ShoppingCart } from "lucide-react";
+import { UserRound } from "lucide-react";
 import { listing, cards } from "./Listing";
 import "@fontsource/manrope/600.css";
 import "./storefront.css";
@@ -53,50 +55,8 @@ export default async function Storefront({
   const title = note ? (Object.hasOwn(terms.note, note) ? "Ароматы с нотой «" + terms.note[note] + "»" : "Нота не найдена")
     : group ? groups[group] : q ? "Поиск по каталогу" : "Каталог";
   return (
-    <main className="shop">
-      <header>
-        <Link className="word" href="/">
-          {photo(banners.header, "SCENTORY")}
-        </Link>
-        <nav>
-          <Link className="current" href="/?catalog=1">
-            Каталог
-          </Link>
-          <details name="shop">
-            <summary>Бренды</summary>
-            <aside>
-              <a href="/candlescience">CandleScience</a>
-            </aside>
-          </details>
-          <details name="shop">
-            <summary>Коллекции</summary>
-            <aside>
-              {Object.entries(groups).map(([k, title]) => (
-                <a key={k} href={"/?group=" + k}>
-                  {title}
-                </a>
-              ))}
-            </aside>
-          </details>
-          <details name="shop">
-            <summary>Опт</summary>
-            <aside>Оптовый раздел готовится к открытию.</aside>
-          </details>
-        </nav>
-        <OilSearch key={q} initial={q} />
-        <details name="shop">
-          <summary aria-label="Профиль">
-            <UserRound />
-          </summary>
-          <aside>Личный кабинет покупателя пока недоступен.</aside>
-        </details>
-        <details name="shop">
-          <summary aria-label="Корзина">
-            <ShoppingCart />
-          </summary>
-          <aside>Корзина пуста. Оформление заказов пока недоступно.</aside>
-        </details>
-      </header>
+    <PublicStore><main className="shop">
+      <ShopHeader logo={banners.header} q={q} active="catalog" />
       {(brand || filtered) && (
         <nav className="crumbs" aria-label="Хлебные крошки">
           <Link href="/">Главная</Link>
@@ -107,13 +67,6 @@ export default async function Storefront({
       {brand ? (
         <div className="brandIntro">
           <h1>{photo(banners.logo, page.name)}</h1>
-          {page.cover &&
-            photo(
-              page.cover,
-              "Канистры ароматических масел CandleScience на столе",
-              true,
-            )}
-          <p>{page.description}</p>
         </div>
       ) : (
         !filtered && (
@@ -182,6 +135,53 @@ export default async function Storefront({
       {!!matches.length && (
         <CatalogGrid initial={view}>{cards(matches)}</CatalogGrid>
       )}
-    </main>
+      {brand && <div className="brandIntro" data-brand-banner>
+          {page.cover &&
+            photo(
+              page.cover,
+              "Канистры ароматических масел CandleScience на столе",
+              false,
+            )}
+          <p>{page.description}</p>
+      </div>}
+    </main></PublicStore>
   );
 }
+
+export function ShopHeader({logo,q="",active}:{logo?:string;q?:string;active?:string}){return (
+      <header>
+        <Link className="word" href="/">
+          {photo(logo, "SCENTORY")}
+        </Link>
+        <nav>
+          <Link className={active==="catalog"?"current":undefined} href="/?catalog=1">
+            Каталог
+          </Link>
+          <details name="shop">
+            <summary>Бренды</summary>
+            <aside>
+              <a href="/candlescience">CandleScience</a>
+            </aside>
+          </details>
+          <details name="shop">
+            <summary>Коллекции</summary>
+            <aside>
+              {Object.entries(groups).map(([k, title]) => (
+                <a key={k} href={"/?group=" + k}>
+                  {title}
+                </a>
+              ))}
+            </aside>
+          </details>
+          <Link className={active==="delivery"?"current":undefined} href="/paydelivery">Оплата и доставка</Link>
+        </nav>
+        <OilSearch key={q} initial={q} />
+        <details name="shop">
+          <summary aria-label="Профиль">
+            <UserRound />
+          </summary>
+          <aside>Личный кабинет покупателя пока недоступен.</aside>
+        </details>
+        <BasketButton />
+      </header>
+)}

@@ -26,6 +26,7 @@ export function OilCard({
 }) {
   const docs = keys(files).filter((k) => p.docs?.[k]);
   const notes = keys(levels).filter((k) => p[k]?.length);
+  const showWarning = preview || p.reedWarning?.trim() !== "Палочковые диффузоры. CandleScience не одобряет использование этого масла в новых рецептурах с 30 октября 2025 года.";
   const doses = p.uses?.filter((x) => x.kind !== "Diffuser Base");
   const diffuser = p.uses?.find((x) => x.kind === "Diffuser Base");
   const limit = p.ifra10a;
@@ -115,7 +116,7 @@ export function OilCard({
                   <b>{range(u)}</b>
                 </div>
               ))}
-              {p.reedWarning && <p className="oilWarning">{p.reedWarning}</p>}
+              {showWarning && p.reedWarning && <p className="oilWarning">{p.reedWarning}</p>}
               {(limit != null || p.reedWarning || diffuser) && (
                 <details className="reed">
                   <summary>Диффузоры с палочками</summary>
@@ -150,7 +151,7 @@ export function OilCard({
                         : "(IFRA 10A)"}
                     </p>
                   )}
-                  {diffuser && !p.reedWarning && (
+                  {diffuser && (!p.reedWarning || diffuser.high === null) && (
                     <p>
                       <b>Для фирменной базы CandleScience</b><br />
                       {diffuser.high === null

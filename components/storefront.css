@@ -341,3 +341,20 @@
   .traitTabs button { font-size: 11px; }
   [data-view=compact] .coverLink h2 { font-size: 13px; }
 }
+
+.shop header nav { gap: 1em; width: auto; flex: 1; white-space: nowrap; }
+.shop header nav a:hover { color: var(--terracotta); }
+@media(max-width: 1150px) {
+  .shop header nav { flex-basis:100%; order:1; flex-wrap:wrap; gap:.6em 1em; }
+  .shop header { height:auto; flex-wrap:wrap; padding-block:12px; }
+  .shop .word { margin-right:auto; }
+}
+.deliveryInfo {width:min(92%,860px);margin:clamp(28px,5vw,68px) auto 80px;font: 400 17px/1.65 Arial,sans-serif;color:#252525;}
+.deliveryInfo :is(h1,h2,h3) {font-family:Manrope,Arial,sans-serif;line-height:1.26;color:var(--plum);font-weight:600;}
+.deliveryInfo h1 {font-size:clamp(30px,4vw,48px);}
+.deliveryInfo h2 {margin:1.6em 0 .75em;font-size:clamp(23px,3vw,30px);}
+.deliveryInfo h3 {font-size:21px;margin-bottom:.6em;}
+.deliveryInfo section {background:white;border:1px solid var(--sand);padding:clamp(18px,3vw,34px);border-radius:16px;margin-top:20px;}
+.deliveryInfo strong,.deliveryInfo li::marker {color:#963e25;}
+.deliveryInfo ul {list-style:disc;padding-left:1.2em;}
+.deliveryInfo li,.deliveryInfo p {margin-top:.7em;}
