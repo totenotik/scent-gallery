@@ -79,26 +79,33 @@
 }
 .oil .weights {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(103px, 100%), 1fr));
-  gap: 9px;
+  grid-template-columns: repeat(auto-fit, minmax(min(62px, 100%), 1fr));
+  max-width: 414px;
+  gap: 6px;
 }
 .oil .weights button {
   cursor: pointer;
   display: grid;
-  gap: 3px;
-  padding: 11px 6px;
+  gap: 2px;
+  line-height: 1.35;
+  padding: 6px 2px;
+  min-height: 48px;
+  max-width: 78px;
+  align-content: center;
   text-align: center;
-  border: 1px solid #d9d2cf;
-  border-radius: 14px;
+  border: 1px solid #e3dfdc;
+  border-radius: 9px;
   background: white;
   color: var(--plum);
 }
 .oil .weights strong {
-  color: #635b5e;
-  font-size: 14px;
+  color: #6a6467;
+  font-size: 12px;
+  font-weight: 500;
 }
 .oil .weights b {
-  font-size: 20px;
+  font-size: 14px;
+  color: #504852;
   letter-spacing: -0.02em;
 }
 .oilGrid {
@@ -255,9 +262,8 @@
 }
 .oil .weightHeading h2 { margin: 0; }
 .oil .weights button[aria-pressed="true"] {
-  background: #ede6f2;
-  border-color: var(--plum);
-  box-shadow: inset 0 0 0 1px var(--plum);
+  background: #f5f0f8;
+  border-color: #a895b4;
 }
 .oil .weights button[aria-pressed="true"] strong { color: var(--plum); }
 @media (hover: hover) {
@@ -265,7 +271,7 @@
 }
 .oil .packPrice {
   display: grid;
-  margin-top: 20px;
+  margin-top: 14px;
   color: var(--plum);
 }
 .oil .packPrice strong { font-size: 28px; }
