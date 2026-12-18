@@ -79,23 +79,23 @@
 }
 .oil .weights {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(62px, 100%), 1fr));
-  max-width: 414px;
-  gap: 6px;
+  grid-template-columns: repeat(auto-fit, minmax(min(54px, 100%), 1fr));
+  max-width: 336px;
+  gap: 4px;
 }
 .oil .weights button {
   cursor: pointer;
   display: grid;
   gap: 4px;
-  line-height: 1.35;
-  padding: 6px 2px;
-  min-height: 48px;
-  max-width: 78px;
+  line-height: 1.15;
+  padding: 3px 1px;
+  min-height: 44px;
+  max-width: 64px;
   align-content: center;
   text-align: center;
   border: 1px solid #e3dfdc;
-  border-radius: 9px;
-  background: white;
+  border-radius: 8px;
+  background: #f0f0f0;
   color: #000;
 }
 .oil .weights strong {
@@ -103,7 +103,7 @@
   font-weight: 500;
 }
 .oil .weights b {
-  font-size: 14px;
+  font-size: 13px;
   letter-spacing: -0.02em;
 }
 .oilGrid {

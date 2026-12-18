@@ -230,8 +230,8 @@ try {
       .evaluateAll(nodes => nodes.every(el => getComputedStyle(el).color === "rgb(0, 0, 0)")));
     assert.ok(await p.locator(".weights").evaluate(el => {
       const buttons = [...el.querySelectorAll("button")];
-      return (innerWidth < 390 || buttons.every(b => b.offsetTop === buttons[0].offsetTop))
-        && buttons.every(b => b.offsetHeight >= 44 && b.offsetHeight <= 56 && b.scrollWidth <= b.clientWidth);
+      return (buttons.every(b => b.offsetTop === buttons[0].offsetTop))
+        && buttons.every(b => b.offsetHeight >= 44 && b.offsetHeight <= 46 && b.scrollWidth <= b.clientWidth);
     }));
     for (const i of [1,4,0]) {
       const button = p.locator(".weights button").nth(i);
@@ -239,7 +239,7 @@ try {
       assert.equal(await button.getAttribute("aria-pressed"), "true");
       assert.equal(await button.evaluate(el => getComputedStyle(el).backgroundColor), "rgb(105, 70, 138)");
       assert.ok(await button.locator("strong, b").evaluateAll(nodes => nodes.every(el => getComputedStyle(el).color === "rgb(255, 255, 255)")));
-      assert.equal(await p.locator(".weights button[aria-pressed=false]").first().evaluate(el => getComputedStyle(el).backgroundColor), "rgb(255, 255, 255)");
+      assert.equal(await p.locator(".weights button[aria-pressed=false]").first().evaluate(el => getComputedStyle(el).backgroundColor), "rgb(240, 240, 240)");
       assert.equal(await p.locator(".unitPrice").innerText(), ["17,5", "15", "", "", "11,67"][i]+" ₽ / г");
       assert.equal(await p.locator(".packPrice span").innerText(), "За "+oak.variants[i].mg/1000+" г");
     }
