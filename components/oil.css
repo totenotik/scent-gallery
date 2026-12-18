@@ -55,8 +55,7 @@
     sans-serif;
   margin: 18px 0;
 }
-.oilTags div,
-.oil .weights {
+.oilTags div {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
@@ -78,17 +77,34 @@
   background: #fbe9e0;
   color: #87391e;
 }
-.oil .weights div {
+.oil .weights {
   display: grid;
-  gap: 3px;
-  min-width: 86px;
-  padding: 10px 14px;
-  border: 1px solid var(--sand);
-  border-radius: 12px;
-  background: white;
+  grid-template-columns: repeat(auto-fit, minmax(min(54px, 100%), 1fr));
+  max-width: 336px;
+  gap: 4px;
+}
+.oil .weights button {
+  cursor: pointer;
+  display: grid;
+  gap: 4px;
+  line-height: 1.15;
+  padding: 3px 1px;
+  min-height: 44px;
+  max-width: 64px;
+  align-content: center;
+  text-align: center;
+  border: 1px solid #e3dfdc;
+  border-radius: 8px;
+  background: #f0f0f0;
+  color: #000;
 }
 .oil .weights strong {
+  font-size: 12px;
+  font-weight: 500;
+}
+.oil .weights b {
   font-size: 13px;
+  letter-spacing: -0.02em;
 }
 .oilGrid {
   grid-template-columns: 1fr 1fr;
@@ -152,7 +168,7 @@
   background: var(--warm);
   margin-top: 20px;
   border-radius: 12px;
-  padding: 16px;
+  padding: 0 12px;
   font-size: 15px;
 }
 .oil summary {
@@ -184,3 +200,84 @@
     font-size: 14px;
   }
 }
+.oil .oilTraits {
+  margin: 14px 0 22px;
+  border-block: 1px solid var(--sand);
+}
+:is(.oilTraits, .reed) summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  list-style: none;
+  min-height: 46px;
+  margin: 0;
+  font-weight: 700;
+}
+:is(.oilTraits, .reed) summary::-webkit-details-marker {
+  display: none;
+}
+:is(.oilTraits, .reed) summary::after {
+  content: "+";
+  color: var(--terracotta);
+  font-size: 24px;
+}
+:is(.oilTraits, .reed)[open] summary::after {
+  content: "−";
+}
+.oilTraits .oilTags {
+  margin-top: 0;
+}
+.oil .unitPrice {
+  color: #000;
+  font-size: 16px;
+}
+@media (min-width: 741px) {
+  .oilGrid {
+    grid-template-rows: max-content 1fr;
+    row-gap: 0;
+  }
+  .oilData {
+    display: contents;
+  }
+  .oilGrid { align-items: start; }
+  .oilNotes { grid-area: 1 / 2; }
+  .oilUses { grid-area: 2 / 2; }
+  .oilDocs { grid-area: 2 / 1;
+  }
+}
+.oil .notesTitle {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.oil .weightHeading {
+  display: flex;
+  gap: 6px 12px;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 12px;
+}
+.oil .weightHeading h2 { margin: 0; color: #000; }
+.oil .weights button[aria-pressed="true"] {
+  background: #69468a;
+  color: #fff;
+  border-color: #69468a;
+}
+@media (hover: hover) {
+  .oil .weights button[aria-pressed="false"]:hover { border-color: var(--plum); }
+}
+.oil .packPrice {
+  display: grid;
+  margin-top: 14px;
+  color: #000;
+}
+.oil .packPrice strong { font-size: 28px; }
+.oil .reed p { padding-bottom: 14px; }
+.oil .oilWarning { margin-top: 16px; color: #893b24; }
+.oil .noteLink {
+  color: #813e28;
+  text-decoration: underline dotted;
+  text-underline-offset: 4px;
+}
+.oil .noteLink:hover { text-decoration-style: solid; }

@@ -32,5 +32,6 @@ export default async function Admin({ searchParams }: PageProps<"/admin">) {
         </form>
       </main>
     );
-  return <Studio initial={read()} />;
+  const note = typeof query.note === "string" ? query.note : "";
+  return <Studio key={note} initial={read()} note={note} showProducts={query.products === "1"} />;
 }

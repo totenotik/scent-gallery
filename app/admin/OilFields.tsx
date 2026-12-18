@@ -168,6 +168,14 @@ export function OilFields({ p, change, tab }: Props) {
               }
             />
           </label>
+          <label>
+            Ограничение производителя для палочковых диффузоров
+            <textarea
+              value={p.reedWarning || ""}
+              onChange={(e) => change({ reedWarning: e.target.value })}
+              placeholder="Если заполнено, заменяет общую рекомендацию"
+            />
+          </label>
           {uses.map((u, i) => (
             <section key={u.kind}>
               <div className="line">

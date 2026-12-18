@@ -28,7 +28,7 @@ import {
   pathOf,
   money,
 } from "@/lib/catalog";
-import { matchesOil } from "@/lib/oil";
+import { matchesOil, hasNote, terms } from "@/lib/oil";
 import { OilFields } from "./OilFields";
 import { logout, save, importOils } from "./actions";
 type Row = Product | PageData;
@@ -77,9 +77,9 @@ function thumb(r: Row, url = "") {
     </span>
   );
 }
-export default function Studio({ initial }: { initial: Catalog }) {
+export default function Studio({ initial, note, showProducts }: { initial: Catalog; note: string; showProducts: boolean }) {
   const [db, setDb] = useState(initial),
-    [products, setProducts] = useState(false),
+    [products, setProducts] = useState(showProducts || Boolean(note)),
     [query, setQuery] = useState(""),
     [section, setSection] = useState(""),
     [edit, setEdit] = useState<Row | null>(null),
@@ -173,7 +173,7 @@ export default function Studio({ initial }: { initial: Catalog }) {
   }
   const q = query.trim().toLowerCase();
   const rows = db.products.filter(
-    (p) => (!section || p.sections.includes(section)) && matchesOil(p, q, true),
+    (p) => (!note || hasNote(p, note)) && (!section || p.sections.includes(section)) && matchesOil(p, q, true),
   );
   return (
     <div className="studio">
@@ -280,6 +280,11 @@ export default function Studio({ initial }: { initial: Catalog }) {
               </button>
             )}
             <div className="tools">
+              {note && (
+                <button className="bordered" onClick={() => location.assign("/admin?products=1")}>
+                  {Object.hasOwn(terms.note, note) ? "Нота «" + terms.note[note] + "»" : "Нота не найдена"} · {rows.length} ×
+                </button>
+              )}
               <label className="search">
                 <Search />
                 <input

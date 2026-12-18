@@ -9,8 +9,9 @@ import {
   Droplet,
 } from "lucide-react";
 import { cover } from "./Listing";
-import { type Product, money } from "@/lib/catalog";
-import { keys, levels, labels, applications, files, range } from "@/lib/oil";
+import OilWeights from "./OilWeights";
+import { type Product } from "@/lib/catalog";
+import { keys, levels, terms, applications, files, range } from "@/lib/oil";
 import "@fontsource/manrope/500.css";
 import "@fontsource/manrope/700.css";
 import "./oil.css";
@@ -51,19 +52,14 @@ export function OilCard({
         </div>
         <div>
           <h1>{p.name || "Без названия"}</h1>
-          <Tags p={p} />
-          <h2>Фасовки</h2>
-          <div className="weights">
-            {p.variants.map((v) => (
-              <div key={v.variant_id}>
-                <strong>{v.mg ? v.mg / 1000 + " г" : "Вес не задан"}</strong>
-                <b>{v.price ? money(v.price) : "Цена не задана"}</b>
-                {v.stock !== null && (
-                  <small>{v.stock ? "В наличии" : "Нет в наличии"}</small>
-                )}
-              </div>
-            ))}
-          </div>
+          {!!(p.family?.length || p.facet?.length) ? (
+            <details className="oilTraits">
+              <summary>Семейства и оттенки</summary>
+              <Tags p={p} />
+            </details>
+          ) : p.season?.length ? <Tags p={p} /> : null}
+          <OilWeights key={p.product_id} rows={p.variants.map(({variant_id, mg, price, stock}) =>
+            ({variant_id, mg, price, stock}))} />
         </div>
       </div>
       <div className="oilGrid">
@@ -74,6 +70,112 @@ export function OilCard({
               <p>{p.description}</p>
             </section>
           )}
+        </div>
+        <div className="oilData">
+          {notes.length > 0 && (
+            <section className="oilNotes">
+              <h2 className="notesTitle">
+                <svg viewBox="0 0 48 44" width="38" height="35" aria-hidden="true">
+                  <path fill="#edaa82" d="M24 1 14 16l10 4Z"/>
+                  <path fill="#be5938" d="M24 1l10 15-10 4Z"/>
+                  <path fill="#d87950" d="m13 18-5 7 16 6v-9Z"/>
+                  <path fill="#914028" d="m35 18 5 7-16 6v-9Z"/>
+                  <path fill="#71516a" d="m7 27-6 8 23 9V33Z"/>
+                  <path fill="#302637" d="m41 27 6 8-23 9V33Z"/>
+                </svg>
+                Пирамида нот
+              </h2>
+              {notes.map((k) => (
+                <div className="pairLine" key={k}>
+                  <b>{levels[k]}</b>
+                  <span>
+                    {p[k]?.map((id, i) => (
+                      <span key={id}>
+                        {i > 0 && ", "}
+                        <Link className="noteLink" prefetch={false}
+                          href={(preview ? "/admin" : "/") + "?note=" + encodeURIComponent(id)}>
+                          {terms.note[id]}
+                        </Link>
+                      </span>
+                    ))}
+                  </span>
+                </div>
+              ))}
+            </section>
+          )}
+          {doses?.length || limit != null || p.reedWarning || diffuser ? (
+            <section className="oilUses">
+              <h2>Рекомендуемые концентрации</h2>
+              {doses?.map((u) => (
+                <div className="pairLine" key={u.kind}>
+                  <span>{applications[u.kind]}</span>
+                  <b>{range(u)}</b>
+                </div>
+              ))}
+              {p.reedWarning && <p className="oilWarning">{p.reedWarning}</p>}
+              {(limit != null || p.reedWarning || diffuser) && (
+                <details className="reed">
+                  <summary>Диффузоры с палочками</summary>
+                  {p.reedWarning ? (
+                    <p>
+                      {limit != null && `Предел IFRA 10A — ${limit.toLocaleString("ru-RU")}%. Это ограничение, а не разрешение на применение.`}
+                    </p>
+                  ) : limit != null && (
+                    <p>
+                      {limit === 0 ? (
+                        "Применение не допускается."
+                      ) : (
+                        <>
+                          <b>Рекомендуемая концентрация</b> — до 25% в
+                          зависимости от базы
+                          {limit < 25 && (
+                            <>
+                              , но{" "}
+                              <b>
+                                не более {limit.toLocaleString("ru-RU")}% для
+                                этого аромата
+                              </b>
+                            </>
+                          )}
+                          .
+                        </>
+                      )}{" "}
+                      {limit >= 25
+                        ? "Предел IFRA 10A — " +
+                          limit.toLocaleString("ru-RU") +
+                          "%."
+                        : "(IFRA 10A)"}
+                    </p>
+                  )}
+                  {diffuser && !p.reedWarning && (
+                    <p>
+                      <b>Для фирменной базы CandleScience</b><br />
+                      {diffuser.high === null
+                        ? "Производитель не одобряет применение с этой базой."
+                        : limit != null && diffuser.high > limit
+                          ? "Требуется сверка с сертификатом IFRA."
+                          : "Для этой базы — " + range(diffuser) + "."}
+                    </p>
+                  )}
+                </details>
+              )}
+              <small>
+                Проверьте совместимость с выбранной базой и актуальный
+                сертификат IFRA
+                {p.ifraDate
+                  ? " от " + p.ifraDate.split("-").reverse().join(".")
+                  : ""}
+                .{" "}
+                {p.manufacturer && (
+                  <a target="_blank" rel="noreferrer" href={p.manufacturer}>
+                    Рекомендации производителя ↗
+                  </a>
+                )}
+              </small>
+            </section>
+          ) : null}
+        </div>
+        <div className="oilDocs">
           {docs.length > 0 && (
             <section>
               <h2>Документы</h2>
@@ -101,85 +203,6 @@ export function OilCard({
               })}
             </section>
           )}
-        </div>
-        <div>
-          {notes.length > 0 && (
-            <section>
-              <h2>Пирамида нот</h2>
-              {notes.map((k) => (
-                <div className="pairLine" key={k}>
-                  <b>{levels[k]}</b>
-                  <span>{labels(p, k).join(", ")}</span>
-                </div>
-              ))}
-            </section>
-          )}
-          {doses?.length || limit != null || diffuser ? (
-            <section>
-              <h2>Рекомендуемые концентрации</h2>
-              {doses?.map((u) => (
-                <div className="pairLine" key={u.kind}>
-                  <span>{applications[u.kind]}</span>
-                  <b>{range(u)}</b>
-                </div>
-              ))}
-              {(limit != null || diffuser) && (
-                <div className="reed">
-                  <h3>Диффузоры с палочками</h3>
-                  {limit != null && (
-                    <p>
-                      {limit === 0 ? (
-                        "Применение не допускается."
-                      ) : (
-                        <>
-                          <b>Рекомендуемая концентрация</b> — до 25% в
-                          зависимости от базы
-                          {limit < 25 && (
-                            <>
-                              , но{" "}
-                              <b>
-                                не более {limit.toLocaleString("ru-RU")}% для
-                                этого аромата
-                              </b>
-                            </>
-                          )}
-                          .
-                        </>
-                      )}{" "}
-                      {limit >= 25
-                        ? "Предел IFRA 10A — " +
-                          limit.toLocaleString("ru-RU") +
-                          "%."
-                        : "(IFRA 10A)"}
-                    </p>
-                  )}
-                  {diffuser && (
-                    <details>
-                      <summary>Для фирменной базы CandleScience</summary>
-                      {diffuser.high === null
-                        ? "Производитель не одобряет применение с этой базой."
-                        : limit != null && diffuser.high > limit
-                          ? "Требуется сверка с сертификатом IFRA."
-                          : "Для этой базы — " + range(diffuser) + "."}
-                    </details>
-                  )}
-                </div>
-              )}
-              <small>
-                Проверьте совместимость с выбранной базой и актуальный
-                сертификат IFRA
-                {p.ifraDate
-                  ? " от " + p.ifraDate.split("-").reverse().join(".")
-                  : ""}
-                .{" "}
-                {p.manufacturer && (
-                  <a target="_blank" rel="noreferrer" href={p.manufacturer}>
-                    Рекомендации производителя ↗
-                  </a>
-                )}
-              </small>
-            </section>
-          ) : null}
         </div>
       </div>
     </main>
