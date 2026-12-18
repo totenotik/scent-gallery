@@ -1,0 +1,262 @@
+"use client";
+import { Children, useState, type ReactNode } from "react";
+import {
+  Grid2X2,
+  Grid3X3,
+  List,
+  SlidersHorizontal,
+  Sparkles,
+  Flame,
+  Snowflake,
+  Leaf,
+  X,
+} from "lucide-react";
+import { terms, normalize, keys } from "@/lib/oil";
+const tags: Record<string, string> = {
+  new: "Новинка",
+  hit: "Популярное",
+  winter: "Зимняя коллекция",
+};
+const titles = {
+  group: "Подборки",
+  family: "Семейства",
+  facet: "Оттенки",
+  note: "Ноты",
+  season: "Сезон",
+};
+type Field = keyof typeof titles;
+type Row = Record<Field, string[]>;
+const fields = keys(titles);
+const names = { ...terms, group: tags };
+const tiles = [
+  /амбр|янтар|бензоин|смолист/,
+  /ванил/,
+  /сахар/,
+  /апельс|цедр|цитрус/,
+  /гвозд|прян/,
+  /тонка/,
+  /вишн|череш/,
+  /кориц|коричн/,
+  /смород/,
+  /мускус|пудр/,
+  /ябло/,
+  /дуб(?!овый мох)/,
+  /имбир/,
+  /карам|гурман/,
+  /кедр|древес|сандал|^уд/,
+  /клубник|клубнич/,
+  /малин/,
+  /морская соль|минерал/,
+  /^слив(а|ов)/,
+  /фрез/,
+  /эвкалипт|камфор/,
+  /хвой|вечноз|^ель|елов|сосн|пихт|кипарис|зима/,
+  /мят/,
+  /лаванд|ароматич/,
+  /пачули|зелен/,
+  /табач|табака/,
+  /дым/,
+  /мох|мшист|землист/,
+  /кожан|кожа/,
+  /лактон|молоч|сливоч/,
+  /грейпфрут/,
+  /миндал/,
+  /кардам/,
+  /базилик|травян/,
+  /цветоч|розов/,
+  /груш|фрукт/,
+];
+function Art({ label }: { label: string }) {
+  const i = tiles.findIndex((r) => r.test(normalize(label)));
+  const Icon =
+    label === tags.new
+      ? Sparkles
+      : label === tags.hit
+        ? Flame
+        : label === tags.winter
+          ? Snowflake
+          : Leaf;
+  return i < 0 ? (
+    <Icon aria-hidden />
+  ) : (
+    <i
+      aria-hidden
+      style={{
+        backgroundPosition: (i % 6) * 20 + "% " + Math.floor(i / 6) * 20 + "%",
+      }}
+    />
+  );
+}
+const modes = [
+  ["large", "Крупные карточки", Grid2X2],
+  ["compact", "Компактные карточки", Grid3X3],
+  ["list", "Список", List],
+] as const;
+function parse(params: Record<string, string | string[] | undefined>) {
+  return Object.fromEntries(
+    fields.map((k) => [
+      k,
+      [...new Set([params[k] ?? []].flat().filter(Boolean))],
+    ]),
+  ) as Row;
+}
+export function CatalogGrid({
+  children,
+  initial,
+  params,
+  facets,
+}: {
+  children: ReactNode;
+  initial: string;
+  params: Record<string, string | string[] | undefined>;
+  facets: Row[];
+}) {
+  const [mode, setMode] = useState(initial);
+  const [selected, set] = useState(() => parse(params));
+  const [open, toggle] = useState(false);
+  const [search, find] = useState<Partial<Record<Field, string>>>({});
+  const active = fields.flatMap((k) => selected[k].map((id) => ({ k, id })));
+  function change(next: Row, view = mode) {
+    set(next);
+    setMode(view);
+    const url = new URL(location.href);
+    for (const k of fields) {
+      url.searchParams.delete(k);
+      for (const id of next[k]) url.searchParams.append(k, id);
+    }
+    if (view === "large") url.searchParams.delete("view");
+    else url.searchParams.set("view", view);
+    window.history.replaceState(null, "", url);
+  }
+  function flip(k: Field, id: string) {
+    const ids = selected[k];
+    change({
+      ...selected,
+      [k]: ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id],
+    });
+  }
+  const match = (row: Row, skip?: Field) =>
+    fields.every(
+      (k) =>
+        k === skip ||
+        !selected[k].length ||
+        selected[k].some((id) => row[k].includes(id)),
+    );
+  const visible = Children.toArray(children).filter((_, i) => match(facets[i]));
+  const reset = () => {
+    change(parse({}));
+    find({});
+  };
+  return (
+    <div className="catalogArea" data-view={mode}>
+      <div className="filterBar">
+        <button
+          className="filterTrigger"
+          aria-expanded={open}
+          onClick={() => toggle(!open)}
+        >
+          <SlidersHorizontal />
+          Фильтры
+        </button>
+        <span aria-live="polite">Найдено {visible.length}</span>
+        <div role="group" aria-label="Вид товаров" className="viewModes">
+          {modes.map(([value, name, Icon]) => (
+            <button
+              key={value}
+              type="button"
+              aria-label={name}
+              title={name}
+              aria-pressed={mode === value}
+              onClick={() => change(selected, value)}
+            >
+              <Icon aria-hidden />
+            </button>
+          ))}
+        </div>
+      </div>
+      {!!active.length && (
+        <div className="selections">
+          {active.map(({ k, id }) => (
+            <button key={k + id} onClick={() => flip(k, id)}>
+              {Object.hasOwn(names[k], id) ? names[k][id] : "Нет в справочнике"}
+              <X />
+            </button>
+          ))}
+          <button onClick={reset}>Сбросить</button>
+        </div>
+      )}
+      <div className="catalogSplit">
+        <section
+          className="filters"
+          aria-label="Фильтры каталога"
+          data-open={open}
+        >
+          {fields.map((k) => {
+            const counts = new Map<string, number>();
+            for (const row of facets)
+              for (const id of new Set(row[k]))
+                counts.set(id, (counts.get(id) || 0) + Number(match(row, k)));
+            const ids =
+              k === "group"
+                ? keys(tags)
+                : [...counts.keys()].sort((a, b) =>
+                    names[k][a].localeCompare(names[k][b], "ru"),
+                  );
+            if (!ids.length) return null;
+            const options = ids.filter((id) =>
+              normalize(names[k][id]).includes(normalize(search[k] || "")),
+            );
+            return (
+              <details key={k} open>
+                <summary>{titles[k]}</summary>
+                {(k === "facet" || k === "note") && (
+                  <input
+                    type="search"
+                    aria-label={"Поиск · " + titles[k]}
+                    placeholder={k === "note" ? "Найти ноту" : "Найти оттенок"}
+                    value={search[k] || ""}
+                    onChange={(e) => find({ ...search, [k]: e.target.value })}
+                  />
+                )}
+                <div className="choices">
+                  {options.map((id) => {
+                    const checked = selected[k].includes(id);
+                    return (
+                      <label key={id}>
+                        <input
+                          type="checkbox"
+                          name={k}
+                          value={id}
+                          checked={checked}
+                          disabled={!checked && !counts.get(id)}
+                          onChange={() => flip(k, id)}
+                        />
+                        <Art label={names[k][id]} />
+                        {names[k][id]}
+                        <small>{counts.get(id) || 0}</small>
+                      </label>
+                    );
+                  })}
+                  {!options.length && "Нет совпадений"}
+                </div>
+              </details>
+            );
+          })}
+          <button className="filterTrigger" onClick={() => toggle(false)}>
+            Показать товары ({visible.length})
+          </button>
+        </section>
+        <div className="grid">
+          {visible.length ? (
+            visible
+          ) : (
+            <div className="noResults">
+              Нет подходящих ароматов.{" "}
+              <button onClick={reset}>Сбросить фильтры</button>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

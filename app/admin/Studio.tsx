@@ -77,7 +77,15 @@ function thumb(r: Row, url = "") {
     </span>
   );
 }
-export default function Studio({ initial, note, showProducts }: { initial: Catalog; note: string; showProducts: boolean }) {
+export default function Studio({
+  initial,
+  note,
+  showProducts,
+}: {
+  initial: Catalog;
+  note: string;
+  showProducts: boolean;
+}) {
   const [db, setDb] = useState(initial),
     [products, setProducts] = useState(showProducts || Boolean(note)),
     [query, setQuery] = useState(""),
@@ -173,7 +181,10 @@ export default function Studio({ initial, note, showProducts }: { initial: Catal
   }
   const q = query.trim().toLowerCase();
   const rows = db.products.filter(
-    (p) => (!note || hasNote(p, note)) && (!section || p.sections.includes(section)) && matchesOil(p, q, true),
+    (p) =>
+      (!note || hasNote(p, note)) &&
+      (!section || p.sections.includes(section)) &&
+      matchesOil(p, q, true),
   );
   return (
     <div className="studio">
@@ -281,8 +292,14 @@ export default function Studio({ initial, note, showProducts }: { initial: Catal
             )}
             <div className="tools">
               {note && (
-                <button className="bordered" onClick={() => location.assign("/admin?products=1")}>
-                  {Object.hasOwn(terms.note, note) ? "Нота «" + terms.note[note] + "»" : "Нота не найдена"} · {rows.length} ×
+                <button
+                  className="bordered"
+                  onClick={() => location.assign("/admin?products=1")}
+                >
+                  {Object.hasOwn(terms.note, note)
+                    ? "Нота «" + terms.note[note] + "»"
+                    : "Нота не найдена"}{" "}
+                  · {rows.length} ×
                 </button>
               )}
               <label className="search">
@@ -700,89 +717,108 @@ export default function Studio({ initial, note, showProducts }: { initial: Catal
                     После сохранения вес закрепляется за ID. Для другого веса
                     добавьте фасовку.
                   </p>
-                  {product.variants.map((v, i) => {
-                    const saved = original?.variants.some(
-                      (x) => x.variant_id === v.variant_id && x.mg > 0,
-                    );
-                    return (
-                      <section key={v.variant_id}>
-                        <div className="line">
-                          <small>ID {v.variant_id}</small>
-                          {!saved && product.variants.length > 1 && (
-                            <button
-                              type="button"
-                              onClick={() =>
-                                change({
-                                  variants: product.variants.filter(
-                                    (x) => x !== v,
-                                  ),
-                                })
-                              }
-                            >
-                              <Trash2 />
-                            </button>
-                          )}
-                        </div>
-                        <div className="fields">
-                          <label>
-                            Вес, г
-                            <input
-                              type="number"
-                              step=".001"
-                              min=".001"
-                              readOnly={saved}
-                              defaultValue={v.mg / 1000 || ""}
-                              onChange={(e) =>
-                                update(i, {
-                                  mg: Math.round(+e.target.value * 1000),
-                                })
-                              }
-                            />
-                          </label>
-                          <label>
-                            Цена, ₽
-                            <input
-                              type="number"
-                              min=".01"
-                              step=".01"
-                              defaultValue={v.price / 100 || ""}
-                              onChange={(e) =>
-                                update(i, {
-                                  price: Math.round(+e.target.value * 100),
-                                })
-                              }
-                            />
-                          </label>
-                          <label>
-                            Остаток, шт.
-                            <input
-                              type="number"
-                              min="0"
-                              defaultValue={v.stock ?? ""}
-                              placeholder="Не указан"
-                              onChange={(e) =>
-                                update(i, {
-                                  stock:
-                                    e.target.value === ""
-                                      ? null
-                                      : +e.target.value,
-                                })
-                              }
-                            />
-                          </label>
-                          <label>
-                            Артикул
-                            <input
-                              value={v.sku}
-                              onChange={(e) =>
-                                update(i, { sku: e.target.value })
-                              }
-                            />
-                          </label>
-                        </div>
-                      </section>
-                    );
-                  })}
+                  <div className="variantScroll">
+                    <table aria-label="Фасовки">
+                      <thead>
+                        <tr>
+                          <th scope="col">Вес, г</th>
+                          <th scope="col">Цена, ₽</th>
+                          <th scope="col">Остаток, шт.</th>
+                          <th scope="col">Артикул</th>
+                          <th scope="col">ID</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {product.variants.map((v, i) => {
+                          const saved = original?.variants.some(
+                            (x) => x.variant_id === v.variant_id && x.mg > 0,
+                          );
+                          return (
+                            <tr key={v.variant_id}>
+                              <td>
+                                <input
+                                  aria-label="Вес, г"
+                                  type="number"
+                                  step=".001"
+                                  min=".001"
+                                  readOnly={saved}
+                                  defaultValue={v.mg / 1000 || ""}
+                                  onChange={(e) =>
+                                    update(i, {
+                                      mg: Math.round(+e.target.value * 1000),
+                                    })
+                                  }
+                                />
+                              </td>
+                              <td>
+                                <input
+                                  aria-label="Цена, ₽"
+                                  type="number"
+                                  min=".01"
+                                  step=".01"
+                                  defaultValue={v.price / 100 || ""}
+                                  onChange={(e) =>
+                                    update(i, {
+                                      price: Math.round(+e.target.value * 100),
+                                    })
+                                  }
+                                />
+                              </td>
+                              <td>
+                                <input
+                                  aria-label="Остаток, шт."
+                                  type="number"
+                                  min="0"
+                                  defaultValue={v.stock ?? ""}
+                                  placeholder="Не указан"
+                                  onChange={(e) =>
+                                    update(i, {
+                                      stock:
+                                        e.target.value === ""
+                                          ? null
+                                          : +e.target.value,
+                                    })
+                                  }
+                                />
+                              </td>
+                              <td>
+                                <input
+                                  aria-label="Артикул"
+                                  value={v.sku}
+                                  onChange={(e) =>
+                                    update(i, { sku: e.target.value })
+                                  }
+                                />
+                              </td>
+                              <td>
+                                <details>
+                                  <summary aria-label={"ID фасовки " + (i + 1)}>
+                                    ID
+                                  </summary>
+                                  <small>{v.variant_id}</small>
+                                </details>
+                                {!saved && product.variants.length > 1 && (
+                                  <button
+                                    type="button"
+                                    aria-label="Удалить фасовку"
+                                    onClick={() =>
+                                      change({
+                                        variants: product.variants.filter(
+                                          (x) => x !== v,
+                                        ),
+                                      })
+                                    }
+                                  >
+                                    <Trash2 />
+                                  </button>
+                                )}
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  </div>{" "}
                   <button
                     className="bordered"
                     type="button"

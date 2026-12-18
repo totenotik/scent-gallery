@@ -3,7 +3,16 @@ import { catalog } from "@/lib/store";
 import { Basket } from "./Basket";
 import "./public-store.css";
 
-export async function PublicStore({ children }: { children: React.ReactNode }) {
+import { ShopHeader } from "./ShopHeader";
+export async function PublicStore({
+  children,
+  active,
+  q,
+}: {
+  children: React.ReactNode;
+  active?: string;
+  q?: string;
+}) {
   const data = await catalog();
   const packs = data.products
     .filter((p) => p.visible)
@@ -19,6 +28,7 @@ export async function PublicStore({ children }: { children: React.ReactNode }) {
     );
   return (
     <Basket packs={packs}>
+      <ShopHeader logo={data.banners.header} active={active} q={q} />
       {children}
       <footer className="storeFoot">
         <div className="footInside">

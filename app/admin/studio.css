@@ -524,3 +524,38 @@
 .studio .oil-fields .chips {
   flex-wrap: wrap;
 }
+
+.studio .crumb {padding:14px 0 8px}
+.studio .tools {margin-block:12px}
+.studio .sheet {margin-top:12px}
+.studio article {padding:10px 16px;gap:8px}
+.studio .identity {font-size:15px;gap:12px}
+.studio .thumb {width:44px;height:44px}
+.studio small {font-size:12px;margin:1px 0}
+.studio .top,.studio .body,.studio footer {padding-block:12px}
+.studio dialog nav {gap:6px 14px;flex-wrap:wrap}
+.studio dialog nav button {height:36px;font-size:13px}
+.studio label,.studio h3 {margin-bottom:12px}
+.studio :is(input:not([type=checkbox]),textarea,select){padding-block:8px}
+.studio .variantScroll {overflow:auto;margin:10px 0 14px;border:1px solid var(--line);border-radius:10px}
+.studio table {width:100%;min-width:502px;table-layout:fixed;border-collapse:collapse;font-size:13px;text-align:left}
+.studio th {padding:9px 6px;background:#f2f1ef;white-space:nowrap}
+.studio th:first-child {width:16%}
+.studio th:nth-child(3){width:23%}
+.studio th:nth-child(4){width:27%}
+.studio th:last-child {width:14%}
+.studio td {padding:5px;border-top:1px solid var(--line)}
+.studio td input:not([type=checkbox]) {padding:6px;font-size:14px;border-radius:6px}
+.studio td :is(details,button){display:inline-block;vertical-align:middle}
+.studio td details[open]{display:block}
+.studio td details[open] small{font-size:11px;user-select:all}
+.studio td summary{padding:6px 0;cursor:pointer;color:#884422}
+@media(min-width:851px){
+.studio header nav button{height:56px}
+.studio :is(.top,dialog nav,.body,footer){padding-inline:20px}
+.studio h1{font-size:30px}
+}
+.studio td button{min-height:30px;padding:2px}
+.studio td button svg{width:16px}
+.studio .variantScroll td:last-child{white-space:nowrap}
+.studio .variantScroll small{white-space:normal}
