@@ -11,12 +11,18 @@
     "predev": "npm run check:integrity",
     "prebuild": "npm run check:integrity",
     "typecheck": "next typegen && tsc --noEmit",
-    "verify": "npm run check:integrity && npm run typecheck && npm run lint && npm run build"
+    "verify": "npm run check:integrity && npm run typecheck && npm run lint && npm run build",
+    "studio": "node scripts/studio.mjs",
+    "test:studio": "node tests/studio.mjs"
   },
   "dependencies": {
+    "@fontsource/manrope": "5.3.2",
+    "lucide-react": "1.94.0",
     "next": "16.4.3",
     "react": "19.3.0",
-    "react-dom": "19.3.0"
+    "react-dom": "19.3.0",
+    "sharp": "0.35.5",
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "^4",
@@ -25,6 +31,7 @@
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.4.3",
+    "playwright": "1.66.0",
     "tailwindcss": "^4",
     "typescript": "^5"
   }

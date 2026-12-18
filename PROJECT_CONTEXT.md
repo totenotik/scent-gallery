@@ -2,9 +2,9 @@
 
 Репозиторий [totenotik/scent-gallery](https://github.com/totenotik/scent-gallery), пакет `my-scent-gallery` версии 0.1.0. Основная ветка на момент сверки — main.
 
-- Next.js 16.4.3 с App Router и React 19.3.0. В `app/page.tsx` для маршрута `/` заданы три товара и адаптивная сетка. `components/ProductCard.tsx` получает имя и числовую цену, выводит место для фото, цену в рублях и кнопку «В корзину». Обработчика покупки в компоненте нет.
+- Next.js 16.4.3 с App Router и React 19.3.0. Витрина / и /candlescience читает единый справочник. Устаревшие демонстрационные карточки не выводятся. Заказы не подключены.
 - `app/layout.tsx` подключает Geist и Geist Mono через next/font/google и общие стили `app/globals.css`. Tailwind CSS 4 подключён через загрузчик Turbopack. В `public/` лежат SVG.
-- `next.config.ts` задаёт standalone для Docker, cacheComponents, partialPrefetching и agentFeedback. Dockerfile собирает проект на Node 20 Alpine и запускает server.js на порту 3000. Compose описывает приложение, PostgreSQL 15, том данных и внешнюю сеть. Код страницы не обращается к БД.
+- `next.config.ts` задаёт standalone для Docker и agentFeedback. Для актуального HTML после правок кабинета отключены cacheComponents и partialPrefetching. Dockerfile собирает проект на Node 20 Alpine и запускает server.js на порту 3000. Compose описывает приложение, PostgreSQL 15, том данных и внешнюю сеть. Код страницы не обращается к БД.
 - TypeScript 5 работает в строгом режиме. Типы маршрутов для LayoutProps генерирует Next.js. ESLint 9 использует конфигурации Next.js для TypeScript и Core Web Vitals.
 - npm фиксирует дерево зависимостей в package-lock.json. Скрипт в `scripts/` проверяет рабочие файлы до запуска и сборки. GitHub Actions в `.github/workflows/` запускает проверки на Node 24.
 
@@ -15,3 +15,5 @@
 ## Эксплуатация
 
 Рабочий сайт https://scentory.ru/ размещён в Selectel. Подтверждённое состояние Brenda, границы резервного копирования и восстановление описаны в [OPERATIONS.md](OPERATIONS.md). При работе с инфраструктурой прочитать этот документ и [RECOVERY.md](RECOVERY.md).
+
+Кабинет /admin работает локально по инструкции docs/studio/README.md. Код страниц и SEO читает один справочник. Изменения .studio не попадают в Git.

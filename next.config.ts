@@ -34,10 +34,9 @@ const nextConfig: NextConfig = {
     }];
   },
   experimental: {
+    serverActions: {bodySizeLimit:"9mb"},
     agentFeedback: true,
   },
-  cacheComponents: true,
-  partialPrefetching: true,
   turbopack: {
     rules: {
       "*.css": {

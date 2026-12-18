@@ -10,9 +10,15 @@ services:
     command: ["node", "--import", "./scripts/database-url.mjs", "server.js"]
     environment:
       NODE_ENV: production
+      SCENT_STUDIO_DIR: /data/studio
+      SCENT_STUDIO_SECURE: "1"
+      SCENT_STUDIO_PASSWORD: ${SCENT_STUDIO_PASSWORD:-}
+
       DB_USER: scentory_app
       DB_PASSWORD: ${APP_DB_PASSWORD:?APP_DB_PASSWORD is required}
       DB_NAME: ${DB_NAME:?DB_NAME is required}
+    volumes:
+      - /var/lib/scentory-studio:/data/studio
     networks:
       - scentory-internal
       - souwers-feedback-server_feedback # Подключаемся к сети старого Caddy!
