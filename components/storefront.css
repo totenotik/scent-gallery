@@ -96,16 +96,21 @@
   display: block;
   padding: 0.5em;
 }
-.shop .hero a,
+.shop .hero {
+  width: min(94%, 1200px);
+  margin: 0 auto;
+}
+.shop .hero a {
+  display: block;
+  font-size: clamp(16px, 2.5vw, 36px);
+}
 .shop .pair a {
   display: flex;
   align-items: center;
   justify-content: center;
-  aspect-ratio: 4.58;
   background: var(--sand);
   font-size: 2.5vw;
 }
-.shop .hero img,
 .shop .pair img {
   height: 100%;
   object-fit: cover;
@@ -126,7 +131,6 @@
   color: var(--warm);
   font-size: 2vw;
 }
-.shop .hero a,
 .shop .pair a {
   position: relative;
   overflow: hidden;
@@ -173,7 +177,6 @@
   .shop input {
     font-size: 16px;
   }
-  .shop .hero a,
   .shop .pair a {
     aspect-ratio: 3;
     font-size: 4vw;

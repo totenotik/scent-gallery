@@ -38,23 +38,23 @@ export default async function Storefront({
           </nav>
         )}
         {brand ? (
-          <div className="brandIntro">
-            <h1>{photo(banners.logo, page.name)}</h1>
-          </div>
+          <>
+            <div className="brandIntro">
+              <h1>{photo(banners.logo, page.name)}</h1>
+            </div>
+            {!filtered && <Collections />}
+          </>
         ) : (
           !filtered && (
-            <>
-              <h1 className="hero">
-                <a href="/candlescience">
-                  {photo(
-                    page.cover,
-                    "Мир ароматических масел · CandleScience · США — В каталог",
-                    true,
-                  )}
-                </a>
-              </h1>
-              <Collections />
-            </>
+            <h1 className="hero">
+              <a href="/candlescience">
+                {photo(
+                  page.cover,
+                  "Мир ароматических масел · CandleScience · США — В каталог",
+                  true,
+                )}
+              </a>
+            </h1>
           )
         )}
         {q && (
