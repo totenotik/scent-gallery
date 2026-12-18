@@ -257,8 +257,9 @@ try {
     );
     await p.screenshot({ path: "out/oil" + width + ".png", fullPage: true });
   }
-  await p.goto(url + "/admin");
-  await click("Товары");
+  await p.getByRole("link", {name:"Ваниль",exact:true}).click();
+  await p.getByText("Нота «Ваниль» · 7 ×").waitFor();
+  await p.getByText("Нота «Ваниль» · 7 ×").click();
   await p.getByPlaceholder("Название, артикул или ID").fill("white oak");
   await click("Редактировать");
   for (const t of [
@@ -283,6 +284,9 @@ try {
   await checkOil();
   await p.setViewportSize({width:1440,height:900});
   await checkOil();
+  await p.getByRole("link", {name:"Ваниль",exact:true}).click();
+  await p.getByText("Найдено 1", {exact:true}).waitFor();
+  assert.equal(await p.locator(".grid h2").count(), 1);
   for (const q of ["white oak", oak.variants[1].sku, "пачули", "дуб ваниль"]) {
     const hits = await (
       await fetch(url + "/api/search?q=" + encodeURIComponent(q))
@@ -309,6 +313,10 @@ try {
       en,
     );
   }
+  await p.goto(url + "/?note=n022");
+  await p.reload();
+  await p.getByText("Найдено 7", {exact:true}).waitFor();
+  assert.equal(await p.locator(".grid h2").count(), 7);
   await p.goto(url + "/candlescience?family=coniferous&facet=spruce");
   await p.getByText(/Голубая Ель \/ Blue Spruce/).waitFor();
   await p.goto(url + "/admin");

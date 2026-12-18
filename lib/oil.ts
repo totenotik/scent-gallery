@@ -66,3 +66,8 @@ export function matchesOil(p: Product, q: string, admin = false) {
   );
   return needle.split(" ").every((part) => corpus.includes(part));
 }
+
+export function hasNote(p: Product, id: string) {
+  return Object.hasOwn(terms.note, id) &&
+    keys(levels).some(level => p[level]?.includes(id));
+}

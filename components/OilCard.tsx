@@ -11,7 +11,7 @@ import {
 import { cover } from "./Listing";
 import OilWeights from "./OilWeights";
 import { type Product } from "@/lib/catalog";
-import { keys, levels, labels, applications, files, range } from "@/lib/oil";
+import { keys, levels, terms, applications, files, range } from "@/lib/oil";
 import "@fontsource/manrope/500.css";
 import "@fontsource/manrope/700.css";
 import "./oil.css";
@@ -88,7 +88,17 @@ export function OilCard({
               {notes.map((k) => (
                 <div className="pairLine" key={k}>
                   <b>{levels[k]}</b>
-                  <span>{labels(p, k).join(", ")}</span>
+                  <span>
+                    {p[k]?.map((id, i) => (
+                      <span key={id}>
+                        {i > 0 && ", "}
+                        <Link className="noteLink" prefetch={false}
+                          href={(preview ? "/admin" : "/") + "?note=" + encodeURIComponent(id)}>
+                          {terms.note[id]}
+                        </Link>
+                      </span>
+                    ))}
+                  </span>
                 </div>
               ))}
             </section>

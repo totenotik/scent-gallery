@@ -1,5 +1,5 @@
 import OilSearch from "./OilSearch";
-import { keys, categories, terms, matchesOil } from "@/lib/oil";
+import { keys, categories, terms, hasNote, matchesOil } from "@/lib/oil";
 import Link from "next/link";
 import Image from "next/image";
 import { UserRound, ShoppingCart } from "lucide-react";
@@ -35,16 +35,18 @@ export default async function Storefront({
   const q = typeof params.q === "string" ? params.q.trim().slice(0, 120) : "";
   const group =
     params.group === "winter" || params.group === "hit" ? params.group : null;
+  const note = typeof params.note === "string" ? params.note : "";
   const filterKeys = keys(categories);
   const matches = products.filter(
     (p) =>
+      (!note || hasNote(p, note)) &&
       (!group || p.sections.includes(group)) &&
       filterKeys.every(
         (k) => !brand || !params[k] || p[k]?.some((id) => id === params[k]),
       ) &&
       matchesOil(p, q),
   );
-  const filtered = Boolean(group || q);
+  const filtered = Boolean(group || q || note);
   return (
     <main className="shop">
       <header>
@@ -125,10 +127,11 @@ export default async function Storefront({
       )}
       {filtered && (
         <div className="results">
-          <Link href="/">← На главную</Link>
-          <h1>{group ? groups[group] : "Поиск по каталогу"}</h1>
+          <Link href="/">{note ? "← Все ароматы" : "← На главную"}</Link>
+          <h1>{note ? (Object.hasOwn(terms.note, note) ? "Ароматы с нотой «" + terms.note[note] + "»" : "Нота не найдена") : group ? groups[group] : "Поиск по каталогу"}</h1>
+          {note && <p>Найдено {matches.length}</p>}
           {q && <p>Запрос «{q}»</p>}
-          {!matches.length && (
+          {!note && !matches.length && (
             <p>
               {q
                 ? "По запросу ничего не найдено."

@@ -277,3 +277,9 @@
 .oil .packPrice strong { font-size: 28px; }
 .oil .reed p { padding-bottom: 14px; }
 .oil .oilWarning { margin-top: 16px; color: #893b24; }
+.oil .noteLink {
+  color: #813e28;
+  text-decoration: underline dotted;
+  text-underline-offset: 4px;
+}
+.oil .noteLink:hover { text-decoration-style: solid; }
