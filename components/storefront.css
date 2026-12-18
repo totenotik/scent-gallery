@@ -188,3 +188,41 @@
     padding: 18px;
   }
 }
+.shop form.oilFilters {
+  display: flex;
+  width: 94%;
+  margin: 16px auto;
+  flex-wrap: wrap;
+  gap: 14px;
+  padding: 18px;
+  border-color: var(--sand);
+  font-size: 14px;
+}
+.shop .oilFilters label {
+  display: grid;
+  gap: 5px;
+  max-width: 100%;
+}
+.shop .oilFilters select {
+  padding: 9px;
+  border-radius: 6px;
+  background: white;
+  min-width: 0;
+}
+.shop .oilFilters button {
+  background: var(--plum);
+  color: var(--warm);
+  padding: 10px 16px;
+  border-radius: 8px;
+}
+@media (min-width: 1280px) {
+  .shop header {
+    height: 64px;
+    gap: 26px;
+    font-size: 17px;
+  }
+  .shop .pair {
+    gap: 9px;
+    padding: 9px;
+  }
+}

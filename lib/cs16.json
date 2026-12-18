@@ -1,0 +1,2248 @@
+[
+  {
+    "product_id": "ba00fbaf-1207-54c7-a0e3-d62c491f2b6a",
+    "legacy": "547845147182",
+    "source": "https://souwers.ru/candlescience/tproduct/2262047411-547845147182-golubaya-el-blue-spruce-candlescience",
+    "name": "Голубая Ель / Blue Spruce – CandleScience",
+    "description": "Мята и эвкалипт дают ощущение холодного воздуха. За ними раскрываются еловая хвоя и влажный мох, а в шлейфе остаются кедр и тёплая амбра.",
+    "visible": false,
+    "cover": "",
+    "alt": "",
+    "sections": [
+      "cs"
+    ],
+    "title": "",
+    "summary": "",
+    "keywords": "",
+    "docs": {
+      "SDS": "https://b066d43c-99a7-4068-b036-648b538d2e8d.selstorage.ru/components/%20Blue%20Spruce_CS/CS%20Blue%20Spruce%20SDS%202023-08-25.pdf",
+      "IFRA": "https://b066d43c-99a7-4068-b036-648b538d2e8d.selstorage.ru/components/%20Blue%20Spruce_CS/CS%20Blue%20Spruce%20IFRA%2051.pdf",
+      "Allergen": "https://b066d43c-99a7-4068-b036-648b538d2e8d.selstorage.ru/components/%20Blue%20Spruce_CS/CS%20EU%20Allergen%20Statement%20-%20Blue%20Spruce.pdf"
+    },
+    "uses": [
+      {
+        "kind": "Candle",
+        "low": 3.0,
+        "high": 10.0
+      },
+      {
+        "kind": "Wax Melt",
+        "low": 5.0,
+        "high": 25.0
+      },
+      {
+        "kind": "Bar Soap",
+        "low": 2.0,
+        "high": 6.0
+      },
+      {
+        "kind": "Liquid Soap",
+        "low": 0.5,
+        "high": 6.0
+      },
+      {
+        "kind": "Lotion",
+        "low": 0.5,
+        "high": 2.0
+      },
+      {
+        "kind": "Room Spray",
+        "low": 0.5,
+        "high": 10.0
+      },
+      {
+        "kind": "Perfume",
+        "low": 10.0,
+        "high": 25.0
+      },
+      {
+        "kind": "Diffuser Base",
+        "low": null,
+        "high": 25.0
+      }
+    ],
+    "manufacturer": "https://www.candlescience.com/fragrance/blue-spruce-fragrance-oil/",
+    "checked": "2026-12-18",
+    "family": [
+      "coniferous",
+      "woody",
+      "aromatic",
+      "amber",
+      "mossy",
+      "minty"
+    ],
+    "facet": [
+      "eucalyptus",
+      "mint",
+      "spruce",
+      "cedar"
+    ],
+    "season": [],
+    "top": [
+      "n001",
+      "n002"
+    ],
+    "heart": [
+      "n003",
+      "n004",
+      "n005"
+    ],
+    "base": [
+      "n006",
+      "n007"
+    ],
+    "variants": [
+      {
+        "variant_id": "2d7221ac-f1df-5d88-8efc-83f5b3161882",
+        "legacy": "754428269263",
+        "sku": "SC-2D7221AC",
+        "price": 16500,
+        "mg": 10000,
+        "stock": null
+      },
+      {
+        "variant_id": "d6b7230b-ca4a-53ab-b12c-dec37bdc5b3b",
+        "legacy": "418562949112",
+        "sku": "SC-D6B7230B",
+        "price": 42000,
+        "mg": 30000,
+        "stock": null
+      },
+      {
+        "variant_id": "ca4325ea-a9a5-55f7-b4c6-4a3c82d97c0c",
+        "legacy": "750860296932",
+        "sku": "SC-CA4325EA",
+        "price": 65000,
+        "mg": 50000,
+        "stock": null
+      },
+      {
+        "variant_id": "54613809-b0e7-5ba0-b678-d3bcfbff561c",
+        "legacy": "696465821302",
+        "sku": "SC-54613809",
+        "price": 115000,
+        "mg": 100000,
+        "stock": null
+      },
+      {
+        "variant_id": "a423eb08-629d-5b17-8aa6-9d75a3439f9a",
+        "legacy": "268829511142",
+        "sku": "SC-A423EB08",
+        "price": 455000,
+        "mg": 450000,
+        "stock": null
+      }
+    ],
+    "ifra10a": 53.73,
+    "ifraDate": "2025-08-21"
+  },
+  {
+    "product_id": "bda460b3-6ca4-5be0-a928-d667deaea426",
+    "legacy": "601137277492",
+    "source": "https://souwers.ru/candlescience/tproduct/2262047411-601137277492-rozhdestvenskii-ochag-christmas-hearth-c",
+    "name": "Рождественский Очаг / Christmas Hearth – CandleScience",
+    "description": "Апельсиновая цедра, корица и имбирь напоминают о пряном праздничном напитке. Гвоздика и кипарис постепенно уступают место сосне и пихте.",
+    "visible": false,
+    "cover": "",
+    "alt": "",
+    "sections": [
+      "cs"
+    ],
+    "title": "",
+    "summary": "",
+    "keywords": "",
+    "docs": {
+      "SDS": "https://b066d43c-99a7-4068-b036-648b538d2e8d.selstorage.ru/components/Christmas%20Hearth_CS/CS%20Christmas%20Hearth%20SDS%202025-07-08.pdf",
+      "IFRA": "https://b066d43c-99a7-4068-b036-648b538d2e8d.selstorage.ru/components/Christmas%20Hearth_CS/CS%20Christmas%20Hearth%20IFRA%2051.pdf",
+      "Allergen": "https://b066d43c-99a7-4068-b036-648b538d2e8d.selstorage.ru/components/Christmas%20Hearth_CS/CS%20EU%20Allergen%20Statement%20-%20Christmas%20Hearth.pdf"
+    },
+    "uses": [
+      {
+        "kind": "Candle",
+        "low": 3.0,
+        "high": 10.0
+      },
+      {
+        "kind": "Wax Melt",
+        "low": 5.0,
+        "high": 25.0
+      },
+      {
+        "kind": "Bar Soap",
+        "low": 2.0,
+        "high": 6.0
+      },
+      {
+        "kind": "Liquid Soap",
+        "low": 0.5,
+        "high": 6.0
+      },
+      {
+        "kind": "Lotion",
+        "low": 0.5,
+        "high": 2.0
+      },
+      {
+        "kind": "Room Spray",
+        "low": 0.5,
+        "high": 10.0
+      },
+      {
+        "kind": "Perfume",
+        "low": 10.0,
+        "high": 12.3
+      },
+      {
+        "kind": "Diffuser Base",
+        "low": null,
+        "high": null
+      }
+    ],
+    "manufacturer": "https://www.candlescience.com/fragrance/christmas-hearth-fragrance-oil/",
+    "checked": "2026-12-18",
+    "family": [
+      "coniferous",
+      "spicy",
+      "citrus",
+      "smoky",
+      "woody"
+    ],
+    "facet": [
+      "orange",
+      "zesty",
+      "cinnamon",
+      "ginger",
+      "cypress",
+      "clove",
+      "pine",
+      "fir"
+    ],
+    "season": [],
+    "top": [
+      "n008",
+      "n009",
+      "n010"
+    ],
+    "heart": [
+      "n011",
+      "n012"
+    ],
+    "base": [
+      "n013",
+      "n014"
+    ],
+    "variants": [
+      {
+        "variant_id": "96aebac1-9939-5dce-8958-2a9e3270582e",
+        "legacy": "534577327863",
+        "sku": "SC-96AEBAC1",
+        "price": 16000,
+        "mg": 10000,
+        "stock": null
+      },
+      {
+        "variant_id": "00ac382e-025f-5d7f-9a5e-0d1cfe0d285b",
+        "legacy": "996233241422",
+        "sku": "SC-00AC382E",
+        "price": 42000,
+        "mg": 30000,
+        "stock": null
+      },
+      {
+        "variant_id": "cdddb38a-686f-5c1b-a687-38876b891d22",
+        "legacy": "465877591982",
+        "sku": "SC-CDDDB38A",
+        "price": 59000,
+        "mg": 50000,
+        "stock": null
+      },
+      {
+        "variant_id": "832882fb-aa01-598d-a2b7-6ee0ded27eee",
+        "legacy": "620359245822",
+        "sku": "SC-832882FB",
+        "price": 109000,
+        "mg": 100000,
+        "stock": null
+      },
+      {
+        "variant_id": "ca532295-af11-5b48-9783-c463b8b13ef5",
+        "legacy": "377482564142",
+        "sku": "SC-CA532295",
+        "price": 449000,
+        "mg": 450000,
+        "stock": null
+      }
+    ],
+    "ifra10a": 4.13,
+    "ifraDate": "2025-08-20"
+  },
+  {
+    "product_id": "28a9fa31-bd3d-5b9b-a1a9-1a86e9bf9dda",
+    "legacy": "218816524122",
+    "source": "https://souwers.ru/candlescience/tproduct/2262047411-218816524122-kashemirovaya-sliva-cashmere-plum-candle",
+    "name": "Кашемировая Слива / Cashmere Plum – CandleScience",
+    "description": "Цитрусовое начало оттеняет сочную сливу и черешню. Фрезия и лёгкий мускус смягчают сладкий ванильный шлейф.",
+    "visible": false,
+    "cover": "",
+    "alt": "",
+    "sections": [
+      "cs"
+    ],
+    "title": "",
+    "summary": "",
+    "keywords": "",
+    "docs": {
+      "SDS": "https://b066d43c-99a7-4068-b036-648b538d2e8d.selstorage.ru/components/Cashmere%20Plum_CS/CS%20Cashmere%20Plum%20SDS%202024.pdf",
+      "IFRA": "https://b066d43c-99a7-4068-b036-648b538d2e8d.selstorage.ru/components/Cashmere%20Plum_CS/CS%20Cashmere%20Plum%20IFRA%2051.pdf",
+      "Allergen": "https://b066d43c-99a7-4068-b036-648b538d2e8d.selstorage.ru/components/Cashmere%20Plum_CS/CS%20EU%20Allergen%20Statement%20-%20Cashmere%20Plum.pdf"
+    },
+    "uses": [
+      {
+        "kind": "Candle",
+        "low": 3.0,
+        "high": 10.0
+      },
+      {
+        "kind": "Wax Melt",
+        "low": 5.0,
+        "high": 25.0
+      },
+      {
+        "kind": "Bar Soap",
+        "low": 2.0,
+        "high": 6.0
+      },
+      {
+        "kind": "Liquid Soap",
+        "low": 0.5,
+        "high": 6.0
+      },
+      {
+        "kind": "Lotion",
+        "low": 0.5,
+        "high": 2.0
+      },
+      {
+        "kind": "Room Spray",
+        "low": 0.5,
+        "high": 10.0
+      },
+      {
+        "kind": "Perfume",
+        "low": 10.0,
+        "high": 10.7
+      },
+      {
+        "kind": "Diffuser Base",
+        "low": null,
+        "high": null
+      }
+    ],
+    "manufacturer": "https://www.candlescience.com/fragrance/cashmere-plum-fragrance-oil/",
+    "checked": "2026-12-18",
+    "family": [
+      "fruity",
+      "citrus",
+      "amber",
+      "musky",
+      "floral"
+    ],
+    "facet": [
+      "plum",
+      "cherry",
+      "sugary",
+      "freesia",
+      "vanilla"
+    ],
+    "season": [],
+    "top": [
+      "n015"
+    ],
+    "heart": [
+      "n016",
+      "n017"
+    ],
+    "base": [
+      "n018",
+      "n019",
+      "n020",
+      "n021",
+      "n022"
+    ],
+    "variants": [
+      {
+        "variant_id": "b419f94c-9393-5e2b-9ef2-e2d232bfde97",
+        "legacy": "723066365163",
+        "sku": "SC-B419F94C",
+        "price": 16500,
+        "mg": 10000,
+        "stock": null
+      },
+      {
+        "variant_id": "50979fe3-7e7a-5297-b1b5-1e7f7e88f036",
+        "legacy": "412809983872",
+        "sku": "SC-50979FE3",
+        "price": 42000,
+        "mg": 30000,
+        "stock": null
+      },
+      {
+        "variant_id": "ba3598c9-dd1b-51bd-ac7a-c26a073b3b87",
+        "legacy": "106605890282",
+        "sku": "SC-BA3598C9",
+        "price": 65000,
+        "mg": 50000,
+        "stock": null
+      },
+      {
+        "variant_id": "10a277cb-f6ae-5481-9046-166ebf6fda43",
+        "legacy": "283361605842",
+        "sku": "SC-10A277CB",
+        "price": 115000,
+        "mg": 100000,
+        "stock": null
+      },
+      {
+        "variant_id": "156d61fb-b7d7-50ce-92f7-a1b765aba263",
+        "legacy": "434953202302",
+        "sku": "SC-156D61FB",
+        "price": 455000,
+        "mg": 450000,
+        "stock": null
+      }
+    ],
+    "ifra10a": 10.85,
+    "ifraDate": "2025-08-21"
+  },
+  {
+    "product_id": "9285c9e4-cbe3-5e7a-9afc-7d10b819de3d",
+    "legacy": "381874289452",
+    "source": "https://souwers.ru/candlescience/tproduct/2262047411-381874289452-shtrudel-i-spetsii-strudel-and-spice-can",
+    "name": "Штрудель и Специи / Strudel and Spice – CandleScience",
+    "description": "Тёплый аромат яблочного штруделя. После корицы и имбиря слышны изюм и миндаль, а в базе — румяная корочка, сливочное масло и ваниль.",
+    "visible": false,
+    "cover": "",
+    "alt": "",
+    "sections": [
+      "cs"
+    ],
+    "title": "",
+    "summary": "",
+    "keywords": "",
+    "docs": {
+      "SDS": "https://b066d43c-99a7-4068-b036-648b538d2e8d.selstorage.ru/components/Strudel%20and%20Spice_CS/CS%20Strudel%20and%20Spice%20SDS%202025-11-25.pdf",
+      "IFRA": "https://b066d43c-99a7-4068-b036-648b538d2e8d.selstorage.ru/components/Strudel%20and%20Spice_CS/CS%20Strudel%20and%20Spice%20IFRA%2051.pdf",
+      "Allergen": "https://b066d43c-99a7-4068-b036-648b538d2e8d.selstorage.ru/components/Strudel%20and%20Spice_CS/CS%20EU%20Allergen%20Statement%20-%20Strudel%20and%20Spice.pdf"
+    },
+    "uses": [
+      {
+        "kind": "Candle",
+        "low": 3.0,
+        "high": 10.0
+      },
+      {
+        "kind": "Wax Melt",
+        "low": 5.0,
+        "high": 25.0
+      },
+      {
+        "kind": "Bar Soap",
+        "low": null,
+        "high": null
+      },
+      {
+        "kind": "Liquid Soap",
+        "low": 0.5,
+        "high": 1.6
+      },
+      {
+        "kind": "Lotion",
+        "low": null,
+        "high": null
+      },
+      {
+        "kind": "Room Spray",
+        "low": 0.5,
+        "high": 6.0
+      },
+      {
+        "kind": "Perfume",
+        "low": null,
+        "high": null
+      },
+      {
+        "kind": "Diffuser Base",
+        "low": null,
+        "high": null
+      }
+    ],
+    "manufacturer": "https://www.candlescience.com/fragrance/strudel-spice-fragrance-oil/",
+    "checked": "2026-12-18",
+    "family": [
+      "gourmand",
+      "fruity",
+      "spicy"
+    ],
+    "facet": [
+      "apple",
+      "cinnamon",
+      "ginger",
+      "raisin",
+      "sugary",
+      "almond",
+      "pastry-crust",
+      "nutmeg",
+      "allspice",
+      "clove",
+      "buttery",
+      "vanilla"
+    ],
+    "season": [],
+    "top": [
+      "n009",
+      "n010"
+    ],
+    "heart": [
+      "n023",
+      "n019",
+      "n024"
+    ],
+    "base": [
+      "n025",
+      "n026",
+      "n027",
+      "n012",
+      "n028",
+      "n022"
+    ],
+    "variants": [
+      {
+        "variant_id": "c7db99f9-a54f-52da-8101-2be52e178d92",
+        "legacy": "976081875753",
+        "sku": "SC-C7DB99F9",
+        "price": 16500,
+        "mg": 10000,
+        "stock": null
+      },
+      {
+        "variant_id": "112cfe1d-9c83-5539-a9ba-88203f19a758",
+        "legacy": "133532392272",
+        "sku": "SC-112CFE1D",
+        "price": 42000,
+        "mg": 30000,
+        "stock": null
+      },
+      {
+        "variant_id": "a98e8a65-ffc3-5903-a919-060903e8c286",
+        "legacy": "853249626022",
+        "sku": "SC-A98E8A65",
+        "price": 65000,
+        "mg": 50000,
+        "stock": null
+      },
+      {
+        "variant_id": "9c7fd8a3-efed-5fa8-9381-291954baeabc",
+        "legacy": "920357036222",
+        "sku": "SC-9C7FD8A3",
+        "price": 115000,
+        "mg": 100000,
+        "stock": null
+      },
+      {
+        "variant_id": "46bf6d82-8dd7-56fb-bd47-18db9918f367",
+        "legacy": "294329609692",
+        "sku": "SC-46BF6D82",
+        "price": 455000,
+        "mg": 450000,
+        "stock": null
+      }
+    ],
+    "ifra10a": 1.62,
+    "ifraDate": "2025-08-18"
+  },
+  {
+    "product_id": "aee08493-8fbf-5304-835b-d9019ce38350",
+    "legacy": "321078041912",
+    "source": "https://souwers.ru/candlescience/tproduct/2262047411-321078041912-ambra-i-koryaga-amber-and-driftwood-cand",
+    "name": "Амбра и Коряга / Amber and Driftwood – CandleScience",
+    "description": "Свежий озоновый аккорд с цитрусом переходит в мягкий сандал и смолистый бензоин. Белый кедр и тёмный мускус оставляют сухой пудровый шлейф.",
+    "visible": false,
+    "cover": "",
+    "alt": "",
+    "sections": [
+      "cs"
+    ],
+    "title": "",
+    "summary": "",
+    "keywords": "",
+    "docs": {
+      "IFRA": "https://b066d43c-99a7-4068-b036-648b538d2e8d.selstorage.ru/components/Amber_Driftwood_CS/CS%20Amber%20and%20Driftwood%20IFRA%2051.pdf",
+      "Allergen": "https://b066d43c-99a7-4068-b036-648b538d2e8d.selstorage.ru/components/Amber_Driftwood_CS/CS%20EU%20Allergen%20Statement%20-%20Amber%20and%20Driftwood.pdf",
+      "SDS": "https://b066d43c-99a7-4068-b036-648b538d2e8d.selstorage.ru/components/Amber_Driftwood_CS/CS-Amber-Driftwood-SDS-2026-10-28.pdf"
+    },
+    "uses": [
+      {
+        "kind": "Candle",
+        "low": 3.0,
+        "high": 10.0
+      },
+      {
+        "kind": "Wax Melt",
+        "low": 5.0,
+        "high": 25.0
+      },
+      {
+        "kind": "Bar Soap",
+        "low": 2.0,
+        "high": 6.0
+      },
+      {
+        "kind": "Liquid Soap",
+        "low": 0.5,
+        "high": 6.0
+      },
+      {
+        "kind": "Lotion",
+        "low": 0.5,
+        "high": 2.0
+      },
+      {
+        "kind": "Room Spray",
+        "low": 0.5,
+        "high": 10.0
+      },
+      {
+        "kind": "Perfume",
+        "low": 10.0,
+        "high": 15.2
+      },
+      {
+        "kind": "Diffuser Base",
+        "low": null,
+        "high": null
+      }
+    ],
+    "manufacturer": "https://www.candlescience.com/fragrance/amber-and-driftwood-fragrance-oil/",
+    "checked": "2026-12-18",
+    "family": [
+      "woody",
+      "amber",
+      "musky",
+      "ozonic",
+      "powdery",
+      "citrus",
+      "balsamic"
+    ],
+    "facet": [
+      "ozone",
+      "citrus-note",
+      "sandalwood",
+      "benzoin",
+      "dark-musk",
+      "amber-note",
+      "cedar",
+      "powder-note"
+    ],
+    "season": [],
+    "top": [
+      "n029",
+      "n015"
+    ],
+    "heart": [
+      "n030",
+      "n031"
+    ],
+    "base": [
+      "n018",
+      "n032",
+      "n033",
+      "n034"
+    ],
+    "variants": [
+      {
+        "variant_id": "4c11a9d5-b91b-518e-99ac-f0c7e7d27c7f",
+        "legacy": "683055179733",
+        "sku": "SC-4C11A9D5",
+        "price": 16500,
+        "mg": 10000,
+        "stock": null
+      },
+      {
+        "variant_id": "15a440f0-0a1e-5808-a7d7-5a1490bf1d74",
+        "legacy": "677967551692",
+        "sku": "SC-15A440F0",
+        "price": 42000,
+        "mg": 30000,
+        "stock": null
+      },
+      {
+        "variant_id": "4dc2d88c-e197-58da-bfc9-10efcc2643a9",
+        "legacy": "610349614532",
+        "sku": "SC-4DC2D88C",
+        "price": 65000,
+        "mg": 50000,
+        "stock": null
+      },
+      {
+        "variant_id": "215d0f31-356e-53f9-9d3b-0b299f936892",
+        "legacy": "512798663612",
+        "sku": "SC-215D0F31",
+        "price": 115000,
+        "mg": 100000,
+        "stock": null
+      },
+      {
+        "variant_id": "7eea6199-8200-555e-a5c9-13d27a724186",
+        "legacy": "755174483692",
+        "sku": "SC-7EEA6199",
+        "price": 455000,
+        "mg": 450000,
+        "stock": null
+      }
+    ],
+    "ifra10a": 9.98,
+    "ifraDate": "2025-08-20"
+  },
+  {
+    "product_id": "59a221d9-aae8-555d-8272-a00033163153",
+    "legacy": "849632871772",
+    "source": "https://souwers.ru/candlescience/tproduct/2262047411-849632871772-chereshnya-i-merlo-black-cherry-merlot-c",
+    "name": "Черешня и Мерло / Black Cherry Merlot – CandleScience",
+    "description": "Сочная черешня и красное вино с пряной гвоздикой. Чёрная смородина и яблоко добавляют кислинку, дуб и ваниль округляют вкус спелых ягод.",
+    "visible": false,
+    "cover": "",
+    "alt": "",
+    "sections": [
+      "cs"
+    ],
+    "title": "",
+    "summary": "",
+    "keywords": "",
+    "docs": {
+      "IFRA": "https://b066d43c-99a7-4068-b036-648b538d2e8d.selstorage.ru/components/%20Black%20Cherry%20Merlot_CS/CS%20Black%20Cherry%20Merlot%20IFRA%2051.pdf",
+      "SDS": "https://b066d43c-99a7-4068-b036-648b538d2e8d.selstorage.ru/components/%20Black%20Cherry%20Merlot_CS/CS%20Black%20Cherry%20Merlot%20SDS%202025-4-11.pdf",
+      "Allergen": "https://b066d43c-99a7-4068-b036-648b538d2e8d.selstorage.ru/components/%20Black%20Cherry%20Merlot_CS/CS%20EU%20Allergen%20Statement%20-%20Black%20Cherry%20Merlot.pdf"
+    },
+    "uses": [
+      {
+        "kind": "Candle",
+        "low": 3.0,
+        "high": 10.0
+      },
+      {
+        "kind": "Wax Melt",
+        "low": 5.0,
+        "high": 25.0
+      },
+      {
+        "kind": "Bar Soap",
+        "low": 2.0,
+        "high": 6.0
+      },
+      {
+        "kind": "Liquid Soap",
+        "low": 0.5,
+        "high": 6.0
+      },
+      {
+        "kind": "Lotion",
+        "low": 0.5,
+        "high": 2.0
+      },
+      {
+        "kind": "Room Spray",
+        "low": 0.5,
+        "high": 10.0
+      },
+      {
+        "kind": "Perfume",
+        "low": null,
+        "high": null
+      },
+      {
+        "kind": "Diffuser Base",
+        "low": null,
+        "high": 18.0
+      }
+    ],
+    "manufacturer": "https://www.candlescience.com/fragrance/black-cherry-merlot-fragrance-oil/",
+    "checked": "2026-12-18",
+    "family": [
+      "fruity",
+      "gourmand",
+      "spicy",
+      "woody",
+      "amber"
+    ],
+    "facet": [
+      "blackcurrant",
+      "apple",
+      "cherry",
+      "wine",
+      "boozy",
+      "clove",
+      "vanilla",
+      "oak",
+      "amber-note"
+    ],
+    "season": [],
+    "top": [
+      "n035",
+      "n036"
+    ],
+    "heart": [
+      "n017",
+      "n037",
+      "n012"
+    ],
+    "base": [
+      "n038",
+      "n018",
+      "n022"
+    ],
+    "variants": [
+      {
+        "variant_id": "e78c2e90-d7da-5647-b120-284c70e46784",
+        "legacy": "629132160413",
+        "sku": "SC-E78C2E90",
+        "price": 16000,
+        "mg": 10000,
+        "stock": null
+      },
+      {
+        "variant_id": "3a918ca4-4a83-5d9b-88da-7efc9674b092",
+        "legacy": "857518561702",
+        "sku": "SC-3A918CA4",
+        "price": 42000,
+        "mg": 30000,
+        "stock": null
+      },
+      {
+        "variant_id": "5fef885f-38a0-5da7-ae99-5d01f545d646",
+        "legacy": "578938068002",
+        "sku": "SC-5FEF885F",
+        "price": 55000,
+        "mg": 50000,
+        "stock": null
+      },
+      {
+        "variant_id": "0c614e00-f7ad-59d0-a25e-06f749ff5201",
+        "legacy": "842606285132",
+        "sku": "SC-0C614E00",
+        "price": 105000,
+        "mg": 100000,
+        "stock": null
+      },
+      {
+        "variant_id": "df6ddacd-1ec3-5e80-9f36-0971ffbef0aa",
+        "legacy": "977413287582",
+        "sku": "SC-DF6DDACD",
+        "price": 425000,
+        "mg": 450000,
+        "stock": null
+      }
+    ],
+    "ifra10a": 18.02,
+    "ifraDate": "2025-09-04"
+  },
+  {
+    "product_id": "9dc32a90-6410-5a4e-9018-7698fc9d47cd",
+    "legacy": "694801852312",
+    "source": "https://souwers.ru/candlescience/tproduct/2262047411-694801852312-absent-chernoi-smorodini-black-currant-a",
+    "name": "Абсент Черной Смородины / Black Currant Absinthe – CandleScience",
+    "description": "Прохлада эвкалипта контрастирует с пряным анисом и шафраном. В сердце аромата — ежевика и смородина с базиликом, в шлейфе — фенхель и бобы тонка.",
+    "visible": false,
+    "cover": "",
+    "alt": "",
+    "sections": [
+      "cs"
+    ],
+    "title": "",
+    "summary": "",
+    "keywords": "",
+    "docs": {
+      "SDS": "https://b066d43c-99a7-4068-b036-648b538d2e8d.selstorage.ru/components/Black%20Currant%20Absinthe_CS/Black%20Currant%20Absinthe%20V2%20SDS%202022.pdf",
+      "IFRA": "https://b066d43c-99a7-4068-b036-648b538d2e8d.selstorage.ru/components/Black%20Currant%20Absinthe_CS/CS%20Black%20Currant%20Absinthe%20IFRA%2051.pdf",
+      "Allergen": "https://b066d43c-99a7-4068-b036-648b538d2e8d.selstorage.ru/components/Black%20Currant%20Absinthe_CS/CS%20EU%20Allergen%20Statement%20-%20Black%20Currant%20Absinthe.pdf"
+    },
+    "uses": [
+      {
+        "kind": "Candle",
+        "low": 3.0,
+        "high": 10.0
+      },
+      {
+        "kind": "Wax Melt",
+        "low": 5.0,
+        "high": 25.0
+      },
+      {
+        "kind": "Bar Soap",
+        "low": 2.0,
+        "high": 4.4
+      },
+      {
+        "kind": "Liquid Soap",
+        "low": 0.5,
+        "high": 4.4
+      },
+      {
+        "kind": "Lotion",
+        "low": 0.5,
+        "high": 2.0
+      },
+      {
+        "kind": "Room Spray",
+        "low": 0.5,
+        "high": 10.0
+      },
+      {
+        "kind": "Perfume",
+        "low": 10.0,
+        "high": 11.2
+      },
+      {
+        "kind": "Diffuser Base",
+        "low": null,
+        "high": null
+      }
+    ],
+    "manufacturer": "https://www.candlescience.com/fragrance/black-currant-absinthe-fragrance-oil/",
+    "checked": "2026-12-18",
+    "family": [
+      "fruity",
+      "herbal",
+      "aromatic",
+      "spicy",
+      "amber",
+      "musky"
+    ],
+    "facet": [
+      "anise",
+      "eucalyptus",
+      "saffron",
+      "blackberry",
+      "blackcurrant",
+      "basil",
+      "fennel",
+      "dark-musk",
+      "tonka",
+      "amber-note"
+    ],
+    "season": [],
+    "top": [
+      "n039",
+      "n001",
+      "n040"
+    ],
+    "heart": [
+      "n041",
+      "n035",
+      "n042"
+    ],
+    "base": [
+      "n043",
+      "n044",
+      "n045",
+      "n007"
+    ],
+    "variants": [
+      {
+        "variant_id": "ae0377e4-5495-59de-a8d4-44f719eb359e",
+        "legacy": "342445180953",
+        "sku": "SC-AE0377E4",
+        "price": 16500,
+        "mg": 10000,
+        "stock": null
+      },
+      {
+        "variant_id": "0675de81-e75d-539e-948d-457e157550b8",
+        "legacy": "977862568382",
+        "sku": "SC-0675DE81",
+        "price": 45000,
+        "mg": 30000,
+        "stock": null
+      },
+      {
+        "variant_id": "457928a8-fd84-54e4-a562-0cbe440f1364",
+        "legacy": "978893195142",
+        "sku": "SC-457928A8",
+        "price": 69000,
+        "mg": 50000,
+        "stock": null
+      },
+      {
+        "variant_id": "e6ea759d-969d-5655-a155-f770de600d28",
+        "legacy": "118602885542",
+        "sku": "SC-E6EA759D",
+        "price": 119000,
+        "mg": 100000,
+        "stock": null
+      },
+      {
+        "variant_id": "4ac6ee1f-0643-5b08-a90b-b24041025d53",
+        "legacy": "792909322902",
+        "sku": "SC-4AC6EE1F",
+        "price": 499000,
+        "mg": 450000,
+        "stock": null
+      }
+    ],
+    "ifra10a": 4.43,
+    "ifraDate": "2025-08-21"
+  },
+  {
+    "product_id": "07675497-4f14-5d26-8ead-5eac91e2ebe3",
+    "legacy": "706068691742",
+    "source": "https://souwers.ru/candlescience/tproduct/2262047411-706068691742-chernaya-malina-i-vanil-black-raspberry",
+    "name": "Черная Малина и Ваниль / Black Raspberry Vanilla – CandleScience",
+    "description": "Черешня открывает мягкий ягодный аромат. В центре — малина, клубника и спелая слива на сладкой подложке из ванили и мускуса.",
+    "visible": false,
+    "cover": "",
+    "alt": "",
+    "sections": [
+      "cs"
+    ],
+    "title": "",
+    "summary": "",
+    "keywords": "",
+    "docs": {
+      "SDS": "https://b066d43c-99a7-4068-b036-648b538d2e8d.selstorage.ru/components/Black%20Raspberry%20Vanilla_CS/Black%20Raspberry%20Vanilla%20Fragrance%20Oil%20SDS%20CS.pdf",
+      "IFRA": "https://b066d43c-99a7-4068-b036-648b538d2e8d.selstorage.ru/components/Black%20Raspberry%20Vanilla_CS/CS%20Black%20Raspberry%20Vanilla%20IFRA%2051.pdf",
+      "Allergen": "https://b066d43c-99a7-4068-b036-648b538d2e8d.selstorage.ru/components/Black%20Raspberry%20Vanilla_CS/CS%20EU%20Allergen%20Statement%20-%20Black%20Raspberry%20Vanilla.pdf"
+    },
+    "uses": [
+      {
+        "kind": "Candle",
+        "low": 3.0,
+        "high": 10.0
+      },
+      {
+        "kind": "Wax Melt",
+        "low": 5.0,
+        "high": 25.0
+      },
+      {
+        "kind": "Bar Soap",
+        "low": 2.0,
+        "high": 4.1
+      },
+      {
+        "kind": "Liquid Soap",
+        "low": 0.5,
+        "high": 4.1
+      },
+      {
+        "kind": "Lotion",
+        "low": 0.5,
+        "high": 2.0
+      },
+      {
+        "kind": "Room Spray",
+        "low": 0.5,
+        "high": 10.0
+      },
+      {
+        "kind": "Perfume",
+        "low": null,
+        "high": null
+      },
+      {
+        "kind": "Diffuser Base",
+        "low": null,
+        "high": null
+      }
+    ],
+    "manufacturer": "https://www.candlescience.com/fragrance/black-raspberry-vanilla-fragrance-oil/",
+    "checked": "2026-12-18",
+    "family": [
+      "fruity",
+      "gourmand",
+      "musky"
+    ],
+    "facet": [
+      "cherry",
+      "raspberry",
+      "strawberry",
+      "plum",
+      "vanilla",
+      "sugary",
+      "berry"
+    ],
+    "season": [],
+    "top": [
+      "n017"
+    ],
+    "heart": [
+      "n046",
+      "n047",
+      "n016"
+    ],
+    "base": [
+      "n022",
+      "n019",
+      "n048"
+    ],
+    "variants": [
+      {
+        "variant_id": "bdc3c49a-1217-5fe7-9684-4e9e42aaa305",
+        "legacy": "550272906343",
+        "sku": "SC-BDC3C49A",
+        "price": 16500,
+        "mg": 10000,
+        "stock": null
+      },
+      {
+        "variant_id": "af98d166-0209-59e1-8842-4645b3f0ebe6",
+        "legacy": "408896630932",
+        "sku": "SC-AF98D166",
+        "price": 42000,
+        "mg": 30000,
+        "stock": null
+      },
+      {
+        "variant_id": "21cfee47-d501-583f-8556-8340dd9f1db3",
+        "legacy": "265717539622",
+        "sku": "SC-21CFEE47",
+        "price": 65000,
+        "mg": 50000,
+        "stock": null
+      },
+      {
+        "variant_id": "c71ce64f-be81-5bdf-a644-cb15c201345e",
+        "legacy": "520922344262",
+        "sku": "SC-C71CE64F",
+        "price": 115000,
+        "mg": 100000,
+        "stock": null
+      },
+      {
+        "variant_id": "3c2e949a-4032-5f07-adf4-26c849d8e5c2",
+        "legacy": "193005731512",
+        "sku": "SC-3C2E949A",
+        "price": 455000,
+        "mg": 450000,
+        "stock": null
+      }
+    ],
+    "ifra10a": 4.15,
+    "ifraDate": "2025-08-21"
+  },
+  {
+    "product_id": "b8cf997a-0cfc-5ead-8094-cec06fe385d7",
+    "legacy": "249727540732",
+    "source": "https://souwers.ru/candlescience/tproduct/2262047411-249727540732-grusha-v-brendi-brandied-pear-candlescie",
+    "name": "Груша в Бренди / Brandied Pear – CandleScience",
+    "description": "Сладкая груша и яблочный сидр с корицей и гвоздикой. В шлейфе появляется согревающий аккорд бренди с сахаром.",
+    "visible": false,
+    "cover": "",
+    "alt": "",
+    "sections": [
+      "cs"
+    ],
+    "title": "",
+    "summary": "",
+    "keywords": "",
+    "docs": {
+      "IFRA": "https://b066d43c-99a7-4068-b036-648b538d2e8d.selstorage.ru/components/Brandied%20Pear_CS/CS%20Brandied%20Pear%20IFRA%2051.pdf",
+      "SDS": "https://b066d43c-99a7-4068-b036-648b538d2e8d.selstorage.ru/components/Brandied%20Pear_CS/CS%20Brandied%20Pear%20SDS%202026-6-14.pdf",
+      "Allergen": "https://b066d43c-99a7-4068-b036-648b538d2e8d.selstorage.ru/components/Brandied%20Pear_CS/CS-Brandied-Pear-EU-Allergen-82.pdf"
+    },
+    "uses": [
+      {
+        "kind": "Candle",
+        "low": 3.0,
+        "high": 10.0
+      },
+      {
+        "kind": "Wax Melt",
+        "low": 5.0,
+        "high": 25.0
+      },
+      {
+        "kind": "Bar Soap",
+        "low": 2.0,
+        "high": 6.0
+      },
+      {
+        "kind": "Liquid Soap",
+        "low": 0.5,
+        "high": 6.0
+      },
+      {
+        "kind": "Lotion",
+        "low": 0.5,
+        "high": 2.0
+      },
+      {
+        "kind": "Room Spray",
+        "low": 0.5,
+        "high": 10.0
+      },
+      {
+        "kind": "Perfume",
+        "low": 10.0,
+        "high": 25.0
+      },
+      {
+        "kind": "Diffuser Base",
+        "low": null,
+        "high": 13.9
+      }
+    ],
+    "manufacturer": "https://www.candlescience.com/fragrance/brandied-pear-fragrance-oil/",
+    "checked": "2026-12-18",
+    "family": [
+      "fruity",
+      "spicy",
+      "gourmand"
+    ],
+    "facet": [
+      "cinnamon",
+      "clove",
+      "pear",
+      "apple",
+      "cider",
+      "sugary",
+      "brandy",
+      "boozy"
+    ],
+    "season": [],
+    "top": [
+      "n009",
+      "n012"
+    ],
+    "heart": [
+      "n049",
+      "n036",
+      "n050"
+    ],
+    "base": [
+      "n019",
+      "n051"
+    ],
+    "variants": [
+      {
+        "variant_id": "6823eabc-3453-5923-bccd-c3ed309d8646",
+        "legacy": "301951969803",
+        "sku": "SC-6823EABC",
+        "price": 16500,
+        "mg": 10000,
+        "stock": null
+      },
+      {
+        "variant_id": "e60b8394-85f3-5370-b6f9-c326df79f082",
+        "legacy": "743918376542",
+        "sku": "SC-E60B8394",
+        "price": 42000,
+        "mg": 30000,
+        "stock": null
+      },
+      {
+        "variant_id": "e9e8552a-fdc7-53ce-a89e-d71c64295228",
+        "legacy": "772649533792",
+        "sku": "SC-E9E8552A",
+        "price": 65000,
+        "mg": 50000,
+        "stock": null
+      },
+      {
+        "variant_id": "ebfd003a-5302-50d4-85a8-a071d8fe462e",
+        "legacy": "983323785992",
+        "sku": "SC-EBFD003A",
+        "price": 115000,
+        "mg": 100000,
+        "stock": null
+      },
+      {
+        "variant_id": "a004ef4c-e47b-5f24-8843-4b12c3a8f561",
+        "legacy": "333463107872",
+        "sku": "SC-A004EF4C",
+        "price": 455000,
+        "mg": 450000,
+        "stock": null
+      }
+    ],
+    "ifra10a": 13.92,
+    "ifraDate": "2025-08-21"
+  },
+  {
+    "product_id": "514eed2a-7c43-5549-b56f-48569dcaecf3",
+    "legacy": "416427577082",
+    "source": "https://souwers.ru/candlescience/tproduct/2262047411-416427577082-karamelnii-popkorn-caramel-popcorn-candl",
+    "name": "Карамельный Попкорн / Caramel Popcorn – CandleScience",
+    "description": "За лёгкими нотами апельсина и кокоса раскрываются пралине и густая карамель с морской солью. В конце слышен тёплый попкорн со сливочным маслом.",
+    "visible": false,
+    "cover": "",
+    "alt": "",
+    "sections": [
+      "cs"
+    ],
+    "title": "",
+    "summary": "",
+    "keywords": "",
+    "docs": {
+      "IFRA": "https://b066d43c-99a7-4068-b036-648b538d2e8d.selstorage.ru/components/Caramel%20Popcorn_CS/CS%20Caramel%20Popcorn%20IFRA%2051.pdf",
+      "SDS": "https://b066d43c-99a7-4068-b036-648b538d2e8d.selstorage.ru/components/Caramel%20Popcorn_CS/CS%20Caramel%20Popcorn%20SDS%202025-11-25.pdf",
+      "Allergen": "https://b066d43c-99a7-4068-b036-648b538d2e8d.selstorage.ru/components/Caramel%20Popcorn_CS/CS%20EU%20Allergen%20Statement%20-%20Caramel%20Popcorn.pdf"
+    },
+    "uses": [
+      {
+        "kind": "Candle",
+        "low": 3.0,
+        "high": 10.0
+      },
+      {
+        "kind": "Wax Melt",
+        "low": 5.0,
+        "high": 25.0
+      },
+      {
+        "kind": "Bar Soap",
+        "low": 2.0,
+        "high": 6.0
+      },
+      {
+        "kind": "Liquid Soap",
+        "low": 0.5,
+        "high": 6.0
+      },
+      {
+        "kind": "Lotion",
+        "low": 0.5,
+        "high": 2.0
+      },
+      {
+        "kind": "Room Spray",
+        "low": 0.5,
+        "high": 10.0
+      },
+      {
+        "kind": "Perfume",
+        "low": 10.0,
+        "high": 25.0
+      },
+      {
+        "kind": "Diffuser Base",
+        "low": null,
+        "high": 25.0
+      }
+    ],
+    "manufacturer": "https://www.candlescience.com/fragrance/caramel-popcorn-fragrance-oil/",
+    "checked": "2026-12-18",
+    "family": [
+      "gourmand",
+      "fruity",
+      "citrus",
+      "lactonic"
+    ],
+    "facet": [
+      "orange",
+      "coconut",
+      "caramel",
+      "sea-salt",
+      "praline",
+      "popcorn",
+      "buttery",
+      "roasted"
+    ],
+    "season": [],
+    "top": [
+      "n052",
+      "n053"
+    ],
+    "heart": [
+      "n054",
+      "n055",
+      "n056"
+    ],
+    "base": [
+      "n057",
+      "n028"
+    ],
+    "variants": [
+      {
+        "variant_id": "053bcc63-cd0f-59f7-8eb6-2dae14b74c61",
+        "legacy": "311952310263",
+        "sku": "SC-053BCC63",
+        "price": 16500,
+        "mg": 10000,
+        "stock": null
+      },
+      {
+        "variant_id": "9161501a-242c-59c6-8ac2-9fc3c4a2ff1b",
+        "legacy": "896685701582",
+        "sku": "SC-9161501A",
+        "price": 42000,
+        "mg": 30000,
+        "stock": null
+      },
+      {
+        "variant_id": "9016c4d5-6ef7-589d-8a13-27d7d75118fb",
+        "legacy": "619956479552",
+        "sku": "SC-9016C4D5",
+        "price": 65000,
+        "mg": 50000,
+        "stock": null
+      },
+      {
+        "variant_id": "7600e028-d1af-519a-863a-dea1ba1f203c",
+        "legacy": "830071636662",
+        "sku": "SC-7600E028",
+        "price": 115000,
+        "mg": 100000,
+        "stock": null
+      },
+      {
+        "variant_id": "01c4167e-1644-5fed-aee9-dff6a45d2cbf",
+        "legacy": "595291949402",
+        "sku": "SC-01C4167E",
+        "price": 455000,
+        "mg": 450000,
+        "stock": null
+      }
+    ],
+    "ifra10a": 100,
+    "ifraDate": "2025-08-21"
+  },
+  {
+    "product_id": "4e6dde8c-98db-5a52-b240-aa6cbf9c9739",
+    "legacy": "795126021582",
+    "source": "https://souwers.ru/candlescience/tproduct/2262047411-795126021582-kofeinya-coffee-shop-candlescience",
+    "name": "Кофейня / Coffee Shop – CandleScience",
+    "description": "Запах свежего кофе сменяется тёплой карамелью с сахаром. Молочная нота и ваниль смягчают обжаренное зерно.",
+    "visible": false,
+    "cover": "",
+    "alt": "",
+    "sections": [
+      "cs"
+    ],
+    "title": "",
+    "summary": "",
+    "keywords": "",
+    "docs": {
+      "IFRA": "https://b066d43c-99a7-4068-b036-648b538d2e8d.selstorage.ru/components/Coffee%20Shop_CS/CS%20Coffee%20Shop%20IFRA%2051.pdf",
+      "SDS": "https://b066d43c-99a7-4068-b036-648b538d2e8d.selstorage.ru/components/Coffee%20Shop_CS/CS%20Coffee%20Shop%20SDS%202025.pdf",
+      "Allergen": "https://b066d43c-99a7-4068-b036-648b538d2e8d.selstorage.ru/components/Coffee%20Shop_CS/CS%20EU%20Allergen%20Statement%20-%20Coffee%20Shop.pdf"
+    },
+    "uses": [
+      {
+        "kind": "Candle",
+        "low": 3.0,
+        "high": 10.0
+      },
+      {
+        "kind": "Wax Melt",
+        "low": 5.0,
+        "high": 25.0
+      },
+      {
+        "kind": "Bar Soap",
+        "low": 2.0,
+        "high": 2.6
+      },
+      {
+        "kind": "Liquid Soap",
+        "low": 0.5,
+        "high": 2.6
+      },
+      {
+        "kind": "Lotion",
+        "low": 0.5,
+        "high": 2.0
+      },
+      {
+        "kind": "Room Spray",
+        "low": 0.5,
+        "high": 10.0
+      },
+      {
+        "kind": "Perfume",
+        "low": null,
+        "high": null
+      },
+      {
+        "kind": "Diffuser Base",
+        "low": null,
+        "high": null
+      }
+    ],
+    "manufacturer": "https://www.candlescience.com/fragrance/coffee-shop-fragrance-oil/",
+    "checked": "2026-12-18",
+    "family": [
+      "gourmand",
+      "lactonic"
+    ],
+    "facet": [
+      "coffee",
+      "roasted",
+      "caramel",
+      "sugary",
+      "vanilla",
+      "milky",
+      "creamy"
+    ],
+    "season": [],
+    "top": [
+      "n058"
+    ],
+    "heart": [
+      "n055",
+      "n019"
+    ],
+    "base": [
+      "n022",
+      "n059"
+    ],
+    "variants": [
+      {
+        "variant_id": "b79acd23-c07b-5652-9f87-9b32c23e4f78",
+        "legacy": "400633389683",
+        "sku": "SC-B79ACD23",
+        "price": 16500,
+        "mg": 10000,
+        "stock": null
+      },
+      {
+        "variant_id": "a702bb5f-f2ba-5106-be3c-d3bbec23b610",
+        "legacy": "676028882902",
+        "sku": "SC-A702BB5F",
+        "price": 42000,
+        "mg": 30000,
+        "stock": null
+      },
+      {
+        "variant_id": "18a6d52e-7adc-5b29-97ea-ebbf9f5e0b17",
+        "legacy": "816584122872",
+        "sku": "SC-18A6D52E",
+        "price": 65000,
+        "mg": 50000,
+        "stock": null
+      },
+      {
+        "variant_id": "1bf67dff-3ba8-5c2a-9388-515d16639928",
+        "legacy": "599154512332",
+        "sku": "SC-1BF67DFF",
+        "price": 115000,
+        "mg": 100000,
+        "stock": null
+      },
+      {
+        "variant_id": "69332f13-806c-58c6-a112-18552f3ce48e",
+        "legacy": "106601659782",
+        "sku": "SC-69332F13",
+        "price": 455000,
+        "mg": 450000,
+        "stock": null
+      }
+    ],
+    "ifra10a": 2.64,
+    "ifraDate": "2025-08-21"
+  },
+  {
+    "product_id": "128a0361-0602-5dd5-bc66-6a2491b6f939",
+    "legacy": "255090756262",
+    "source": "https://souwers.ru/candlescience/tproduct/2262047411-255090756262-dubovii-moh-i-ambra-oakmoss-and-amber-ca",
+    "name": "Дубовый мох и Амбра / Oakmoss and Amber – CandleScience",
+    "description": "Грейпфрут и апельсин подчёркивают травянистый шалфей. Лаванда связывает цитрусовое начало с глубоким ароматом дубового мха и бобов тонка.",
+    "visible": false,
+    "cover": "",
+    "alt": "",
+    "sections": [
+      "cs"
+    ],
+    "title": "",
+    "summary": "",
+    "keywords": "",
+    "docs": {
+      "Allergen": "https://b066d43c-99a7-4068-b036-648b538d2e8d.selstorage.ru/components/Oakmoss%20and%20Amber_CS/CS%20EU%20Allergen%20Statement%20-%20Oakmoss%20and%20Amber.pdf",
+      "IFRA": "https://b066d43c-99a7-4068-b036-648b538d2e8d.selstorage.ru/components/Oakmoss%20and%20Amber_CS/CS%20Oakmoss%20and%20Amber%20IFRA%2051.pdf",
+      "SDS": "https://b066d43c-99a7-4068-b036-648b538d2e8d.selstorage.ru/components/Oakmoss%20and%20Amber_CS/CS%20Oakmoss%20and%20Amber%20SDS%202024.pdf"
+    },
+    "uses": [
+      {
+        "kind": "Candle",
+        "low": 3.0,
+        "high": 10.0
+      },
+      {
+        "kind": "Wax Melt",
+        "low": 5.0,
+        "high": 25.0
+      },
+      {
+        "kind": "Bar Soap",
+        "low": 2.0,
+        "high": 6.0
+      },
+      {
+        "kind": "Liquid Soap",
+        "low": 0.5,
+        "high": 6.0
+      },
+      {
+        "kind": "Lotion",
+        "low": 0.5,
+        "high": 2.0
+      },
+      {
+        "kind": "Room Spray",
+        "low": 0.5,
+        "high": 10.0
+      },
+      {
+        "kind": "Perfume",
+        "low": 10.0,
+        "high": 25.0
+      },
+      {
+        "kind": "Diffuser Base",
+        "low": null,
+        "high": 15.7
+      }
+    ],
+    "manufacturer": "https://www.candlescience.com/fragrance/oakmoss-and-amber-fragrance-oil/",
+    "checked": "2026-12-18",
+    "family": [
+      "mossy",
+      "amber",
+      "aromatic",
+      "herbal",
+      "citrus",
+      "earthy"
+    ],
+    "facet": [
+      "sage",
+      "orange",
+      "grapefruit",
+      "lavender",
+      "amber-note",
+      "tonka",
+      "oakmoss"
+    ],
+    "season": [],
+    "top": [
+      "n060",
+      "n052",
+      "n061"
+    ],
+    "heart": [
+      "n062"
+    ],
+    "base": [
+      "n063",
+      "n018",
+      "n045"
+    ],
+    "variants": [
+      {
+        "variant_id": "7480aa03-e289-581e-8d53-d05e64848ef8",
+        "legacy": "253932846533",
+        "sku": "SC-7480AA03",
+        "price": 16500,
+        "mg": 10000,
+        "stock": null
+      },
+      {
+        "variant_id": "234bef96-97b2-5045-9b23-1785be49a162",
+        "legacy": "114064066602",
+        "sku": "SC-234BEF96",
+        "price": 42000,
+        "mg": 30000,
+        "stock": null
+      },
+      {
+        "variant_id": "e5701c70-ae11-5cbf-ad3f-5d4c0b3670d4",
+        "legacy": "450856793552",
+        "sku": "SC-E5701C70",
+        "price": 65000,
+        "mg": 50000,
+        "stock": null
+      },
+      {
+        "variant_id": "80093ef3-fd51-57a6-b1ef-b0ec5496e70c",
+        "legacy": "369555519932",
+        "sku": "SC-80093EF3",
+        "price": 115000,
+        "mg": 100000,
+        "stock": null
+      },
+      {
+        "variant_id": "8876fbd8-ba0b-548f-b443-cf1cbf59360f",
+        "legacy": "670101543923",
+        "sku": "SC-8876FBD8",
+        "price": 455000,
+        "mg": 450000,
+        "stock": null
+      }
+    ],
+    "ifra10a": 15.74,
+    "ifraDate": "2025-08-20"
+  },
+  {
+    "product_id": "2e127b86-bd09-5b1f-a487-612c5407d45c",
+    "legacy": "551532128562",
+    "source": "https://souwers.ru/candlescience/tproduct/2262047411-551532128562-kristalli-rozovogo-sahara-pink-sugar-cry",
+    "name": "Кристаллы Розового Сахара / Pink Sugar Crystals – CandleScience",
+    "description": "Яркие ягоды, сахарная вата и нежный цветочный оттенок фрезии. В шлейфе остаются ваниль, светлый мускус и бобы тонка.",
+    "visible": false,
+    "cover": "",
+    "alt": "",
+    "sections": [
+      "cs"
+    ],
+    "title": "",
+    "summary": "",
+    "keywords": "",
+    "docs": {
+      "Allergen": "https://b066d43c-99a7-4068-b036-648b538d2e8d.selstorage.ru/components/Pink%20Sugar%20Crystals_CS/CS%20EU%20Allergen%20Statement%20-%20Pink%20Sugar%20Crystals.pdf",
+      "IFRA": "https://b066d43c-99a7-4068-b036-648b538d2e8d.selstorage.ru/components/Pink%20Sugar%20Crystals_CS/CS%20Pink%20Sugar%20Crystals%20IFRA%2051.pdf",
+      "SDS": "https://b066d43c-99a7-4068-b036-648b538d2e8d.selstorage.ru/components/Pink%20Sugar%20Crystals_CS/CS%20Pink%20Sugar%20Crystals%20SDS%202024.pdf"
+    },
+    "uses": [
+      {
+        "kind": "Candle",
+        "low": 3.0,
+        "high": 10.0
+      },
+      {
+        "kind": "Wax Melt",
+        "low": 5.0,
+        "high": 25.0
+      },
+      {
+        "kind": "Bar Soap",
+        "low": 2.0,
+        "high": 6.0
+      },
+      {
+        "kind": "Liquid Soap",
+        "low": 0.5,
+        "high": 6.0
+      },
+      {
+        "kind": "Lotion",
+        "low": 0.5,
+        "high": 2.0
+      },
+      {
+        "kind": "Room Spray",
+        "low": 0.5,
+        "high": 10.0
+      },
+      {
+        "kind": "Perfume",
+        "low": 10.0,
+        "high": 25.0
+      },
+      {
+        "kind": "Diffuser Base",
+        "low": null,
+        "high": 25.0
+      }
+    ],
+    "manufacturer": "https://www.candlescience.com/fragrance/pink-sugar-crystals-fragrance-oil/",
+    "checked": "2026-12-18",
+    "family": [
+      "gourmand",
+      "fruity",
+      "floral",
+      "musky"
+    ],
+    "facet": [
+      "strawberry",
+      "blackcurrant",
+      "raspberry",
+      "sugary",
+      "freesia",
+      "vanilla",
+      "light-musk",
+      "tonka"
+    ],
+    "season": [],
+    "top": [
+      "n035",
+      "n047",
+      "n046"
+    ],
+    "heart": [
+      "n019",
+      "n021"
+    ],
+    "base": [
+      "n045",
+      "n022",
+      "n020"
+    ],
+    "variants": [
+      {
+        "variant_id": "079fc025-4e4e-5f8d-8495-cd8ab0f2157b",
+        "legacy": "966285402263",
+        "sku": "SC-079FC025",
+        "price": 16500,
+        "mg": 10000,
+        "stock": null
+      },
+      {
+        "variant_id": "394da0be-d954-5825-b4d8-d3c63a37d1d3",
+        "legacy": "441009685562",
+        "sku": "SC-394DA0BE",
+        "price": 42000,
+        "mg": 30000,
+        "stock": null
+      },
+      {
+        "variant_id": "d5038e03-2ce5-5042-9b7d-62c67b4a75bd",
+        "legacy": "907876599982",
+        "sku": "SC-D5038E03",
+        "price": 65000,
+        "mg": 50000,
+        "stock": null
+      },
+      {
+        "variant_id": "9a15be71-5b40-56af-9f2f-9171075ae839",
+        "legacy": "790517360492",
+        "sku": "SC-9A15BE71",
+        "price": 115000,
+        "mg": 100000,
+        "stock": null
+      },
+      {
+        "variant_id": "946d60f7-0cf2-5f44-b9a8-8ed64816a11a",
+        "legacy": "266317045492",
+        "sku": "SC-946D60F7",
+        "price": 455000,
+        "mg": 450000,
+        "stock": null
+      }
+    ],
+    "ifra10a": 37.95,
+    "ifraDate": "2025-08-21"
+  },
+  {
+    "product_id": "28176d77-49f7-5f95-badd-a291f74a41fe",
+    "legacy": "643345765412",
+    "source": "https://souwers.ru/candlescience/tproduct/2262047411-643345765412-morskaya-sol-sel-de-mer-candlescience",
+    "name": "Морская Соль / Sel de Mer – CandleScience",
+    "description": "Морская соль в центре композиции напоминает о солёном бризе. Кардамон и апельсиновая цедра придают ему пряную свежесть, а пальма и светлый мускус смягчают базу.",
+    "visible": false,
+    "cover": "",
+    "alt": "",
+    "sections": [
+      "cs"
+    ],
+    "title": "",
+    "summary": "",
+    "keywords": "",
+    "docs": {
+      "Allergen": "https://b066d43c-99a7-4068-b036-648b538d2e8d.selstorage.ru/components/Sel%20de%20Mer_CS/CS%20EU%20Allergen%20Statement%20-%20Sel%20de%20Mer.pdf",
+      "IFRA": "https://b066d43c-99a7-4068-b036-648b538d2e8d.selstorage.ru/components/Sel%20de%20Mer_CS/CS%20Sel%20de%20Mer%20IFRA%2051.pdf",
+      "SDS": "https://b066d43c-99a7-4068-b036-648b538d2e8d.selstorage.ru/components/Sel%20de%20Mer_CS/CS%20Sel%20de%20Mer%20SDS%202024.pdf"
+    },
+    "uses": [
+      {
+        "kind": "Candle",
+        "low": 3.0,
+        "high": 10.0
+      },
+      {
+        "kind": "Wax Melt",
+        "low": 5.0,
+        "high": 25.0
+      },
+      {
+        "kind": "Bar Soap",
+        "low": 2.0,
+        "high": 6.0
+      },
+      {
+        "kind": "Liquid Soap",
+        "low": 0.5,
+        "high": 6.0
+      },
+      {
+        "kind": "Lotion",
+        "low": 0.5,
+        "high": 2.0
+      },
+      {
+        "kind": "Room Spray",
+        "low": 0.5,
+        "high": 10.0
+      },
+      {
+        "kind": "Perfume",
+        "low": 10.0,
+        "high": 25.0
+      },
+      {
+        "kind": "Diffuser Base",
+        "low": null,
+        "high": null
+      }
+    ],
+    "manufacturer": "https://www.candlescience.com/fragrance/sel-de-mer-fragrance-oil/",
+    "checked": "2026-12-18",
+    "family": [
+      "aquatic",
+      "citrus",
+      "spicy",
+      "musky",
+      "amber",
+      "green"
+    ],
+    "facet": [
+      "cardamom",
+      "orange",
+      "zesty",
+      "sea-salt",
+      "marine",
+      "mineral",
+      "palm",
+      "amber-note",
+      "light-musk"
+    ],
+    "season": [],
+    "top": [
+      "n008",
+      "n064"
+    ],
+    "heart": [
+      "n056"
+    ],
+    "base": [
+      "n007",
+      "n065",
+      "n066"
+    ],
+    "variants": [
+      {
+        "variant_id": "543d387f-ea20-50c3-99d6-2715574cbbee",
+        "legacy": "126739637433",
+        "sku": "SC-543D387F",
+        "price": 17500,
+        "mg": 10000,
+        "stock": null
+      },
+      {
+        "variant_id": "0766b472-960b-5ad5-8570-6c068fcffb25",
+        "legacy": "620274000952",
+        "sku": "SC-0766B472",
+        "price": 45000,
+        "mg": 30000,
+        "stock": null
+      },
+      {
+        "variant_id": "926651e2-a45f-589a-9866-f3cd1e419a73",
+        "legacy": "607551010472",
+        "sku": "SC-926651E2",
+        "price": 65000,
+        "mg": 50000,
+        "stock": null
+      },
+      {
+        "variant_id": "253f16e5-3d26-59c8-9f25-4f08be505530",
+        "legacy": "681359641472",
+        "sku": "SC-253F16E5",
+        "price": 125000,
+        "mg": 100000,
+        "stock": null
+      },
+      {
+        "variant_id": "c0013552-3e9a-5d4e-94c0-ceb3b8819240",
+        "legacy": "673141269592",
+        "sku": "SC-C0013552",
+        "price": 525000,
+        "mg": 450000,
+        "stock": null
+      }
+    ],
+    "ifra10a": 8,
+    "ifraDate": "2025-08-18"
+  },
+  {
+    "product_id": "26c0853a-a9f5-544f-8e96-76ebdd4bf457",
+    "legacy": "762290852582",
+    "source": "https://souwers.ru/candlescience/tproduct/2262047411-762290852582-pryanii-myod-i-tonka-spiced-honey-and-to",
+    "name": "Пряный Мёд и Тонка / Spiced Honey and Tonka – CandleScience",
+    "description": "Бергамот освежает густой мёд с кориандром. На фоне тёмного мускуса раскрываются табачный лист, уд и тёплые бобы тонка.",
+    "visible": false,
+    "cover": "",
+    "alt": "",
+    "sections": [
+      "cs"
+    ],
+    "title": "",
+    "summary": "",
+    "keywords": "",
+    "docs": {
+      "Allergen": "https://b066d43c-99a7-4068-b036-648b538d2e8d.selstorage.ru/components/Spiced%20Honey%20and%20Tonka_CS/CS%20EU%20Allergen%20Statement%20-%20Spiced%20Honey%20and%20Tonka.pdf",
+      "IFRA": "https://b066d43c-99a7-4068-b036-648b538d2e8d.selstorage.ru/components/Spiced%20Honey%20and%20Tonka_CS/CS%20Spiced%20Honey%20and%20Tonka%20IFRA%2051.pdf",
+      "SDS": "https://b066d43c-99a7-4068-b036-648b538d2e8d.selstorage.ru/components/Spiced%20Honey%20and%20Tonka_CS/CS%20Spiced%20Honey%20and%20Tonka%20SDS%202023-08-25.pdf"
+    },
+    "uses": [
+      {
+        "kind": "Candle",
+        "low": 3.0,
+        "high": 10.0
+      },
+      {
+        "kind": "Wax Melt",
+        "low": 5.0,
+        "high": 25.0
+      },
+      {
+        "kind": "Bar Soap",
+        "low": 2.0,
+        "high": 6.0
+      },
+      {
+        "kind": "Liquid Soap",
+        "low": 0.5,
+        "high": 6.0
+      },
+      {
+        "kind": "Lotion",
+        "low": 0.5,
+        "high": 2.0
+      },
+      {
+        "kind": "Room Spray",
+        "low": 0.5,
+        "high": 10.0
+      },
+      {
+        "kind": "Perfume",
+        "low": 10.0,
+        "high": 17.7
+      },
+      {
+        "kind": "Diffuser Base",
+        "low": null,
+        "high": null
+      }
+    ],
+    "manufacturer": "https://www.candlescience.com/fragrance/spiced-honey-and-tonka-fragrance-oil/",
+    "checked": "2026-12-18",
+    "family": [
+      "gourmand",
+      "spicy",
+      "tobacco",
+      "amber",
+      "woody",
+      "musky",
+      "citrus"
+    ],
+    "facet": [
+      "bergamot",
+      "coriander",
+      "honey",
+      "amber-note",
+      "tobacco-leaf",
+      "oud",
+      "tonka",
+      "dark-musk"
+    ],
+    "season": [],
+    "top": [
+      "n067"
+    ],
+    "heart": [
+      "n068",
+      "n018",
+      "n069"
+    ],
+    "base": [
+      "n045",
+      "n032",
+      "n070",
+      "n071"
+    ],
+    "variants": [
+      {
+        "variant_id": "a406e5c2-607b-530e-ae94-98cf76a6032b",
+        "legacy": "136974540713",
+        "sku": "SC-A406E5C2",
+        "price": 16500,
+        "mg": 10000,
+        "stock": null
+      },
+      {
+        "variant_id": "f8a8bd7f-a022-5b36-ae14-fdf2a895a35c",
+        "legacy": "270834879372",
+        "sku": "SC-F8A8BD7F",
+        "price": 42000,
+        "mg": 30000,
+        "stock": null
+      },
+      {
+        "variant_id": "acb2dc2f-4657-5ab6-9c7e-ae6f2e61e2ff",
+        "legacy": "591114695882",
+        "sku": "SC-ACB2DC2F",
+        "price": 65000,
+        "mg": 50000,
+        "stock": null
+      },
+      {
+        "variant_id": "c6c585fc-55c5-5bb6-b014-c5d03006b893",
+        "legacy": "674665795062",
+        "sku": "SC-C6C585FC",
+        "price": 115000,
+        "mg": 100000,
+        "stock": null
+      },
+      {
+        "variant_id": "61f64db2-8c8c-5eab-b7c6-7652ea490d45",
+        "legacy": "185605928912",
+        "sku": "SC-61F64DB2",
+        "price": 455000,
+        "mg": 450000,
+        "stock": null
+      }
+    ],
+    "ifra10a": 7.03,
+    "ifraDate": "2025-08-18"
+  },
+  {
+    "product_id": "9bc96afc-b4b9-52b1-b565-78b198dca08b",
+    "legacy": "238151159812",
+    "source": "https://souwers.ru/candlescience/tproduct/2262047411-238151159812-belii-dub-i-vanil-white-oak-and-vanilla",
+    "name": "Белый Дуб и Ваниль / White Oak and Vanilla – CandleScience",
+    "description": "Свежие ноты пальмы и алоэ переходят в сухой дуб, кожу и пачули. Дым и виски подчёркивают мягкую сладость ванили.",
+    "visible": false,
+    "cover": "",
+    "alt": "",
+    "sections": [
+      "cs"
+    ],
+    "title": "",
+    "summary": "",
+    "keywords": "",
+    "docs": {
+      "Allergen": "https://b066d43c-99a7-4068-b036-648b538d2e8d.selstorage.ru/components/White%20Oak%20and%20Vanilla/CS%20EU%20Allergen%20Statement%20-%20White%20Oak%20and%20Vanilla.pdf",
+      "IFRA": "https://b066d43c-99a7-4068-b036-648b538d2e8d.selstorage.ru/components/White%20Oak%20and%20Vanilla/CS%20White%20Oak%20and%20Vanilla%20IFRA%2051.pdf",
+      "SDS": "https://b066d43c-99a7-4068-b036-648b538d2e8d.selstorage.ru/components/White%20Oak%20and%20Vanilla/CS%20White%20Oak%20and%20Vanilla%20SDS%202023.pdf"
+    },
+    "uses": [
+      {
+        "kind": "Candle",
+        "low": 3.0,
+        "high": 10.0
+      },
+      {
+        "kind": "Wax Melt",
+        "low": 5.0,
+        "high": 25.0
+      },
+      {
+        "kind": "Bar Soap",
+        "low": 2.0,
+        "high": 6.0
+      },
+      {
+        "kind": "Liquid Soap",
+        "low": 0.5,
+        "high": 6.0
+      },
+      {
+        "kind": "Lotion",
+        "low": 0.5,
+        "high": 2.0
+      },
+      {
+        "kind": "Room Spray",
+        "low": 0.5,
+        "high": 10.0
+      },
+      {
+        "kind": "Perfume",
+        "low": 10.0,
+        "high": 17.2
+      },
+      {
+        "kind": "Diffuser Base",
+        "low": null,
+        "high": 22.1
+      }
+    ],
+    "manufacturer": "https://www.candlescience.com/fragrance/white-oak-and-vanilla-fragrance-oil/",
+    "checked": "2026-12-18",
+    "family": [
+      "woody",
+      "gourmand",
+      "smoky",
+      "leather",
+      "green"
+    ],
+    "facet": [
+      "palm",
+      "aloe",
+      "oak",
+      "leather-note",
+      "patchouli",
+      "smoke",
+      "vanilla",
+      "whiskey",
+      "boozy"
+    ],
+    "season": [],
+    "top": [
+      "n066",
+      "n072"
+    ],
+    "heart": [
+      "n038",
+      "n073",
+      "n074"
+    ],
+    "base": [
+      "n075",
+      "n022",
+      "n076"
+    ],
+    "variants": [
+      {
+        "variant_id": "a70e7d17-382c-54cb-a21d-37c8cba050ea",
+        "legacy": "205114650213",
+        "sku": "SC-A70E7D17",
+        "price": 17500,
+        "mg": 10000,
+        "stock": null
+      },
+      {
+        "variant_id": "a259ec2a-a651-577b-901b-d2c62db6bf66",
+        "legacy": "229657992842",
+        "sku": "SC-A259EC2A",
+        "price": 45000,
+        "mg": 30000,
+        "stock": null
+      },
+      {
+        "variant_id": "8b9354dc-0672-504c-8e6f-5ce08d771eea",
+        "legacy": "225762809292",
+        "sku": "SC-8B9354DC",
+        "price": 65000,
+        "mg": 50000,
+        "stock": null
+      },
+      {
+        "variant_id": "a36f4854-643d-5b25-a8c4-301c00ae739e",
+        "legacy": "331835919642",
+        "sku": "SC-A36F4854",
+        "price": 125000,
+        "mg": 100000,
+        "stock": null
+      },
+      {
+        "variant_id": "91806835-1697-5dce-a2ee-51ca44e93976",
+        "legacy": "915194928722",
+        "sku": "SC-91806835",
+        "price": 525000,
+        "mg": 450000,
+        "stock": null
+      }
+    ],
+    "ifra10a": 22.16,
+    "ifraDate": "2025-09-04"
+  }
+]

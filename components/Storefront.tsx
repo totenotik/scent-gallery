@@ -1,6 +1,8 @@
+import OilSearch from "./OilSearch";
+import { keys, categories, terms, matchesOil } from "@/lib/oil";
 import Link from "next/link";
 import Image from "next/image";
-import { Search, UserRound, ShoppingCart } from "lucide-react";
+import { UserRound, ShoppingCart } from "lucide-react";
 import { listing, cards } from "./Listing";
 import "@fontsource/manrope/600.css";
 import "./storefront.css";
@@ -33,18 +35,14 @@ export default async function Storefront({
   const q = typeof params.q === "string" ? params.q.trim().slice(0, 120) : "";
   const group =
     params.group === "winter" || params.group === "hit" ? params.group : null;
+  const filterKeys = keys(categories);
   const matches = products.filter(
     (p) =>
       (!group || p.sections.includes(group)) &&
-      [
-        p.name,
-        p.description,
-        ...p.variants.map((v) => v.sku),
-        p.sections.includes("cs") ? "CandleScience" : "",
-      ]
-        .join(" ")
-        .toLowerCase()
-        .includes(q.toLowerCase()),
+      filterKeys.every(
+        (k) => !brand || !params[k] || p[k]?.some((id) => id === params[k]),
+      ) &&
+      matchesOil(p, q),
   );
   const filtered = Boolean(group || q);
   return (
@@ -78,20 +76,7 @@ export default async function Storefront({
             <aside>Оптовый раздел готовится к открытию.</aside>
           </details>
         </nav>
-        <form action="/" role="search">
-          <button aria-label="Найти">
-            <Search />
-          </button>
-          <input
-            type="search"
-            name="q"
-            defaultValue={q}
-            placeholder="Поиск по каталогу"
-            aria-label="Поиск по каталогу"
-            maxLength={120}
-            required
-          />
-        </form>
+        <OilSearch key={q} initial={q} />
         <details name="shop">
           <summary aria-label="Профиль">
             <UserRound />
@@ -151,6 +136,33 @@ export default async function Storefront({
             </p>
           )}
         </div>
+      )}
+      {brand && products.length > 0 && (
+        <form className="oilFilters" action="/candlescience">
+          {filterKeys.map((k) => {
+            const ids = [...new Set(products.flatMap((p) => p[k] || []))];
+            return ids.length ? (
+              <label key={k}>
+                {categories[k]}
+                <select name={k} defaultValue={String(params[k] || "")}>
+                  <option value="">Все</option>
+                  {ids
+                    .sort((a, b) =>
+                      terms[k][a].localeCompare(terms[k][b], "ru"),
+                    )
+                    .map((id) => (
+                      <option key={id} value={id}>
+                        {terms[k][id]}
+                      </option>
+                    ))}
+                </select>
+              </label>
+            ) : null;
+          })}
+          <button>Применить</button>
+          <Link href="/candlescience">Сбросить</Link>
+          <span>Найдено {matches.length}</span>
+        </form>
       )}
       {!!matches.length && (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl mx-auto p-6">

@@ -12,19 +12,61 @@ const common = {
   keywords: text,
   cover: z.union([z.literal(""), z.uuid()]),
 };
+import { terms, applications, keys } from "./oil";
+const codes = (kind: keyof typeof terms) =>
+  z
+    .array(z.string().refine((k) => Object.hasOwn(terms[kind], k)))
+    .refine((a) => a.length === new Set(a).size)
+    .optional();
+const link = z
+  .union([z.literal(""), z.url({ protocol: /^https$/ })])
+  .optional();
+const percent = z.number().min(0).max(100).nullable();
 const item = z.object({
   ...common,
+  name: z.string().trim().max(250),
+  alt: text.optional(),
+  ifra10a: percent.optional(),
+  ifraDate: z.iso.date().optional(),
+  legacy: name.optional(),
+  source: link,
+  manufacturer: link,
+  checked: z.iso.date().optional(),
+  family: codes("family"),
+  facet: codes("facet"),
+  season: codes("season"),
+  top: codes("note"),
+  heart: codes("note"),
+  base: codes("note"),
+  docs: z.object({ SDS: link, IFRA: link, Allergen: link }).optional(),
+  uses: z
+    .array(
+      z
+        .object({
+          kind: z.enum(keys(applications)),
+          low: percent,
+          high: percent,
+        })
+        .refine((v) =>
+          v.high === null
+            ? v.low === null
+            : v.high > 0 && (v.low ?? 0) <= v.high,
+        ),
+    )
+    .refine((v) => new Set(v.map((x) => x.kind)).size === v.length)
+    .optional(),
   product_id: z.uuid(),
   visible: z.boolean(),
-  sections: z.array(z.string().max(60)).min(1),
+  sections: z.array(z.string().max(60)),
   variants: z
     .array(
       z.object({
         variant_id: z.uuid(),
-        sku: name,
-        mg: z.int().positive().max(1e9),
-        price: z.int().positive().max(1e10),
-        stock: z.int().nonnegative().max(1e8),
+        sku: z.string().trim().max(250),
+        legacy: name.optional(),
+        mg: z.int().nonnegative().max(1e9),
+        price: z.int().nonnegative().max(1e10),
+        stock: z.int().nonnegative().max(1e8).nullable(),
       }),
     )
     .min(1)

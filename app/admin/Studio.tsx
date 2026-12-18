@@ -28,15 +28,17 @@ import {
   pathOf,
   money,
 } from "@/lib/catalog";
-import { logout, save } from "./actions";
+import { matchesOil } from "@/lib/oil";
+import { OilFields } from "./OilFields";
+import { logout, save, importOils } from "./actions";
 type Row = Product | PageData;
 function variant() {
   const id = crypto.randomUUID();
   return {
     variant_id: id,
-    mg: 10000,
+    mg: 0,
     price: 0,
-    stock: 0,
+    stock: null,
     sku: "SC-" + id.slice(0, 8).toUpperCase(),
   };
 }
@@ -122,6 +124,7 @@ export default function Studio({ initial }: { initial: Catalog }) {
         data,
         dialog.current?.open ? photo : undefined,
         edit ? ("path" in edit ? edit.path : edit.product_id) : undefined,
+        original,
       );
       if (r.error || !r.data) {
         msg(r.error);
@@ -170,16 +173,7 @@ export default function Studio({ initial }: { initial: Catalog }) {
   }
   const q = query.trim().toLowerCase();
   const rows = db.products.filter(
-    (p) =>
-      (!section || p.sections.includes(section)) &&
-      [
-        p.name,
-        p.product_id,
-        ...p.variants.flatMap((v) => [v.sku, v.variant_id]),
-      ]
-        .join(" ")
-        .toLowerCase()
-        .includes(q),
+    (p) => (!section || p.sections.includes(section)) && matchesOil(p, q, true),
   );
   return (
     <div className="studio">
@@ -241,7 +235,7 @@ export default function Studio({ initial }: { initial: Catalog }) {
                 <button className="identity" onClick={() => open(p)}>
                   {thumb(p)}
                   <span>
-                    <b>{p.name}</b>
+                    <b>{p.name || "Без названия"}</b>
                     <small>{p.description}</small>
                   </span>
                 </button>
@@ -261,6 +255,30 @@ export default function Studio({ initial }: { initial: Catalog }) {
           </div>
         ) : (
           <>
+            {db.products.filter(
+              (p) =>
+                p.source?.startsWith("https://souwers.ru/candlescience/") &&
+                p.legacy,
+            ).length < 16 && (
+              <button
+                className="bordered"
+                disabled={busy}
+                onClick={async () => {
+                  wait(true);
+                  try {
+                    const r = await importOils();
+                    if (r.data) setDb(r.data);
+                    msg(r.error || "Масла добавлены в черновики");
+                  } catch {
+                    msg("Проверьте соединение и обновите список");
+                  } finally {
+                    wait(false);
+                  }
+                }}
+              >
+                Добавить 16 черновиков CandleScience
+              </button>
+            )}
             <div className="tools">
               <label className="search">
                 <Search />
@@ -308,17 +326,22 @@ export default function Studio({ initial }: { initial: Catalog }) {
                     <button className="identity" onClick={() => open(p)}>
                       {thumb(p)}
                       <span>
-                        <b>{p.name}</b>
+                        <b>{p.name || "Без названия"}</b>
                         <small>ID {p.product_id}</small>
                         <small>
                           {p.variants
-                            .map((v) => v.mg / 1000 + " г")
+                            .map((v) =>
+                              v.mg ? v.mg / 1000 + " г" : "Без веса",
+                            )
                             .join(" · ")}
                         </small>
                       </span>
                     </button>
                     <b>
-                      от {money(Math.min(...p.variants.map((v) => v.price)))}
+                      {p.variants.every((v) => v.price)
+                        ? "от " +
+                          money(Math.min(...p.variants.map((v) => v.price)))
+                        : "Укажите цену"}
                     </b>
                     <button
                       className="switch"
@@ -336,7 +359,15 @@ export default function Studio({ initial }: { initial: Catalog }) {
                       {p.visible ? "На витрине" : "Черновик"}
                     </button>
                     <div className="actions">
-                      {p.visible && (
+                      {!p.visible ? (
+                        <a
+                          title="Предпросмотр"
+                          target="_blank"
+                          href={"/admin/preview/" + p.product_id}
+                        >
+                          <ArrowUpRight />
+                        </a>
+                      ) : (
                         <a title="На витрине" target="_blank" href={pathOf(p)}>
                           <ArrowUpRight />
                         </a>
@@ -346,6 +377,8 @@ export default function Studio({ initial }: { initial: Catalog }) {
                         onClick={() =>
                           open({
                             ...p,
+                            legacy: undefined,
+                            source: undefined,
                             visible: false,
                             product_id: crypto.randomUUID(),
                             name: p.name + " · копия",
@@ -353,6 +386,7 @@ export default function Studio({ initial }: { initial: Catalog }) {
                               const n = variant();
                               return {
                                 ...v,
+                                legacy: undefined,
                                 variant_id: n.variant_id,
                                 sku: n.sku,
                               };
@@ -414,7 +448,19 @@ export default function Studio({ initial }: { initial: Catalog }) {
           </div>
           {edit && (
             <nav>
-              {["Основное", ...(product ? ["Фасовки"] : []), "SEO"].map((t) => (
+              {[
+                "Основное",
+                ...(product
+                  ? [
+                      "Фасовки",
+                      "Документы",
+                      "Пирамида нот",
+                      "Концентрации",
+                      "Характеристики",
+                    ]
+                  : []),
+                "SEO",
+              ].map((t) => (
                 <button
                   type="button"
                   key={t}
@@ -469,6 +515,8 @@ export default function Studio({ initial }: { initial: Catalog }) {
                   Добавить раздел
                 </button>
               </>
+            ) : product && !["SEO", "Основное", "Фасовки"].includes(tab) ? (
+              <OilFields tab={tab} p={product} change={change} />
             ) : tab === "SEO" ? (
               <>
                 {edit.previousSEO && (
@@ -481,6 +529,16 @@ export default function Studio({ initial }: { initial: Catalog }) {
                     <p>{edit.previousSEO.description}</p>
                     <p>{edit.previousSEO.keywords}</p>
                   </details>
+                )}
+                {product && (
+                  <label>
+                    ALT обложки
+                    <input
+                      placeholder="Что изображено на фото"
+                      value={product.alt || ""}
+                      onChange={(e) => change({ alt: e.target.value })}
+                    />
+                  </label>
                 )}
                 <div className="snippet">
                   <small>Предпросмотр поиска</small>
@@ -575,6 +633,18 @@ export default function Studio({ initial }: { initial: Catalog }) {
                 </label>
                 {product ? (
                   <>
+                    {product.source && (
+                      <p>
+                        <a
+                          target="_blank"
+                          rel="noreferrer"
+                          href={product.source}
+                        >
+                          Сверить с SOUWERS ↗
+                        </a>{" "}
+                        · Проверьте цены и остатки перед публикацией.
+                      </p>
+                    )}
                     <h3>Разделы каталога</h3>
                     <div className="chips">
                       {db.sections.map((s) => (
@@ -627,7 +697,7 @@ export default function Studio({ initial }: { initial: Catalog }) {
                   </p>
                   {product.variants.map((v, i) => {
                     const saved = original?.variants.some(
-                      (x) => x.variant_id === v.variant_id,
+                      (x) => x.variant_id === v.variant_id && x.mg > 0,
                     );
                     return (
                       <section key={v.variant_id}>
@@ -683,9 +753,15 @@ export default function Studio({ initial }: { initial: Catalog }) {
                             <input
                               type="number"
                               min="0"
-                              defaultValue={v.stock}
+                              defaultValue={v.stock ?? ""}
+                              placeholder="Не указан"
                               onChange={(e) =>
-                                update(i, { stock: +e.target.value })
+                                update(i, {
+                                  stock:
+                                    e.target.value === ""
+                                      ? null
+                                      : +e.target.value,
+                                })
                               }
                             />
                           </label>

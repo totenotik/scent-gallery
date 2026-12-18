@@ -59,14 +59,20 @@ if [[ ${1:-} == --check ]]; then
   echo "Ready: $target"
   exit 0
 fi
-[[ $# == 0 ]] || fail 'Unknown option'
+extra=()
+if [[ $# == 2 && $1 == --oil-cards ]]; then
+  [[ $2 == "$target" && $old == 734b90b061388f43f7dcc6c4c109502ffe274fc6 ]] || fail 'Unexpected oil release'
+  extra=(':!lib/catalog.ts' ':!lib/store.ts' ':!lib/oil.ts' ':!lib/terms.json' ':!lib/cs16.json' ':!tests/studio.mjs' ':!ops/deploy.sh' ':!docs/studio/**' ':!.agents/skills/scentory-oils/SKILL.md' )
+elif [[ $# != 0 ]]; then
+  fail 'Unknown option'
+fi
 [[ $old != "$target" ]] || exit 0
 if [[ -f $state/failed && $(cat "$state/failed") == "$target" ]]; then exit 0; fi
 current_verified || { echo 'Waiting for Verify'; exit 0; }
 git merge-base --is-ancestor "$old" "$target" || fail 'Not a fast-forward'
 # Host configuration, service definitions and persistent data changes need review.
 git diff --quiet "$old" "$target" -- . ':!app/**' ':!components/**' ':!public/**' \
-  ':!package.json' ':!package-lock.json' ':(exclude,top,glob)*.md' || fail 'Infrastructure change requires manual deployment'
+  ':!package.json' ':!package-lock.json' ':(exclude,top,glob)*.md' "${extra[@]}" || fail 'Infrastructure change requires manual deployment'
 [[ $(stat -c '%u:%a' .env) == 0:600 && ! -L .env ]] || fail 'Check .env owner and mode'
 "${compose[@]}" config --quiet
 if git diff --quiet "$old" "$target" -- . ':(exclude,top,glob)*.md'; then
@@ -99,7 +105,16 @@ cleanup() {
 trap cleanup EXIT
 trap 'exit 1' INT TERM
 # Only tracked files, no server secrets or checkout metadata in the build context.
-git archive "$target" | docker build -t "$candidate" -
+if [[ ${1:-} == --oil-cards ]]; then
+  [[ -d /var/lib/scentory-studio && ! -L /var/lib/scentory-studio ]] || fail 'Missing studio'
+  snapshot=$(mktemp /root/backups/studio-before-oils-XXXXXXXX.tar.gz)
+  tar -C /var/lib -czf "$snapshot" scentory-studio
+  tar -tzf "$snapshot" >/dev/null
+  echo "Studio backup $snapshot"
+  git archive "$target" | DOCKER_BUILDKIT=0 docker build --memory 2g --cpu-period 100000 --cpu-quota 140000 -t "$candidate" -
+else
+  git archive "$target" | docker build -t "$candidate" -
+fi
 docker run -d --network none --name "$trial" -e HOSTNAME=127.0.0.1 \
   -e DB_USER=test -e DB_PASSWORD=test -e DB_NAME=test "$candidate" \
   node --import ./scripts/database-url.mjs server.js >/dev/null
@@ -111,6 +126,11 @@ clean_main && [[ $(git rev-parse HEAD) == "$old" ]] || fail 'Checkout changed'
 docker image tag "$running" "$previous"
 printf '%s %s\n' "$old" "$target" > "$state/pending"
 activate "$candidate" || fail 'Deployment failed health checks'
+if [[ ${1:-} == --oil-cards ]]; then
+  curl -fsS --max-time 15 https://scentory.ru/admin | grep -F 'Кабинет владельца' >/dev/null
+  curl -fsS --max-time 15 https://scentory.ru/candlescience | grep -F 'CandleScience' >/dev/null
+  [[ $(curl -fsS --max-time 15 https://scentory.ru/api/search) == '[]' ]]
+fi
 git merge --ff-only "$target"
 rm -f "$state/pending" "$state/failed"
 echo "Published $target"

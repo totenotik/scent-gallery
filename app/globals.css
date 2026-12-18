@@ -1,13 +1,95 @@
 @import "tailwindcss";
 :root {
   --plum: #302637;
-  --terracotta: #BE5938;
-  --warm: #F7F5F0;
-  --sand: #E7DCD1;
+  --terracotta: #be5938;
+  --warm: #f7f5f0;
+  --sand: #e7dcd1;
   --graphite: #252525;
 }
-body:has(.oil) { background:var(--warm); }
-.oil, .shop p {color:var(--graphite)}
-.oil h1, .oil a, .shop h2 {color:var(--plum)}
-.oil div, .shop .grid a {border-color:var(--sand)}
-.shop :focus-visible, .oil :focus-visible {outline: 2px solid var(--terracotta);outline-offset:2px}
+body:has(.oil) {
+  background: var(--warm);
+}
+.oil,
+.shop p {
+  color: var(--graphite);
+}
+.oil h1,
+.oil a,
+.shop h2 {
+  color: var(--plum);
+}
+.oil div,
+.shop .grid a {
+  border-color: var(--sand);
+}
+.shop :focus-visible,
+.oil :focus-visible {
+  outline: 2px solid var(--terracotta);
+  outline-offset: 2px;
+}
+body:has(.shop),
+body:has(.oil) {
+  background: var(--warm);
+}
+.shop,
+.oil {
+  width: 100%;
+  max-width: 1280px;
+  margin-inline: auto;
+}
+.oilSearch {
+  position: relative;
+}
+.oil .oilSearch {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border: 1px solid var(--sand);
+  padding: 10px 14px;
+  border-radius: 8px;
+  max-width: 440px;
+  margin-bottom: 22px;
+}
+.oil .oilSearch input {
+  width: 100%;
+  min-width: 0;
+}
+.oilSearch .suggest {
+  position: absolute;
+  z-index: 5;
+  right: 0;
+  top: calc(100% + 6px);
+  width: min(410px, 90vw);
+  border-radius: 12px;
+  background: white;
+  box-shadow: 0 10px 36px #30263724;
+  padding: 6px;
+  max-height: 58vh;
+  overflow: auto;
+  font-size: 14px;
+  color: var(--plum);
+}
+.oilSearch .suggest :is(a, button, p) {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px;
+  cursor: pointer;
+}
+.oilSearch .suggest small {
+  white-space: nowrap;
+}
+.oilSearch .suggest :is(a, button):hover {
+  background: var(--warm);
+}
+@media (max-width: 850px) {
+  .shop .oilSearch .suggest {
+    width: 100%;
+  }
+}
+@media (max-width: 500px) {
+  .oil .oilSearch .suggest {
+    width: 100%;
+  }
+}
