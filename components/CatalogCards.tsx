@@ -1,6 +1,7 @@
 "use client";
 import { Grid2X2, Grid3X3, List } from "lucide-react";
 import { useState, type ReactNode } from "react";
+import { AddPack } from "./Basket";
 import { rub, type Weight } from "./OilWeights";
 
 type CardProps = {
@@ -21,6 +22,7 @@ export function CatalogCard({path, name, photo, rows, children}: CardProps) {
         <div className="cardPhoto">{photo}</div>
         <h2>{name}</h2>
       </a>
+      <AddPack id={current.variant_id} grams={current.mg/1000} name={name}/>
       {children}
       <div className="cardPacks">
         <div className="packOptions" role="group" aria-label={"Фасовки — " + name}>

@@ -1,3 +1,5 @@
+import {PublicStore} from "@/components/PublicStore";
+import {BasketButton} from "@/components/Basket";
 import { OilCard } from "@/components/OilCard";
 import { notFound } from "next/navigation";
 import { listing } from "@/components/Listing";
@@ -14,5 +16,5 @@ export async function generateMetadata(props: PageProps<"/oils/[id]">) {
 export default async function Oil(props: PageProps<"/oils/[id]">) {
   const p = await get(props);
   const { variant } = await props.searchParams;
-  return <OilCard p={p} variant={typeof variant === "string" ? variant : undefined} />;
+  return <PublicStore><div className="detailBasket"><BasketButton/></div><OilCard p={p} variant={typeof variant === "string" ? variant : undefined} /></PublicStore>;
 }

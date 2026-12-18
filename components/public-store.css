@@ -1,0 +1,242 @@
+.storeFoot {
+  background: var(--plum);
+  color: var(--warm);
+  margin-top: auto;
+  font:
+    400 15px/1.6 Arial,
+    sans-serif;
+  overflow-wrap: anywhere;
+}
+.footInside {
+  max-width: 1280px;
+  margin: auto;
+  padding: 48px 4% 28px;
+}
+.footGrid,
+.footFine {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr 0.85fr;
+  gap: 32px;
+}
+.footGrid > div {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 9px;
+}
+.footGrid h2 {
+  color: #efb39e;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+.footGrid p,
+.footFine {
+  color: var(--sand);
+}
+.footWord,
+.footNumber {
+  font-size: 21px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.footWord {
+  letter-spacing: 0.16em;
+  font-size: 26px;
+}
+.footWord::after {
+  content: "";
+  display: block;
+  width: 40px;
+  height: 3px;
+  margin: 12px 0 7px;
+  background: #df8968;
+}
+.storeFoot a:hover,
+.storeBasket a {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.footFine {
+  border-top: 1px solid #ffffff36;
+  margin-top: 32px;
+  padding-top: 22px;
+  font-size: 13px;
+}
+.footFine p + p {
+  grid-column: span 2;
+}
+@media (max-width: 800px) {
+  .footGrid,
+  .footFine {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+  .footFine p + p {
+    grid-column: auto;
+  }
+  .footInside {
+    padding: 32px 6%;
+  }
+}
+.listingCard,
+.basketIcon {
+  position: relative;
+}
+.coverBasket,
+.basketIcon,
+.packBasket,
+.storeBasket button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.coverBasket {
+  position: absolute;
+  top: 21px;
+  right: 21px;
+  width: 42px;
+  height: 42px;
+  background: #fff;
+  color: var(--plum);
+  border-radius: 50%;
+  box-shadow: 0 2px 10px #30263730;
+}
+.coverBasket:hover,
+.coverBasket:focus-visible,
+.packBasket,
+.basketBack {
+  color: white;
+  background: var(--plum);
+}
+.coverBasket span,
+.basketIcon span {
+  position: absolute;
+  top: -6px;
+  right: -7px;
+  min-width: 20px;
+  padding: 0 4px;
+  border-radius: 20px;
+  background: #a94324;
+  color: white;
+  font: 600 12px/20px Arial;
+}
+[data-view="list"] .coverBasket {
+  right: auto;
+  left: 64px;
+  top: 18px;
+}
+@media (max-width: 700px) {
+  .coverBasket {
+    top: 14px;
+    right: 14px;
+    width: 36px;
+    height: 36px;
+  }
+  [data-view="list"] .coverBasket {
+    left: 40px;
+    top: 12px;
+  }
+}
+.packBasket,
+.basketBack {
+  border-radius: 12px;
+  gap: 10px;
+  padding: 12px 20px;
+  margin-top: 16px;
+}
+.storeBasket {
+  background: var(--warm);
+  color: var(--plum);
+  width: min(100%, 460px);
+  max-width: 100%;
+  height: 100dvh;
+  max-height: 100dvh;
+  margin: 0 0 0 auto;
+  padding: 24px;
+  font:
+    16px/1.5 Arial,
+    sans-serif;
+  overflow-wrap: anywhere;
+  overscroll-behavior: contain;
+}
+.storeBasket::backdrop {
+  background: #30263770;
+}
+body:has(.storeBasket[open]) {
+  overflow: hidden;
+}
+.basketTop,
+.basketLine div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.basketTop {
+  justify-content: space-between;
+}
+.storeBasket h2,
+.storeBasket h3 {
+  font-size: 23px;
+  font-weight: 600;
+}
+.storeBasket h3,
+.storeBasket p {
+  margin-top: 16px;
+}
+.basketLine {
+  border-bottom: 1px solid var(--sand);
+  padding-block: 20px;
+}
+.basketLine div {
+  margin-top: 14px;
+  flex-wrap: wrap;
+}
+.basketLine strong {
+  margin-left: auto;
+}
+.storeBasket button:not(.basketBack) {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: white;
+}
+.storeBasket svg {
+  width: 18px;
+}
+.coverBasket:disabled,
+.packBasket:disabled,
+.storeBasket button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.detailBasket {
+  display: flex;
+  justify-content: end;
+  width: min(92%, 1170px);
+  margin: 18px auto 0;
+}
+.deliveryInfo ol {
+  list-style: decimal;
+  padding-left: 1.3em;
+}
+.deliveryInfo a {
+  color: #943d25;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.deliveryInfo .legalHeading {
+  font-size: clamp(20px, 3vw, 26px);
+  margin-top: 1.6em;
+}
+.deliveryInfo .legalIntro {
+  color: #695a67;
+  font-size: 19px;
+}
+.deliveryInfo h2.returnHeading {
+  font-size: clamp(21px, 3vw, 26px);
+  margin-top: 0;
+}
+.deliveryInfo section p + h3 {
+  margin-top: 20px;
+}
