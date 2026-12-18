@@ -1,6 +1,20 @@
 "use client";
-import { createContext, useContext, useRef, useSyncExternalStore } from "react";
-import { ShoppingCart, Plus, Minus, X, Trash2 } from "lucide-react";
+import {
+  createContext,
+  useContext,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
+import {
+  Heart,
+  Share2,
+  ShoppingCart,
+  Plus,
+  Minus,
+  X,
+  Trash2,
+} from "lucide-react";
 import Link from "next/link";
 
 type Pack = {
@@ -35,7 +49,7 @@ function counts(raw: string): Counts {
     if (x && typeof x === "object" && !Array.isArray(x))
       return Object.fromEntries(
         Object.entries(x).filter(
-          (entry): entry is [string,number] =>
+          (entry): entry is [string, number] =>
             typeof entry[1] === "number" &&
             Number.isSafeInteger(entry[1]) &&
             entry[1] > 0 &&
@@ -45,7 +59,39 @@ function counts(raw: string): Counts {
   } catch {}
   return {};
 }
+const favKey = "scentory.favorites.v1";
+let savedMemory: string | undefined;
+function favSnapshot() {
+  try {
+    return savedMemory ?? localStorage.getItem(favKey) ?? "{}";
+  } catch {
+    return savedMemory ?? "{}";
+  }
+}
+function savedItems(raw: string): Record<string, string> {
+  try {
+    const x = JSON.parse(raw);
+    if (x && typeof x === "object" && !Array.isArray(x)) return x;
+  } catch {}
+  return {};
+}
+function toggle(pack: Pack) {
+  const next = savedItems(favSnapshot());
+  if (next[pack.product] === pack.id) delete next[pack.product];
+  else next[pack.product] = pack.id;
+  const raw = JSON.stringify(next);
+  try {
+    localStorage.setItem(favKey, raw);
+    savedMemory = undefined;
+  } catch {
+    savedMemory = raw;
+  }
+  window.dispatchEvent(new Event(key));
+}
 const Context = createContext<{
+  favorites: Pack[];
+  showFavorites: () => void;
+  find: (id: string) => Pack | undefined;
   open: () => void;
   add: (id: string) => void;
   qty: Counts;
@@ -61,6 +107,13 @@ export function Basket({
   children: React.ReactNode;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const savedDialog = useRef<HTMLDialogElement>(null);
+  const saved = savedItems(
+    useSyncExternalStore(subscribe, favSnapshot, () => "{}"),
+  );
+  const favorites = packs.filter((p) => saved[p.product] === p.id);
+  const showFavorites = () => savedDialog.current?.showModal();
+  const find = (id: string) => packs.find((p) => p.id === id);
   const qty = counts(useSyncExternalStore(subscribe, snapshot, () => "{}"));
   const lines = packs.filter((p) => qty[p.id]);
   const total = lines.reduce((s, p) => s + qty[p.id], 0);
@@ -70,14 +123,60 @@ export function Basket({
     return p ? Math.min(9999, p.stock ?? 9999) : 0;
   };
   const open = () => dialog.current?.showModal();
-  const change=(id:string,delta:number)=>updateBasket(id,delta,limit(id));
+  const change = (id: string, delta: number) =>
+    updateBasket(id, delta, limit(id));
   function add(id: string) {
     change(id, 1);
     open();
   }
   return (
-    <Context.Provider value={{ open, qty, total, limit, add }}>
+    <Context.Provider
+      value={{ favorites, showFavorites, find, open, qty, total, limit, add }}
+    >
       {children}
+      <dialog ref={savedDialog} className="storeBasket" aria-label="Избранное">
+        <div className="basketTop">
+          <h2>Избранное</h2>
+          <button
+            aria-label="Закрыть"
+            onClick={() => savedDialog.current?.close()}
+          >
+            <X />
+          </button>
+        </div>
+        {!favorites.length && (
+          <p>Здесь появятся ароматы, которые вы отметите сердечком.</p>
+        )}
+        {favorites.map((p) => (
+          <div key={p.id} className="basketLine">
+            <Link
+              href={"/oils/" + p.product + "?variant=" + p.id}
+              onClick={() => savedDialog.current?.close()}
+            >
+              {p.name} · {p.mg / 1000} г
+            </Link>
+            <div>
+              <strong>{rub(p.price)}</strong>
+              <button
+                aria-label="В корзину"
+                disabled={!limit(p.id)}
+                onClick={() => {
+                  savedDialog.current?.close();
+                  add(p.id);
+                }}
+              >
+                <ShoppingCart />
+              </button>
+              <button
+                aria-label="Убрать из избранного"
+                onClick={() => toggle(p)}
+              >
+                <Trash2 />
+              </button>
+            </div>
+          </div>
+        ))}
+      </dialog>
       <dialog ref={dialog} className="storeBasket" aria-label="Корзина">
         <div className="basketTop">
           <h2>Корзина</h2>
@@ -141,15 +240,25 @@ export function Basket({
 export function BasketButton() {
   const cart = useContext(Context);
   return cart ? (
-    <button
-      type="button"
-      className="basketIcon"
-      aria-label="Корзина"
-      onClick={cart.open}
-    >
-      <ShoppingCart />
-      {cart.total > 0 && <span>{cart.total}</span>}
-    </button>
+    <div className="basketTools">
+      <button
+        type="button"
+        className="savedIcon"
+        aria-label="Избранное"
+        onClick={cart.showFavorites}
+      >
+        <Heart fill={cart.favorites.length ? "currentColor" : "none"} />
+      </button>
+      <button
+        type="button"
+        className="basketIcon"
+        aria-label="Корзина"
+        onClick={cart.open}
+      >
+        <ShoppingCart />
+        {cart.total > 0 && <span>{cart.total}</span>}
+      </button>
+    </div>
   ) : null;
 }
 export function AddPack({
@@ -170,7 +279,7 @@ export function AddPack({
       ? "Нет в наличии"
       : n >= limit
         ? "Открыть корзину"
-        : "Добавить в корзину";
+        : "В корзину";
   return (
     <button
       type="button"
@@ -186,17 +295,67 @@ export function AddPack({
   );
 }
 
-  function updateBasket(id: string, delta: number, max: number) {
-    const next = counts(snapshot());
-    const n = delta === 0 ? 0 : Math.min(max, (next[id] || 0) + delta);
-    if (n > 0) next[id] = n;
-    else delete next[id];
-    const raw = JSON.stringify(next);
-    try {
-      localStorage.setItem(key, raw);
-      memory = undefined;
-    } catch {
-      memory = raw;
-    }
-    window.dispatchEvent(new Event(key));
+function updateBasket(id: string, delta: number, max: number) {
+  const next = counts(snapshot());
+  const n = delta === 0 ? 0 : Math.min(max, (next[id] || 0) + delta);
+  if (n > 0) next[id] = n;
+  else delete next[id];
+  const raw = JSON.stringify(next);
+  try {
+    localStorage.setItem(key, raw);
+    memory = undefined;
+  } catch {
+    memory = raw;
   }
+  window.dispatchEvent(new Event(key));
+}
+
+export function PackActions({ id, grams }: { id: string; grams: number }) {
+  const cart = useContext(Context);
+  const [status, message] = useState("");
+  const pack = cart?.find(id);
+  if (!cart || !pack) return null;
+  const saved = cart.favorites.some((p) => p.id === id);
+  async function share() {
+    const url = new URL(location.pathname, location.origin);
+    url.searchParams.set("variant", id);
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: document.title, url: url.href });
+        return;
+      } catch (err) {
+        if (err instanceof Error && err.name === "AbortError") return;
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(url.href);
+      message("Ссылка скопирована");
+    } catch {
+      message(url.href);
+    }
+  }
+  const title = saved ? "Убрать из избранного" : "В избранное";
+  return (
+    <div className="packActions">
+      <AddPack id={id} grams={grams} />
+      <button
+        type="button"
+        title={title}
+        aria-label={title}
+        aria-pressed={saved}
+        onClick={() => toggle(pack)}
+      >
+        <Heart size={20} fill={saved ? "currentColor" : "none"} />
+      </button>
+      <button
+        type="button"
+        title="Поделиться"
+        aria-label="Поделиться"
+        onClick={share}
+      >
+        <Share2 size={20} />
+      </button>
+      {status && <span role="status">{status}</span>}
+    </div>
+  );
+}

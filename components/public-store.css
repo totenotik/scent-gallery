@@ -240,3 +240,12 @@ body:has(.storeBasket[open]) {
 .deliveryInfo section p + h3 {
   margin-top: 20px;
 }
+.basketTools,.packActions {display:flex;align-items:center;gap:12px}
+.savedIcon {display:flex;cursor:pointer}
+.packActions {margin-top:14px;gap:8px;flex-wrap:wrap}
+.packActions .packBasket {margin:0;padding:0 18px;font-size:15px}
+.packActions button {height:44px;cursor:pointer}
+.packActions button:not(.packBasket) {display:grid;place-items:center;width:44px;border:1px solid var(--sand);border-radius:12px;color:var(--plum)}
+.packActions button[aria-pressed=true],.packActions button:not(.packBasket):hover,.savedIcon:hover {color:var(--terracotta)}
+.packActions span {width:100%;user-select:all;font-size:14px}
+@media(max-width:390px){.packActions .packBasket{padding-inline:10px;font-size:14px}.packActions{gap:5px}}

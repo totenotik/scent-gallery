@@ -1,5 +1,5 @@
 "use client";
-import { AddPack } from "./Basket";
+import { PackActions } from "./Basket";
 import { useState } from "react";
 import type { Product } from "@/lib/catalog";
 
@@ -42,7 +42,7 @@ export default function OilWeights({ rows, variant }: { rows: Weight[]; variant?
         {mg > 0 && <span>За {mg / 1000} г</span>}
         <strong>{price ? rub(price) : "Цена не задана"}</strong>
       </div>
-      <AddPack id={selected.variant_id} grams={mg/1000}/>
+      <PackActions key={selected.variant_id} id={selected.variant_id} grams={mg/1000}/>
     </div>
   );
 }
