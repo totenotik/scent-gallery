@@ -1,3 +1,4 @@
+import { withSeasons } from "./ScentSeasons";
 import { Droplet } from "lucide-react";
 import { CatalogCard, TraitTabs } from "./CatalogCards";
 import { labels } from "@/lib/oil";
@@ -17,7 +18,7 @@ export async function listing(index: 0 | 1) {
     page: db.pages[index],
     products: db.products.filter(
       (p) => p.visible && (!index || p.sections.includes("cs")),
-    ),
+    ).map(withSeasons),
   };
 }
 export function cover(id: string, alt = "") {

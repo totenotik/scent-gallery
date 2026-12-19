@@ -160,11 +160,13 @@ export function CatalogGrid({
   initial,
   params,
   facets,
+  sortRows,
 }: {
   children: ReactNode;
   initial: string;
   params: Record<string, string | string[] | undefined>;
   facets: Row[];
+  sortRows: {name:string;price:number}[];
 }) {
   const [mode, setMode] = useState(initial);
   const [selected, set] = useState(() => parse(params));
@@ -198,7 +200,16 @@ export function CatalogGrid({
         !selected[k].length ||
         selected[k].some((id) => row[k].includes(id)),
     );
-  const visible = Children.toArray(children).filter((_, i) => match(facets[i]));
+  const [sort, setSort] = useState(typeof params.sort === "string" ? params.sort : "");
+  const visible = Children.toArray(children)
+    .map((child,i)=>({child,row:sortRows[i],facet:facets[i]}))
+    .filter(({facet})=>match(facet))
+    .sort(({row:a},{row:b})=>{
+      if(sort==="az")return a.name.localeCompare(b.name,"ru");
+      if(sort==="cheap")return a.price-b.price;
+      if(sort==="expensive")return b.price-a.price;
+      return 0;
+    }).map(({child})=>child);
   const reset = () => {
     change(parse({}));
     find({});
@@ -215,6 +226,19 @@ export function CatalogGrid({
           Фильтры
         </button>
         <span aria-live="polite">Найдено {visible.length}</span>
+        <select aria-label="Сортировка" value={sort} onChange={event=>{
+          const value=event.target.value;
+          setSort(value);
+          const url=new URL(location.href);
+          if(value)url.searchParams.set("sort",value);
+          else url.searchParams.delete("sort");
+          window.history.replaceState(null,"",url);
+        }}>
+          <option value="">По умолчанию</option>
+          <option value="az">По названию А–Я</option>
+          <option value="cheap">Сначала дешевле</option>
+          <option value="expensive">Сначала дороже</option>
+        </select>
         <div role="group" aria-label="Вид товаров" className="viewModes">
           {modes.map(([value, name, Icon]) => (
             <button

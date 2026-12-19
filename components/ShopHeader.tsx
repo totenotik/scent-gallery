@@ -6,12 +6,15 @@ import "@fontsource/manrope/600.css";
 import "./storefront.css";
 import Image from "next/image";
 export function photo(id: string | undefined, alt: string, priority = false) {
+  // Only serve the high-resolution originals while these exact uploads are active.
+  const home = id === "5bb1b0f3-122a-443c-9a8b-c660f3c2f428";
+  const brand = id === "82db0491-4afc-4aea-811d-50f820f457bf";
   return id ? (
     <Image
       unoptimized
-      src={"/media/" + id}
-      width={2172}
-      height={724}
+      src={home ? "/banners/home.webp" : brand ? "/banners/brand.webp" : "/media/" + id}
+      width={brand ? 1881 : 2172}
+      height={brand ? 836 : 724}
       loading={priority ? "eager" : "lazy"}
       fetchPriority={priority ? "high" : "auto"}
       alt={alt}
@@ -59,7 +62,7 @@ export function ShopHeader({
             <summary>Коллекции</summary>
             <aside>
               {collections.slice(1).map(([k, title, href]) => (
-                <a key={k} href={href}>
+                <a key={k} href={k === "new" || k === "popular" ? href : "/candlescience" + href.slice(1)}>
                   {title}
                 </a>
               ))}

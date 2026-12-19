@@ -20,6 +20,7 @@ export async function PublicStore({
       p.variants.map((v) => ({
         id: v.variant_id,
         name: p.name,
+        cover: p.cover,
         product: p.product_id,
         price: v.price,
         mg: v.mg,

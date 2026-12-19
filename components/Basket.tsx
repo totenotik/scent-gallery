@@ -8,6 +8,7 @@ import {
   useSyncExternalStore,
 } from "react";
 import { Heart, Share2, Plus, Minus, X, Trash2 } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { Checkout } from "./Checkout";
 
@@ -38,6 +39,7 @@ type Pack = {
   id: string;
   name: string;
   product: string;
+  cover: string;
   price: number;
   mg: number;
   stock: number | null;
@@ -105,11 +107,14 @@ function toggle(pack: Pack) {
   }
   window.dispatchEvent(new Event(key));
 }
+type Notice = { pack: Pack; text: string; kind: "cart" | "heart" | "share" };
 const Context = createContext<{
   favorites: Pack[];
   showFavorites: () => void;
   find: (id: string) => Pack | undefined;
   open: () => void;
+  notify: (notice: Notice) => void;
+  change: (id: string, delta: number) => void;
   add: (id: string) => void;
   qty: Counts;
   total: number;
@@ -140,10 +145,10 @@ export function Basket({
     const p = packs.find((v) => v.id === id);
     return p ? Math.min(9999, p.stock ?? 9999) : 0;
   };
-  const [notice, notify] = useState<{ text: string }>();
+  const [notice, notify] = useState<Notice>();
   useEffect(() => {
     if (!notice) return;
-    const timeout = window.setTimeout(() => notify(undefined), 2000);
+    const timeout = window.setTimeout(() => notify(undefined), 3500);
     return () => window.clearTimeout(timeout);
   }, [notice]);
   const open = () => {
@@ -157,22 +162,25 @@ export function Basket({
     const pack = find(id);
     if (!pack || (qty[id] || 0) >= limit(id)) return;
     change(id, 1);
-    notify({
-      text:
-        "Добавлено в корзину · " +
-        pack.mg / 1000 +
-        " г · " +
-        ((qty[id] || 0) + 1) +
-        " шт.",
-    });
+    notify({pack, kind:"cart", text:"В корзине · " + ((qty[id] || 0) + 1) + " уп."});
   }
   return (
     <Context.Provider
-      value={{ favorites, showFavorites, find, open, qty, total, limit, add }}
+      value={{ favorites, showFavorites, find, open, qty, total, limit, add, notify, change }}
     >
       {children}
       <div role="status" className="basketNotice">
-        {notice?.text}
+        {notice && <div className="noticeBody" key={notice.pack.id + notice.text}>
+          {notice.pack.cover && <Image unoptimized width={50} height={60} alt="" src={"/media/" + notice.pack.cover} />}
+          <div><strong>{notice.pack.name}</strong>
+            <small>{notice.text} · {notice.pack.mg / 1000} г</small>
+          </div>
+          {notice.kind !== "share" && <button aria-label={notice.kind === "cart" ? "Открыть корзину" : "Открыть избранное"}
+            onClick={() => {notify(undefined); if(notice.kind==="cart") open(); else showFavorites()}}>
+            {notice.kind==="cart" ? <ScentoryBasket/> : <Heart/>}
+          </button>}
+          <button aria-label="Закрыть уведомление" onClick={()=>notify(undefined)}><X size={18}/></button>
+        </div>}
       </div>
       <dialog ref={savedDialog} className="storeBasket" aria-label="Избранное">
         <div className="basketTop">
@@ -302,7 +310,7 @@ export function BasketButton() {
         onClick={cart.open}
       >
         <ScentoryBasket />
-        {cart.total > 0 && <span>{cart.total}</span>}
+
       </button>
     </div>
   ) : null;
@@ -320,8 +328,14 @@ export function AddPack({
   if (!cart) return null;
   const n = cart.qty[id] || 0,
     limit = cart.limit(id);
-  const label =
-    limit === 0 ? "Нет в наличии" : n >= limit ? "Максимум" : "В корзину";
+  if (n > 0) return (
+    <div className="packStepper" role="group" aria-label={"Количество · " + grams + " г " + (name || "")}>
+      <button type="button" aria-label="Уменьшить количество" onClick={()=>cart.change(id,-1)}><Minus size={16}/></button>
+      <output>{n}</output>
+      <button type="button" aria-label="Увеличить количество" disabled={n>=limit} onClick={()=>cart.add(id)}><Plus size={16}/></button>
+    </div>
+  );
+  const label = limit === 0 ? "Нет в наличии" : "В корзину";
   return (
     <button
       type="button"
@@ -332,14 +346,7 @@ export function AddPack({
       onClick={() => cart.add(id)}
     >
       <ScentoryBasket size={20} />
-      {name ? (
-        <>
-          <b>{label}</b>
-          {n > 0 && <span>{n}</span>}
-        </>
-      ) : (
-        label
-      )}
+      <b>{label}</b>
     </button>
   );
 }
@@ -359,49 +366,44 @@ function updateBasket(id: string, delta: number, max: number) {
   window.dispatchEvent(new Event(key));
 }
 
+export function Favorite({id, cover = false}: {id:string; cover?:boolean}) {
+  const cart = useContext(Context);
+  const pack = cart?.find(id);
+  if (!cart || !pack) return null;
+  const saved = cart.favorites.some(p=>p.id===id);
+  const title = saved ? "Убрать из избранного" : "В избранное";
+  return <button className={cover ? "favorite coverHeart" : "favorite"} type="button"
+    title={title} aria-label={title+" · "+pack.name+" · "+pack.mg/1000+" г"} aria-pressed={saved}
+    onClick={()=>{
+      toggle(pack);
+      cart.notify({pack,kind:"heart",text:saved?"Удалено из избранного":"В избранном"});
+    }}>
+    <Heart size={20}/>
+  </button>
+}
+
 export function PackActions({ id, grams }: { id: string; grams: number }) {
   const cart = useContext(Context);
   const [status, message] = useState("");
   const pack = cart?.find(id);
   if (!cart || !pack) return null;
-  const saved = cart.favorites.some((p) => p.id === id);
   async function share() {
-    const url = new URL(location.pathname, location.origin);
-    url.searchParams.set("variant", id);
-    if (navigator.share) {
-      try {
-        await navigator.share({ title: document.title, url: url.href });
-        return;
-      } catch (err) {
-        if (err instanceof Error && err.name === "AbortError") return;
-      }
-    }
+    const bytes = id.replaceAll("-", "").match(/../g)!.map(x=>parseInt(x,16));
+    const code = btoa(String.fromCharCode(...bytes)).replaceAll("+","-").replaceAll("/","_").replace(/=+$/,"");
+    const link = location.origin + "/v/" + code;
     try {
-      await navigator.clipboard.writeText(url.href);
-      message("Ссылка скопирована");
+      await navigator.clipboard.writeText(link);
+      message("");
+      cart?.notify({pack:pack!,kind:"share",text:"Ссылка скопирована"});
     } catch {
-      message(url.href);
+      message("Скопируйте ссылку вручную · " + link);
     }
   }
-  const title = saved ? "Убрать из избранного" : "В избранное";
   return (
     <div className="packActions">
       <AddPack id={id} grams={grams} />
-      <button
-        type="button"
-        title={title}
-        aria-label={title}
-        aria-pressed={saved}
-        onClick={() => toggle(pack)}
-      >
-        <Heart size={20} fill={saved ? "currentColor" : "none"} />
-      </button>
-      <button
-        type="button"
-        title="Поделиться"
-        aria-label="Поделиться"
-        onClick={share}
-      >
+      <Favorite id={id}/>
+      <button type="button" title="Поделиться" aria-label="Поделиться" onClick={share}>
         <Share2 size={20} />
       </button>
       {status && <span role="status">{status}</span>}
