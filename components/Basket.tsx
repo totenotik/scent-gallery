@@ -118,7 +118,7 @@ const Context = createContext<{
   open: () => void;
   notify: (notice: Notice) => void;
   change: (id: string, delta: number) => void;
-  add: (id: string) => void;
+  add: (id: string, amount?: number) => void;
   qty: Counts;
   total: number;
   sum: number;
@@ -250,11 +250,11 @@ export function Basket({
   }
   const change = (id: string, delta: number) =>
     updateBasket(id, delta, limit(id));
-  function add(id: string) {
+  function add(id: string, amount = 1) {
     const pack = find(id);
-    if (!pack || (qty[id] || 0) >= limit(id)) return;
-    change(id, 1);
-    notify({pack, kind:"cart", text:"В корзине · " + ((qty[id] || 0) + 1) + " уп."});
+    if (!pack || amount < 1 || (qty[id] || 0) + amount > limit(id)) return;
+    change(id, amount);
+    notify({pack, kind:"cart", text:"В корзине · " + ((qty[id] || 0) + amount) + " уп."});
   }
   return (
     <Context.Provider
@@ -392,7 +392,7 @@ export function AddPack({
 }: {
   id: string;
   grams: number;
-  name?: string;
+  name: string;
 }) {
   const cart = useContext(Context);
   if (!cart) return null;
@@ -409,7 +409,7 @@ export function AddPack({
   return (
     <button
       type="button"
-      className={name ? "coverBasket" : "packBasket"}
+      className="coverBasket"
       title={label}
       aria-label={label + " · " + grams + " г " + (name || "")}
       disabled={n >= limit}
@@ -455,11 +455,14 @@ export function Favorite({id, cover = false}: {id:string; cover?:boolean}) {
   </button>
 }
 
-export function PackActions({ id, grams }: { id: string; grams: number }) {
+export function PackActions({ id, grams, price }: { id: string; grams: number; price: number }) {
   const cart = useContext(Context);
   const [status, message] = useState("");
   const pack = cart?.find(id);
-  if (!cart || !pack) return null;
+  const [requested, request] = useState(1);
+  const remaining = cart ? Math.max(0, cart.limit(id) - (cart.qty[id] || 0)) : 0;
+  const amount = Math.min(requested, remaining || 1);
+  const label = remaining ? "В корзину" : cart?.limit(id) ? "Всё в корзине" : "Нет в наличии";
   async function share() {
     const bytes = id.replaceAll("-", "").match(/../g)!.map(x=>parseInt(x,16));
     const code = btoa(String.fromCharCode(...bytes)).replaceAll("+","-").replaceAll("/","_").replace(/=+$/,"");
@@ -473,13 +476,32 @@ export function PackActions({ id, grams }: { id: string; grams: number }) {
     }
   }
   return (
-    <div className="packActions">
-      <AddPack id={id} grams={grams} />
+    <div className="packCheckout">
+      <div className="packPrice" aria-live="polite" aria-atomic="true">
+        {grams > 0 && <span>За {amount > 1 && amount + " × "}{grams} г</span>}
+        <strong>{price ? rub(price * amount) : "Цена не задана"}</strong>
+      </div>
+      {cart && pack && <div className="packActions">
+        <div className="purchaseControls">
+          <div className="packStepper" role="group" aria-label="Количество упаковок">
+            <button type="button" aria-label="Уменьшить количество" disabled={amount <= 1} onClick={() => request(amount - 1)}><Minus size={16}/></button>
+            <output>{amount}</output>
+            <button type="button" aria-label="Увеличить количество" disabled={amount >= remaining} onClick={() => request(amount + 1)}><Plus size={16}/></button>
+          </div>
+          <button type="button" className="packBasket" disabled={!remaining} onClick={() => {
+            cart.add(id, amount);
+            request(1);
+          }}>
+            <ScentoryBasket size={20} />
+            <b>{label}</b>
+          </button>
+        </div>
       <Favorite id={id}/>
       <button type="button" title="Поделиться" aria-label="Поделиться" onClick={share}>
         <Share2 size={20} />
       </button>
       {status && <span role="status">{status}</span>}
+      </div>}
     </div>
   );
 }

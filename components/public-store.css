@@ -321,3 +321,22 @@ body:has(.storeBasket[open]) {
  .noticeBody{padding:8px;gap:7px;font-size:12px}
  .noticeBody img{width:38px;height:48px}
 }
+.purchaseControls{display:flex;align-items:center;gap:8px;max-width:100%}
+.purchaseControls .packBasket{background:var(--terracotta);white-space:nowrap}
+.purchaseControls .packStepper{background:#f7eee7;color:#853e27;border:1px solid var(--sand);border-radius:12px;width:116px}
+.purchaseControls .packStepper button:not(.packBasket){color:#914329;background:white;border-radius:8px}
+.purchaseControls .packStepper button:enabled:hover{background:#ecd9cc}
+.packPanel{container-type:inline-size}
+@container(max-width:385px){
+ .packActions{width:100%;gap:5px}
+ .purchaseControls{gap:5px;flex:auto}
+ .purchaseControls .packStepper{width:98px;gap:0;padding:2px}
+ .purchaseControls .packStepper button:not(.packBasket){width:29px}
+ .purchaseControls .packBasket{flex:auto;font-size:14px;padding:0 8px;gap:5px}
+ .purchaseControls .packBasket svg{display:none}
+ .packActions>button:not(.packBasket){width:38px}
+}
+@container(max-width:302px){
+ .purchaseControls{flex-basis:100%}
+ .packActions{justify-content:flex-end}
+}

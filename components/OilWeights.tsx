@@ -58,17 +58,12 @@ export default function OilWeights({
           </button>
         ))}
       </div>
-      <div className="packCheckout">
-        <div className="packPrice" aria-live="polite" aria-atomic="true">
-          {mg > 0 && <span>За {mg / 1000} г</span>}
-          <strong>{price ? rub(price) : "Цена не задана"}</strong>
-        </div>
-        <PackActions
-          key={selected.variant_id}
-          id={selected.variant_id}
-          grams={mg / 1000}
-        />
-      </div>
+      <PackActions
+        key={selected.variant_id}
+        id={selected.variant_id}
+        grams={mg / 1000}
+        price={price}
+      />
     </div>
   );
 }
