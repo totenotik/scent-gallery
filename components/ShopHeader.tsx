@@ -6,16 +6,35 @@ import { UserRound } from "lucide-react";
 import "@fontsource/manrope/600.css";
 import "./storefront.css";
 import Image from "next/image";
-export function photo(id: string | undefined, alt: string, priority = false) {
+export function photo(id: string | undefined, alt: string, priority = false, banner = false) {
   // Only serve the high-resolution originals while these exact uploads are active.
   const home = id === "5bb1b0f3-122a-443c-9a8b-c660f3c2f428";
   const brand = id === "82db0491-4afc-4aea-811d-50f820f457bf";
+  if (home || brand) {
+    const file = home ? "/banners/home" : "/banners/brand";
+    // The full-size upload stays available to high-density displays.
+    return (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img
+        width={brand ? 1881 : 2172}
+        height={brand ? 836 : 724}
+        alt={alt}
+        loading={priority ? "eager" : "lazy"}
+        fetchPriority={priority ? "high" : "auto"}
+        sizes="100vw"
+        srcSet={home
+          ? file + "-768.webp 768w, " + file + "-1440.webp 1440w, " + file + ".webp 2172w"
+          : file + "-768.webp 768w, " + file + ".webp 1881w"}
+        src={file + ".webp"}
+      />
+    );
+  }
   return id ? (
     <Image
       unoptimized
-      src={home ? "/banners/home.webp" : brand ? "/banners/brand.webp" : "/media/" + id}
-      width={brand ? 1881 : 2172}
-      height={brand ? 836 : 724}
+      src={"/media/" + id + (banner ? "" : "?w=540")}
+      width={2172}
+      height={724}
       loading={priority ? "eager" : "lazy"}
       fetchPriority={priority ? "high" : "auto"}
       alt={alt}

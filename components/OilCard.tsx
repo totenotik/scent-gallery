@@ -52,7 +52,7 @@ export function OilCard({
       </nav>
       <div className="intro">
         <div className="oilPhoto">
-          {cover(p.cover, p.alt || p.name) || (
+          {cover(p.cover, p.alt || p.name, "detail") || (
             <Droplet size={72} strokeWidth={1} />
           )}
         </div>

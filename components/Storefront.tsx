@@ -28,6 +28,7 @@ export default async function Storefront({
   return (
     <PublicStore q={q} active="catalog">
       <main className="shop">
+        {brand && !filtered && <link rel="preload" as="image" href="/collections/all-bg.webp" fetchPriority="high" />}
         {(brand || filtered) && (
           <nav className="crumbs" aria-label="Хлебные крошки">
             <Link href="/">Главная</Link>
@@ -43,6 +44,7 @@ export default async function Storefront({
                 {photo(
                   page.cover,
                   "Мир ароматических масел · CandleScience · США — В каталог",
+                  true,
                   true,
                 )}
               </a>
@@ -86,7 +88,7 @@ export default async function Storefront({
               ],
             }))}
           >
-            {cards(matches)}
+            {cards(matches, !brand || filtered)}
           </CatalogGrid>
         )}
         {brand && (
@@ -96,6 +98,7 @@ export default async function Storefront({
                 page.cover,
                 "Канистры ароматических масел CandleScience на столе",
                 false,
+                true,
               )}
             <p>{page.description}</p>
           </div>
