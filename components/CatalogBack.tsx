@@ -25,7 +25,7 @@ export function CatalogBack({ fallback }: { fallback: string }) {
         history.back();
       }}
     >
-      <ArrowLeft size={16} aria-hidden /> Назад
+      <ArrowLeft size={14} aria-hidden /> Назад
     </Link>
   );
 }

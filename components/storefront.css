@@ -214,6 +214,7 @@
 .crumbs > * + *::before { content: "/"; margin-right: 6px; color: #998e89; }
 .crumbs a:hover { color: var(--terracotta); }
 .shop .catalogArea { width: 94%; margin: 20px auto 42px; }
+.shop .catalogArea:last-child, .shop .brandIntro[data-brand-banner]:last-child { margin-bottom: clamp(64px, 6vw, 90px); }
 .catalogArea .grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -304,14 +305,15 @@
 .traitValues span { font-size: 12px; background: #efe6dd; padding: 4px 8px; border-radius: 16px; }
 .traitValues[data-kind=facet] span { background: #fbe9e0; color: #87391e; }
 [data-view=list] .grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+[data-view=list] .listingCard { padding: 8px 10px; border-radius: 12px; }
 [data-view=list] .listingCard,
-[data-view=list] .coverLink { display: flex; align-items: center; flex-direction: row; gap: 20px; }
-[data-view=list] .cardPhoto { flex: 0 0 100px; aspect-ratio: 1; }
-[data-view=list] .cardPacks { margin: 0 0 0 auto; flex: 0 0 34%; }
+[data-view=list] .coverLink { display: flex; align-items: center; flex-direction: row; gap: 12px; }
+[data-view=list] .cardPhoto { flex: 0 0 76px; aspect-ratio: 1; }
+[data-view=list] .cardPacks { margin: 0 0 0 auto; flex: 0 0 max(34%, 244px); }
 @media (max-width: 700px) {
-  [data-view=list] .listingCard { display: grid; gap: 10px; }
+  [data-view=list] .listingCard { display: grid; gap: 6px; }
   [data-view=list] .coverLink { gap: 10px; }
-  [data-view=list] .cardPhoto { flex-basis: 74px; }
+  [data-view=list] .cardPhoto { flex-basis: 50px; }
   [data-view=list] .cardPacks { margin: 0; }
   .traitTabs [role=group] { gap: 4px; justify-content: space-between; }
   .traitTabs button { font-size: 11px; }
@@ -386,7 +388,6 @@ html:has(.stickyNav){scroll-padding-top:130px}
 @media(max-width:850px){
 .stickyNav header{gap:6px 3%;padding-block:7px}
 .stickyNav header nav{font-size:clamp(10px,2.85vw,14px);gap:3px}
-.stickyNav header form{order:2}
 .stickyNav .word{max-width:175px}
 html:has(.stickyNav){scroll-padding-top:145px}
 }
@@ -434,10 +435,11 @@ html:has(.stickyNav){scroll-padding-top:145px}
 .cardTotal{display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto;gap:2px 6px}
 .cardTotal strong{font-size:21px}
 .cardTotal>span{font-size:12px;color:#625a63;grid-row:2}
-.cardTotal .coverBasket{grid-row:1/3;grid-column:2;min-height:42px;padding:8px 13px;border-radius:24px;font-size:13px}
-.cardTotal .coverBasket svg{display:none}
+.cardTotal .coverBasket{grid-row:1/3;grid-column:2;min-height:35px;padding:6px 10px;border-radius:10px;font-size:12px}
+.cardTotal .coverBasket svg{width:16px;height:16px}
+@container(max-width:205px){.cardTotal .coverBasket svg{display:none}}
 @container(max-width:185px){
- .cardTotal .coverBasket{min-height:36px;font-size:11px;padding:6px 9px}
+ .cardTotal .coverBasket{min-height:33px;font-size:11px;padding:5px 8px}
  .cardTotal strong{font-size:16px}
  .cardTotal>span{font-size:10px}
  .cardTotal{column-gap:2px}
@@ -501,12 +503,12 @@ html:has(.stickyNav){scroll-padding-top:145px}
 .collectionHero[data-collection=spring]{background:#542633}
 .collectionHero[data-collection=new]{background:#24221e}
 .collectionHero strong{font-size:clamp(21px,5.5cqw,42px);letter-spacing:-.03em;max-width:62%;line-height:1.15;text-shadow:0 2px 10px #200f1c66}
-.stickyNav header nav{font-size:clamp(14px,1.12vw,20px);gap:.8em}
+.stickyNav header nav{font-size:clamp(13px,1vw,18px);gap:clamp(12px,2vw,34px);justify-content:center}
 @media(max-width:850px){
- .stickyNav header nav{font-size:clamp(11px,2.3vw,14px);gap:6px 12px}
+ .stickyNav header nav{font-size:clamp(11px,2.1vw,13px);gap:6px 12px}
 }
 @media(max-width:510px){
- .stickyNav header nav{justify-content:center;column-gap:5vw;font-size:12px}
+ .stickyNav header nav{justify-content:center;column-gap:4vw;font-size:11px}
  html:has(.stickyNav){scroll-padding-top:175px}
 }
 .basesPage h1{font-size:clamp(30px,3vw,44px);line-height:1.15;letter-spacing:-.03em}
@@ -515,3 +517,58 @@ html:has(.stickyNav){scroll-padding-top:145px}
 .basesPage section,.basesPage .grid{margin-top:24px}
 .basesPage section h2{font-size:22px}
 .basesPage section a{text-decoration:underline;text-underline-offset:3px;color:#963e25}
+.searchMenu summary{justify-content:center;min-height:32px;min-width:28px}
+.searchMenu[open] summary{color:var(--terracotta)}
+.searchMenu summary svg{width:22px;height:22px}
+.stickyNav .searchMenu form{
+ position:absolute;z-index:6;top:calc(100% + 6px);right:3.55%;
+ width:min(440px,93%);background:white;padding:12px 14px;
+ font-size:16px;border-radius:12px;box-shadow:0 6px 22px #30263712
+}
+.searchMenu .oilSearch .suggest{width:100%;border:1px solid var(--sand);max-height:min(55dvh,440px)}
+.searchMenu .suggest a:focus-visible{outline-offset:-3px;background:var(--warm)}
+.searchMenu .suggest :is(button,a:last-child){color:#9e4529;font-weight:700}
+@media(max-width:480px){
+ .stickyNav header{column-gap:2%}
+ .searchMenu summary svg{width:20px;height:20px}
+}
+.searchMenu .searchHit{display:flex;align-items:center;gap:6px;padding-right:5px}
+.searchMenu .searchHit a{flex:1;min-width:0;align-items:flex-start;flex-direction:column;gap:3px;padding:8px 10px;overflow-wrap:anywhere}
+.searchMenu .searchHit small{font-weight:600;color:#853e27}
+.searchMenu .searchHit .searchBasket{flex:none;justify-content:center;width:36px;height:36px;padding:0;border:1px solid var(--sand);border-radius:10px;background:#f7eee7;color:#914329}
+.searchMenu .searchHit .searchBasket:enabled:hover{background:#ecd9cc}
+.searchMenu .searchBasket:disabled{opacity:.45;cursor:default}
+
+[data-view=list] .coverLink h2{margin:0;font-size:14px}
+[data-view=list] .packOptions button{min-height:30px;max-width:none}
+[data-view=list] .cardTotal{margin-top:6px;grid-template-columns:1fr auto auto;gap:0 6px}
+[data-view=list] .cardTotal strong{font-size:17px}
+[data-view=list] .cardTotal>span{font-size:11px}
+[data-view=list] .cardTotal .coverHeart{grid-area:1/2/3/3}
+[data-view=list] .cardTotal :is(.coverBasket,.packStepper){grid-column:3}
+@container(min-width:300px){
+ [data-view=list] .cardTotal{grid-template-columns:auto 1fr auto auto;grid-template-rows:auto;column-gap:8px}
+ [data-view=list] .cardTotal>span{grid-area:1/2}
+ [data-view=list] .cardTotal .coverHeart{grid-area:1/3}
+ [data-view=list] .cardTotal :is(.coverBasket,.packStepper){grid-area:1/4}
+}
+.shop .catalogMenu aside{font-size:15px;white-space:normal;padding:10px}
+.catalogMenu aside summary{justify-content:space-between;padding:9px 8px}
+.catalogMenu aside summary::after{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(-45deg);margin-right:5px}
+.catalogMenu aside details[open] summary{color:#914329}
+.catalogMenu aside details[open] summary::after{transform:rotate(45deg)}
+.catalogMenu aside details a{font-size:14px;margin-left:12px;border-left:1px solid var(--sand);padding-left:14px}
+@media (hover:hover) and (prefers-reduced-motion:no-preference){
+ .stickyNav nav :is(a,summary){transition:color .18s ease,transform .18s ease}
+ .stickyNav nav>a,.stickyNav nav>details>summary{position:relative}
+ .stickyNav nav>a:not(.current)::after,.stickyNav nav>details>summary:not(.current)::after{
+  content:"";position:absolute;left:0;right:0;bottom:-.48em;height:2px;
+  background:var(--terracotta);transform:scaleX(0);transform-origin:left;transition:transform .2s ease
+ }
+ .stickyNav nav>a:is(:hover,:focus-visible)::after,
+ .stickyNav nav>details>summary:is(:hover,:focus-visible)::after,
+ .stickyNav nav>details[open]>summary::after{transform:scaleX(1)}
+ .stickyNav nav aside :is(a,summary):is(:hover,:focus-visible){transform:translateX(3px)}
+ .catalogMenu aside summary::after{transition:transform .18s ease}
+}
+.filters label .brandInitial{display:grid;place-items:center;background:var(--terracotta);color:white;border-radius:7px;font:700 14px/1 Manrope,sans-serif}

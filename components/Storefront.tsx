@@ -22,7 +22,7 @@ export default async function Storefront({
   const view =
     params.view === "compact" || params.view === "list" ? params.view : "large";
   const filtered = Boolean(
-    q || params.catalog === "1" || params.note || params.group || params.season,
+    q || params.catalog === "1" || params.note || params.brand || params.group || params.season,
   );
   const title = q ? "Поиск по каталогу" : "Каталог";
   return (
@@ -61,6 +61,7 @@ export default async function Storefront({
           <CatalogGrid
             key={JSON.stringify([
               params.group,
+              params.brand,
               params.family,
               params.facet,
               params.season,
@@ -76,6 +77,7 @@ export default async function Storefront({
               price:Math.min(...p.variants.map(v=>v.price)),
             }))}
             facets={matches.map((p) => ({
+              brand: p.sections.includes("cs") ? ["cs"] : [],
               family: p.family || [],
               facet: p.facet || [],
               group: [...p.sections, ...(p.season ?? [])],

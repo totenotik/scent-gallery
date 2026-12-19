@@ -322,9 +322,12 @@
   display: inline-flex;
   align-items: center;
   vertical-align: middle;
-  gap: 6px;
-  margin-right: 14px;
-  padding: 6px 11px;
+  gap: 4px;
+  margin-right: 9px;
+  padding: 3px 8px;
+  font-size: 12px;
+  line-height: 18px;
+  position: relative;
   background: white;
   color: #914329;
   border: 1px solid var(--sand);
@@ -332,5 +335,6 @@
   font-weight: 600;
   white-space: nowrap;
 }
+.oil nav .catalogBack::after { content: ""; position: absolute; inset: -7px -2px; }
 .oil nav .catalogBack:hover { background: #f7eee7; text-decoration: none; }
 .oil nav a:is(:hover, :focus-visible) { color: var(--terracotta); }

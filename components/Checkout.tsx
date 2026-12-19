@@ -26,7 +26,7 @@ function mask(value: string) {
     (d.length > 8 ? "-" + d.slice(8) : "")
   );
 }
-export function Checkout({ sum, opened }: { sum: number; opened: boolean }) {
+export function Checkout({ total, opened }: { total: React.ReactNode; opened: boolean }) {
   const [phone, setPhone] = useState("");
   const [city, setCity] = useState("");
   const [address, setAddress] = useState("");
@@ -75,7 +75,6 @@ export function Checkout({ sum, opened }: { sum: number; opened: boolean }) {
       .toLowerCase()
       .includes(address.trim().toLowerCase()),
   );
-  const money = (sum / 100).toLocaleString("ru-RU") + " ₽";
   return (
     <form
       className="shipping"
@@ -230,7 +229,7 @@ export function Checkout({ sum, opened }: { sum: number; opened: boolean }) {
       </div>
       <div className="orderAmount">
         <strong>Итого за товары</strong>
-        <strong>{money}</strong>
+        {total}
       </div>
       <button type="submit" className="checkOrder">
         Проверить данные
