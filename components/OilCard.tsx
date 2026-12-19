@@ -1,3 +1,4 @@
+import { CatalogBack } from "./CatalogBack";
 import OilSearch from "./OilSearch";
 import { Tags } from "./Tags";
 import Link from "next/link";
@@ -34,6 +35,7 @@ export function OilCard({
     <main className="oil">
       {preview && <OilSearch />}
       <nav aria-label="Хлебные крошки">
+        {!preview && <CatalogBack fallback={p.sections.includes("cs") ? "/candlescience" : p.sections.includes("bases-additives") ? "/bases" : "/?catalog=1"} />}
         {preview ? (
           <Link href="/admin">Кабинет · Предпросмотр</Link>
         ) : (
