@@ -1,0 +1,250 @@
+import assert from "node:assert/strict";
+import { chromium } from "playwright";
+import { randomUUID } from "node:crypto";
+import { startStudio } from "../scripts/run-studio.mjs";
+import { mkdirSync, writeFileSync, mkdtempSync, readFileSync } from "node:fs";
+if (
+  process.env.DATABASE_URL ||
+  !process.env.PGHOST?.startsWith("/") ||
+  process.env.SC_TEST_DB !== "1"
+)
+  throw Error("Use a disposable local PostgreSQL socket and SC_TEST_DB=1");
+mkdirSync("out", { recursive: true });
+const dir = mkdtempSync("out/test-order-");
+const product = JSON.parse(readFileSync("lib/cs16.json", "utf8"))[0];
+const pages = ["/", "/candlescience"].map((path) => ({
+  path,
+  name: "Catalog",
+  title: "",
+  summary: "",
+  description: "",
+  cover: "",
+  keywords: "",
+}));
+writeFileSync(
+  dir + "/catalog.json",
+  JSON.stringify({
+    revision: 0,
+    sections: [{ id: "cs", name: "CandleScience" }],
+    pages,
+    products: [{ ...product, visible: true, sections: ["cs"], cover: "" }],
+  }),
+);
+Object.assign(process.env, {
+  NODE_OPTIONS:
+    "--import=" + new URL("./pickup-fixture.mjs", import.meta.url).href,
+  CDEK_ENABLED: "true",
+  CDEK_MODE: "test",
+  CDEK_CLIENT_ID: "fixture",
+  CDEK_CLIENT_SECRET: "fixture",
+});
+const password = randomUUID(),
+  server = startStudio(3195, dir, password);
+const browser = await chromium.launch({ executablePath: "/usr/bin/chromium" });
+const p = await browser.newPage({ viewport: { width: 390, height: 850 } });
+const root = "http://127.0.0.1:3195",
+  mail = randomUUID() + "@example.org";
+const sleep = (ms) => p.waitForTimeout(ms);
+const go = async (path) => {
+  await p.goto(root + path);
+  await sleep(300);
+};
+const fill = async (name, value) =>
+  p.locator('input[name="' + name + '"]:visible').fill(value);
+const click = async (name) =>
+  p.getByRole("button", { name, exact: true }).click();
+p.setDefaultTimeout(10000);
+p.on("pageerror", (e) => console.log("ERROR", e.message));
+try {
+  await sleep(800);
+  await go("/account?mode=register");
+  await fill("email", mail);
+  await fill("password", password);
+  await p.locator("[name=privacy]").check();
+  await click("Создать аккаунт");
+  await p.waitForURL(/tab=profile/);
+  for (const [key, val] of Object.entries({
+    name: "Тестовый Клиент",
+    phone: "+79000000000",
+    city: "Пермь",
+    address: "Пункт тест 1",
+  }))
+    await fill(key, val);
+  await click("Сохранить профиль");
+  await p.waitForURL(/saved=1/);
+  await go("/");
+  await p.locator(".catalogMenu>summary").click();
+  await p.locator(".mobileCatalog").waitFor();
+  await p.keyboard.press("Escape");
+  await p.locator(".searchMenu summary").click();
+  await p.locator(".searchMenu input").fill("Ель");
+  await p.locator(".suggest a").first().click();
+  await p.locator(".weights").waitFor();
+  await p.locator(".weights button").last().click();
+  for (const width of [390, 320, 360, 430, 700, 1440]) {
+    await p.setViewportSize({ width, height: 820 });
+    await sleep(220);
+    const crumb = p.locator(".oil nav");
+    assert.equal(await crumb.locator(".currentOil").isVisible(), width > 740);
+    if (width <= 740)
+      assert.ok(
+        await crumb.evaluate(
+          (e) => e.scrollWidth <= e.clientWidth && e.clientHeight <= 32,
+        ),
+      );
+    const [scroll, ...bottom] = await p.evaluate(() => [
+      document.documentElement.scrollWidth,
+      ...[
+        ".packPrice",
+        ".packBasket",
+        ".packActions .favorite",
+        '.packActions [title="Поделиться"]',
+      ].map((s) =>
+        Math.round(document.querySelector(s).getBoundingClientRect().bottom),
+      ),
+    ]);
+    assert.ok(scroll <= width);
+    assert.ok(Math.max(...bottom) - Math.min(...bottom) < 6);
+    await p
+      .locator(".packPanel")
+      .screenshot({ path: "out/panel23-" + width + ".png" });
+    await p.screenshot({ path: "out/product23-" + width + ".png" });
+  }
+  await p.setViewportSize({ width: 390, height: 830 });
+  await p.locator(".weights button").last().click();
+  await p.locator(".packBasket").click();
+  await p.locator(".basketIcon").click();
+  await p.locator(".shipping [name=email][readonly]").waitFor();
+  assert.equal(await p.locator("[name=address]").inputValue(), "Пункт тест 1");
+  await p.locator("[name=consent]").check();
+  await click("Отправить заявку");
+  await p.getByText(/Заявка №.*принята/).waitFor();
+  await go("/account?tab=orders");
+  const order = await p.locator(".orderLink").first().getAttribute("href");
+  const id = order.split("id=")[1];
+  const guest = await browser.newPage();
+  await guest.goto(root + "/admin/orders?id=" + id);
+  assert.ok(guest.url().endsWith("/admin"));
+  await guest.goto(root + order);
+  assert.equal(await guest.locator(".orderCard").count(), 0);
+  await guest.goto(root + "/account?mode=register");
+  await guest.locator("[name=email]").fill(randomUUID() + "@example.org");
+  await guest.locator("[name=password]").fill(randomUUID());
+  await guest.locator("[name=privacy]").check();
+  await guest.locator(".auth button").click();
+  await guest.waitForURL(/tab=profile/);
+  await guest.goto(root + order);
+  await guest.getByText("Заказ не найден").waitFor();
+  await guest.locator(".exit").click();
+  await guest.waitForURL(root + "/account");
+  await guest.goto(root + "/?catalog=1");
+  const card = guest.locator(".listingCard").first();
+  await card.locator(".packOptions button").last().click();
+  await card.locator(".coverBasket").click();
+  await guest.locator(".basketIcon").click();
+  for (const [field, value] of Object.entries({
+    email: mail,
+    name: "Гость Магазина",
+    city: "Пермь",
+    address: "Тест ПВЗ",
+    phone: "+79000000000",
+  }))
+    await guest.locator('.shipping [name="' + field + '"]').fill(value);
+  await guest.setViewportSize({ width: 390, height: 830 });
+  await guest.getByText("Найти ПВЗ", { exact: true }).click();
+  const results = guest.locator(".pvzResults button");
+  await results.first().waitFor({ timeout: 5000 });
+  assert.equal(await results.count(), 3);
+  await guest
+    .locator(".shipping fieldset")
+    .screenshot({ path: "out/pickup23.png" });
+  await guest.locator(".shipping [type=search]").fill("ленина 10");
+  assert.equal(await results.count(), 1);
+  await results.first().click();
+  assert.equal(
+    await guest.locator(".shipping [name=address]").inputValue(),
+    "TEST1, Ленина, 10",
+  );
+  await guest.locator("[name=consent]").check();
+  await guest
+    .locator(".shipping [name=address]")
+    .evaluate((el) => (el.value = "TEST1, другой адрес"));
+  await guest.locator(".checkOrder").click();
+  await guest.getByText(/Обновите список ПВЗ/).waitFor({ timeout: 4000 });
+  await guest.locator(".pickupInfo button").click();
+  await results.first().click();
+  await guest.locator(".checkOrder").click();
+  await guest.getByText(/Заявка №.*принята/).waitFor();
+  await go("/account?tab=orders");
+  assert.equal(await p.locator(".orderCard").count(), 1);
+  await go("/admin");
+  await fill("password", password);
+  await click("Войти");
+  await p.locator('[href="/admin/orders"]').waitFor();
+  await go("/admin/orders?id=" + id);
+  await p.locator("[name=status]").selectOption("shipped");
+  await fill("delivery", "300");
+  await fill("tracking", "TEST123");
+  await p.locator("[name=paid]").check();
+  await click("Сохранить");
+  await p.waitForURL(/saved=1/);
+  await p.locator(".inspect").click();
+  await p.locator(".preview").waitFor();
+  const preview = p.url();
+  await guest.goto(preview);
+  assert.ok(guest.url().endsWith("/admin"));
+  await p.getByText("Профиль", { exact: true }).click();
+  assert.ok(await p.locator("[name=name]").isDisabled());
+  assert.equal(await p.locator(".exit").count(), 0);
+  await p.getByText("Моя полка", { exact: true }).first().click();
+  await p.locator(".shelf>div").first().waitFor();
+  await p.locator("nav").getByText("Заказы", { exact: true }).click();
+  await p.locator(".viewSwitch").getByText("Список").click();
+  await p.locator(".orderList").waitFor();
+  await p.locator(".acfilter select").selectOption("shipped");
+  await p.waitForURL(/status=shipped/);
+  await p.locator(".orderList summary").first().click();
+  await p.locator(".orderList .acline").first().waitFor();
+  await p.locator(".preview").waitFor();
+  await p.locator(".orderLink").first().click();
+  await p.locator(".preview").waitFor();
+  assert.equal(await p.locator("[name=paid]").count(), 0);
+  await p.locator(".preview a").click();
+  await fill("email", mail);
+  await click("Открыть для просмотра");
+  await p.locator(".preview").waitFor();
+  await go(order);
+  await p.getByText("СДЭК · TEST123").waitFor();
+  await p.screenshot({ path: "out/account23.png", fullPage: true });
+  await p.setViewportSize({ width: 1366, height: 490 });
+  await sleep(220);
+  for (const distance of [0, 250, 450]) {
+    const offsets = await p.evaluate((y) => {
+      window.scrollTo({ top: y, behavior: "instant" });
+      return [
+        window.scrollY,
+        ...[".cab .side", ".cab .acbody"].map(
+          (s) => document.querySelector(s).getBoundingClientRect().top,
+        ),
+      ];
+    }, distance);
+    assert.equal(offsets[0], distance);
+    assert.ok(Math.abs(offsets[1] - offsets[2]) < 1);
+    console.log("SCROLL", offsets);
+  }
+  await go("/account?tab=shelf");
+  assert.equal(await p.locator(".shelf>div").count(), 1);
+  await p.locator(".exit").click();
+  await p.waitForURL(root + "/account");
+  await fill("email", mail);
+  await fill("password", password);
+  await click("Войти");
+  await p.locator(".orderCard").first().waitFor();
+  console.log("ORDERS OK");
+} catch (e) {
+  console.log(p.url(), (await p.locator("body").innerText()).slice(-400));
+  throw e;
+} finally {
+  await browser.close();
+  server.kill();
+}

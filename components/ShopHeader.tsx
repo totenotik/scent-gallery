@@ -5,8 +5,7 @@ import OilSearch from "./OilSearch";
 import { catalog } from "@/lib/store";
 import { searchHit } from "@/components/searchHit";
 import Link from "next/link";
-import { UserRound } from "lucide-react";
-import "@fontsource/manrope/600.css";
+import { Menu,UserRound } from "lucide-react";
 import "./storefront.css";
 import Image from "next/image";
 export function photo(id: string | undefined, alt: string, priority = false, banner = false) {
@@ -66,9 +65,10 @@ export function ShopHeader({
         <nav>
           <ShopMenu className="catalogMenu">
             <summary className={active === "catalog" ? "current" : undefined}>
-              Каталог
+              <Menu className="mobileText"/><span>Каталог</span>
             </summary>
             <aside>
+              <Link className="mobileCatalog" prefetch={false} href="/?catalog=1">Все товары</Link>
               <details name="catalog-section">
                 <summary>Бренды</summary>
                 <a href="/candlescience">CandleScience</a>
@@ -110,12 +110,7 @@ export function ShopHeader({
           </Link>
         </nav>
         <OilSearch key={q} initial={q} suggestions={suggestions} />
-        <ShopMenu>
-          <summary aria-label="Профиль">
-            <UserRound />
-          </summary>
-          <aside>Личный кабинет покупателя пока недоступен.</aside>
-        </ShopMenu>
+        <Link className="profileLink" href="/account" prefetch={false} aria-label="Личный кабинет"><UserRound/></Link>
         <BasketButton />
       </header>
     </div>

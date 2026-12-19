@@ -28,7 +28,7 @@ export default async function Storefront({
   return (
     <PublicStore q={q} active="catalog">
       <main className="shop">
-        {brand && !filtered && <link rel="preload" as="image" href="/collections/all-bg.webp" fetchPriority="high" />}
+        {brand && !filtered && <link rel="preload" as="image" href="/collections/all-bg.webp" media="not all and (max-width: 1560px) and (min-width: 741px) and (max-resolution: 1dppx)" fetchPriority="high" />}
         {(brand || filtered) && (
           <nav className="crumbs" aria-label="Хлебные крошки">
             <Link href="/">Главная</Link>

@@ -1,3 +1,4 @@
+import { db } from "@/lib/orders";
 type Point = {
   code: string;
   address: string;
@@ -7,7 +8,6 @@ type Point = {
   directions: string;
   phones: string[];
 };
-const cache = new Map<string, { time: number; points: Point[] }>();
 const loading = new Map<string, Promise<Point[]>>();
 let windowStart = 0,
   requests = 0;
@@ -72,13 +72,15 @@ async function load(city: string) {
         Number(loc?.city_code) !== code ||
         !text(row.code) ||
         !text(loc.address) ||
+        row.code.length > 80 ||
+        row.code.length + loc.address.length > 248 ||
         !Number.isFinite(loc.latitude) ||
         !Number.isFinite(loc.longitude)
       )
         continue;
       result.set(row.code, {
         code: text(row.code),
-        address: text(loc.address),
+        address: text(loc.address).trim(),
         lat: loc.latitude,
         lon: loc.longitude,
         hours: text(row.work_time),
@@ -108,9 +110,13 @@ export async function GET(req: Request) {
   )
     return Response.json({ points: [] }, { status: 503 });
   try {
-    const hit = cache.get(city);
+    const sql = db();
+    const mode = env.CDEK_MODE!;
+    const [hit] = await sql<
+      { points: Point[]; fresh: boolean }[]
+    >`select points, checked>now()-interval '12 hours' as fresh from shop.pickup_cache where mode=${mode} and city=${city} and checked>now()-interval '24 hours'`;
     let points = hit?.points;
-    if (!hit || Date.now() - hit.time > 43200000) {
+    if (!hit?.fresh) {
       let task = loading.get(city);
       if (!task) {
         if (Date.now() - windowStart > 60000) {
@@ -120,18 +126,22 @@ export async function GET(req: Request) {
         if (loading.size >= 5 || ++requests > 24)
           return Response.json({ points: [] }, { status: 429 });
         task = load(city)
-          .then((result) => {
-            if (cache.size >= 80) cache.delete(cache.keys().next().value!);
-            cache.set(city, { points: result, time: Date.now() });
+          .then(async (result) => {
+            if (!result.length) return result;
+            await sql`insert into shop.pickup_cache(mode,city,checked,points) values(${mode},${city},now(),${sql.json(result)})
+            on conflict(mode,city) do update set checked=now(),points=excluded.points`;
             return result;
           })
           .finally(() => loading.delete(city));
         loading.set(city, task);
       }
-      points = await task;
+      points = await task.catch((e) => {
+        if (hit) return hit.points;
+        throw e;
+      });
     }
     return Response.json(
-      { points, mapKey: env.YANDEX_MAPS_BROWSER_KEY || "" },
+      { points },
       { headers: { "Cache-Control": "no-store" } },
     );
   } catch {

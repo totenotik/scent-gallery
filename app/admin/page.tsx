@@ -2,8 +2,6 @@ import { notFound } from "next/navigation";
 import { enabled, owner, read } from "@/lib/store";
 import { login } from "./actions";
 import Studio from "./Studio";
-import "@fontsource/manrope/500.css";
-import "@fontsource/manrope/700.css";
 import "./studio.css";
 export const metadata = {
   title: "Кабинет SCENTORY",

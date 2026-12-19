@@ -31,11 +31,15 @@ export function cover(id: string, alt = "", kind: "detail" | "mini" = "mini") {
     const sizes = "(max-width: 740px) min(320px, 100vw - 32px), (max-width: 1280px) 35.2vw, 452px";
     const srcSet = sources.join(", ");
     return (
+      <>
+      <link rel="preload" as="image" fetchPriority="high" media="(max-width: 940px)" imageSrcSet={srcSet} imageSizes={sizes} />
+      <link rel="preload" as="image" fetchPriority="high" media="(min-width: 941px)" imageSrcSet={srcSet + ", " + url + " 1200w"} imageSizes={sizes} />
       <picture style={{ display: "contents" }}>
         <source media="(max-width: 940px)" srcSet={srcSet} sizes={sizes} />
         <img width={640} height={640} alt={alt} loading="eager" fetchPriority="high"
           sizes={sizes} srcSet={srcSet + ", " + url + " 1200w"} src={url + "?w=540"} />
       </picture>
+      </>
     );
   }
   // eslint-disable-next-line @next/next/no-img-element

@@ -4,7 +4,7 @@ import sharp from "sharp";
 import { dir, owner, read } from "@/lib/store";
 
 // Each upload has a fresh UUID. Always check visibility before reusing bytes.
-const widths = new Set([144, 360, 540, 720]);
+const widths = new Set([144, 324, 360, 540, 720]);
 const cache = new Map<string, Buffer>();
 const pending = new Map<string, Promise<Buffer>>();
 const budget = 16 * 1024 * 1024;
