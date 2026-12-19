@@ -124,6 +124,7 @@ const Context = createContext<{
   sum: number;
   limit: (id: string) => number;
 } | null>(null);
+const minimumOrder = 120000;
 const rub = (price: number) => (price / 100).toLocaleString("ru-RU") + " ₽";
 export function Basket({
   packs,
@@ -222,7 +223,7 @@ export function Basket({
         {p.cover && <Image unoptimized width={68} height={85} src={"/media/"+p.cover+"?w=144"} alt=""/>}
         <b>{p.name}</b>
       </Link>
-      <strong>{rub(p.price*n)}</strong>
+      {!favorite && opened ? <AnimatedSum sum={p.price*n} /> : <strong>{rub(p.price*n)}</strong>}
       <button className="lineRemove" aria-label={"Удалить · "+p.name} onClick={()=>{
         report("");
         if (favorite) { toggle(p); setWanted({...wanted,[p.id]:1}); }
@@ -296,17 +297,23 @@ export function Basket({
         </div>}
         {total > 0 && (
           <>
-            <h3 aria-live="polite">Итого {rub(sum)}</h3>
-            {sum < 120000 && (
-              <p>
-                Минимальный заказ 1 200 ₽. До минимума ещё {rub(120000 - sum)}.
-              </p>
-            )}
+            <h3 aria-live="polite">Итого {opened ? <AnimatedSum sum={sum} /> : rub(sum)}</h3>
+            <div className="orderGoal" data-reached={sum >= minimumOrder}>
+              <div><span>Минимальный заказ</span><b>{rub(minimumOrder)}</b></div>
+              <div className="goalTrack" role="progressbar" aria-label="Минимальный заказ"
+                aria-valuenow={Math.min(sum, minimumOrder) / 100} aria-valuemax={minimumOrder / 100}
+                aria-valuetext={rub(sum) + " из " + rub(minimumOrder)}>
+                <div style={{ transform: "scaleX(" + Math.min(1, sum / minimumOrder) + ")" }} />
+              </div>
+              <span role="status">{sum < minimumOrder
+                ? <>Осталось добрать <b>{rub(minimumOrder - sum)}</b></>
+                : "✓ Минимальный заказ набран"}</span>
+            </div>
             <p>
               Оформление на сайте пока недоступно. Уточнить наличие можно по
               телефону <a href="tel:+79091019706">+7 (909) 101-97-06</a>.
             </p>
-            <Checkout sum={sum} opened={opened} />
+            <Checkout total={opened ? <AnimatedSum sum={sum} /> : <strong>{rub(sum)}</strong>} opened={opened} />
           </>
         )}
         <button className="basketBack" onClick={() => dialog.current?.close()}>
@@ -351,7 +358,7 @@ function AnimatedSum({ sum }: { sum: number }) {
     }
     return () => cancelAnimationFrame(frame);
   }, [sum]);
-  return <strong>{rub(amount)}</strong>;
+  return <strong aria-label={rub(sum)}><bdi aria-hidden="true">{rub(amount)}</bdi></strong>;
 }
 
 export function BasketButton() {
@@ -385,6 +392,20 @@ export function BasketButton() {
     </div>
   ) : null;
 }
+export function SearchBasket({ id, label }: { id: string; label: string }) {
+  const cart = useContext(Context);
+  if (!cart) return null;
+  const limit = cart.limit(id);
+  const full = (cart.qty[id] || 0) >= limit;
+  const action = !limit ? "Нет в наличии" : full ? "Достигнут лимит" : "В корзину";
+  return (
+    <button type="button" className="searchBasket" aria-label={action + " · " + label}
+      title={action} disabled={full} onClick={() => cart.add(id)}>
+      <ScentoryBasket size={19} />
+    </button>
+  );
+}
+
 export function AddPack({
   id,
   grams,
@@ -460,6 +481,12 @@ export function PackActions({ id, grams, price }: { id: string; grams: number; p
   const [status, message] = useState("");
   const pack = cart?.find(id);
   const [requested, request] = useState(1);
+  const [previousId, setPreviousId] = useState(id);
+  if (previousId !== id) {
+    setPreviousId(id);
+    request(1);
+    message("");
+  }
   const remaining = cart ? Math.max(0, cart.limit(id) - (cart.qty[id] || 0)) : 0;
   const amount = Math.min(requested, remaining || 1);
   const label = remaining ? "В корзину" : cart?.limit(id) ? "Всё в корзине" : "Нет в наличии";
@@ -479,7 +506,7 @@ export function PackActions({ id, grams, price }: { id: string; grams: number; p
     <div className="packCheckout">
       <div className="packPrice" aria-live="polite" aria-atomic="true">
         {grams > 0 && <span>За {amount > 1 && amount + " × "}{grams} г</span>}
-        <strong>{price ? rub(price * amount) : "Цена не задана"}</strong>
+        {price ? <AnimatedSum sum={price * amount} /> : <strong>Цена не задана</strong>}
       </div>
       {cart && pack && <div className="packActions">
         <div className="purchaseControls">

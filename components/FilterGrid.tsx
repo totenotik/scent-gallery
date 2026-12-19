@@ -1,11 +1,13 @@
 "use client";
-import { Children, useState, type ReactNode } from "react";
+import { Children, createContext, useState, type ReactNode } from "react";
 import { Grid2X2, Grid3X3, List, SlidersHorizontal, X } from "lucide-react";
 import { terms, normalize, keys } from "@/lib/oil";
 import atlas from "./atlas.json";
 import { tags } from "./CollectionLabels";
+export const ListView = createContext(false);
 const titles = {
   group: "Подборки",
+  brand: "Бренды",
   family: "Семейства",
   facet: "Оттенки",
   note: "Ноты",
@@ -13,7 +15,8 @@ const titles = {
 type Field = keyof typeof titles;
 type Row = Record<Field, string[]>;
 const fields = keys(titles);
-const names = { ...terms, group: tags };
+const brands: Record<string, string> = { cs: "CandleScience" };
+const names = { ...terms, group: tags, brand: brands };
 const thumbnails = new Map([
   [tags.new, "new"],
   [tags.hit, "popular"],
@@ -23,6 +26,7 @@ const thumbnails = new Map([
   [tags.autumn, "autumn-mini"],
 ]);
 function Art({ field, id }: { field: Field; id: string }) {
+  if (field === "brand") return <i className="brandInitial" aria-hidden>Cs</i>;
   if (field === "group") {
     const thumb = thumbnails.get(tags[id]);
     return <i aria-hidden style={{background: "right center / cover url(/collections/" + thumb + ".webp)"}} />;
@@ -267,7 +271,7 @@ export function CatalogGrid({
         </section>
         <div className="grid">
           {visible.length ? (
-            visible
+            <ListView.Provider value={mode === "list"}>{visible}</ListView.Provider>
           ) : (
             <div className="noResults">
               Нет подходящих ароматов.{" "}

@@ -1,6 +1,9 @@
+import { ShopMenu } from "./ShopMenu";
 import { bases } from "./Bases";
 import { BasketButton } from "./Basket";
 import OilSearch from "./OilSearch";
+import { catalog } from "@/lib/store";
+import { searchHit } from "@/components/searchHit";
 import Link from "next/link";
 import { UserRound } from "lucide-react";
 import "@fontsource/manrope/600.css";
@@ -53,6 +56,7 @@ export function ShopHeader({
   q?: string;
   active?: string;
 }) {
+  const suggestions = catalog().products.filter(p => p.visible).slice(0, 6).map(searchHit);
   return (
     <div className="shop stickyNav">
       <header>
@@ -60,28 +64,32 @@ export function ShopHeader({
           {photo(logo, "SCENTORY", true)}
         </Link>
         <nav>
-          <details name="shop" className="catalogMenu">
+          <ShopMenu className="catalogMenu">
             <summary className={active === "catalog" ? "current" : undefined}>
               Каталог
             </summary>
             <aside>
-              {collections.map(([key, label, href]) => (
-                <a key={key} href={href}>
-                  {label}
-                </a>
-              ))}
+              <details name="catalog-section">
+                <summary>Бренды</summary>
+                <a href="/candlescience">CandleScience</a>
+              </details>
+              <details name="catalog-section">
+                <summary>Коллекции</summary>
+                {collections.map(([key, label, href]) => (
+                  <a key={key} href={href}>{label}</a>
+                ))}
+              </details>
+              <a href={bases.path}>{bases.name}</a>
+              <a href="/paydelivery">Оплата и доставка</a>
             </aside>
-          </details>
-          <Link href={bases.path} className={active === bases.id ? "current" : undefined}>
-            {bases.name}
-          </Link>
-          <details name="shop">
+          </ShopMenu>
+          <ShopMenu>
             <summary>Бренды</summary>
             <aside>
               <a href="/candlescience">CandleScience</a>
             </aside>
-          </details>
-          <details name="shop">
+          </ShopMenu>
+          <ShopMenu>
             <summary>Коллекции</summary>
             <aside>
               {collections.slice(1).map(([k, title, href]) => (
@@ -90,7 +98,10 @@ export function ShopHeader({
                 </a>
               ))}
             </aside>
-          </details>
+          </ShopMenu>
+          <Link href={bases.path} className={active === bases.id ? "current" : undefined}>
+            {bases.name}
+          </Link>
           <Link
             className={active === "delivery" ? "current" : undefined}
             href="/paydelivery"
@@ -98,13 +109,13 @@ export function ShopHeader({
             Оплата и доставка
           </Link>
         </nav>
-        <OilSearch key={q} initial={q} />
-        <details name="shop">
+        <OilSearch key={q} initial={q} suggestions={suggestions} />
+        <ShopMenu>
           <summary aria-label="Профиль">
             <UserRound />
           </summary>
           <aside>Личный кабинет покупателя пока недоступен.</aside>
-        </details>
+        </ShopMenu>
         <BasketButton />
       </header>
     </div>

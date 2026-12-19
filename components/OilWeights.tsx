@@ -59,7 +59,6 @@ export default function OilWeights({
         ))}
       </div>
       <PackActions
-        key={selected.variant_id}
         id={selected.variant_id}
         grams={mg / 1000}
         price={price}
