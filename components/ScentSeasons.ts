@@ -1,4 +1,4 @@
-import type { Product } from "@/lib/catalog";
+import type { Product, Catalog } from "@/lib/catalog";
 
 // CandleScience Summer, Fall and Holiday collections. Spring is SCENTORY's editorial selection.
 // Explicit seasons assigned in the editor take priority.
@@ -21,7 +21,14 @@ const suggestions: Record<string, Product["season"]> = {
   "9bc96afc-b4b9-52b1-b565-78b198dca08b": ["autumn"], // White Oak and Vanilla
 };
 
-export function withSeasons(p: Product): Product {
-  const season = suggestions[p.product_id];
-  return p.season?.length || !season ? p : { ...p, season };
+export function winterId(sections: Catalog["sections"]) {
+  return sections.find(s => s.id === "winter" || s.name.trim().toLowerCase() === "зимняя коллекция")?.id;
+}
+
+export function withSeasons(p: Product, winter?: string): Product {
+  // The original 16 records have season: []. An omitted field means no seasons.
+  const values = p.season?.length === 0 ? suggestions[p.product_id] ?? [] : p.season ?? [];
+  const season = winter && p.sections.includes(winter) && !values.includes("winter")
+    ? [...values, "winter"] : values;
+  return { ...p, season: season.length ? season : undefined };
 }
