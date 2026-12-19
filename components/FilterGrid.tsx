@@ -18,9 +18,9 @@ const thumbnails = new Map([
   [tags.new, "new"],
   [tags.hit, "popular"],
   [tags.winter, "winter"],
-  [tags.spring, "spring-bg"],
-  [tags.summer, "summer-bg"],
-  [tags.autumn, "autumn-bg"],
+  [tags.spring, "spring-mini"],
+  [tags.summer, "summer-mini"],
+  [tags.autumn, "autumn-mini"],
 ]);
 function Art({ field, id }: { field: Field; id: string }) {
   if (field === "group") {
@@ -197,9 +197,11 @@ export function CatalogGrid({
         >
           {fields.map((k) => {
             const counts = new Map<string, number>();
-            for (const row of facets)
+            for (const row of facets) {
+              const include = Number(match(row, k));
               for (const id of new Set(row[k]))
-                counts.set(id, (counts.get(id) || 0) + Number(match(row, k)));
+                counts.set(id, (counts.get(id) || 0) + include);
+            }
             const ids =
               k === "group"
                 ? keys(tags)
@@ -207,9 +209,10 @@ export function CatalogGrid({
                     names[k][a].localeCompare(names[k][b], "ru"),
                   );
             if (!ids.length) return null;
-            const options = ids.filter((id) =>
-              normalize(names[k][id]).includes(normalize(search[k] || "")),
-            );
+            const query = normalize(search[k] || "");
+            const options = query
+              ? ids.filter(id => normalize(names[k][id]).includes(query))
+              : ids;
             return (
               <details key={k} open>
                 <summary>{titles[k]}</summary>

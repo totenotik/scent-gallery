@@ -219,7 +219,7 @@ export function Basket({
     return <article className="shopLine" key={p.id}>
       <Link className="lineProduct" href={"/oils/"+p.product+"?variant="+p.id}
         onClick={()=>(favorite ? savedDialog : dialog).current?.close()}>
-        {p.cover && <Image unoptimized width={68} height={85} src={"/media/"+p.cover} alt=""/>}
+        {p.cover && <Image unoptimized width={68} height={85} src={"/media/"+p.cover+"?w=144"} alt=""/>}
         <b>{p.name}</b>
       </Link>
       <strong>{rub(p.price*n)}</strong>
@@ -324,7 +324,7 @@ function Toast({notice,dismiss,action}:{notice:Notice;dismiss:()=>void;action:()
     return ()=>window.clearTimeout(timer);
   },[]);
   return <div className="noticeBody">
-    {notice.pack.cover && <Image unoptimized width={50} height={60} alt="" src={"/media/"+notice.pack.cover}/>}
+    {notice.pack.cover && <Image unoptimized width={50} height={60} alt="" src={"/media/"+notice.pack.cover+"?w=144"}/>}
     <div><strong>{notice.pack.name}</strong><small>{notice.text} · {notice.pack.mg/1000} г</small></div>
     {notice.kind!=="share" && <button aria-label={notice.kind==="cart"?"Открыть корзину":"Открыть избранное"} onClick={()=>{dismiss();action()}}>
       {notice.kind==="cart"?<ScentoryBasket/>:<Heart/>}

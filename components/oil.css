@@ -289,13 +289,13 @@
   background: white;
 }
 .oil .packPanel .weights {
-  max-width: 399px;
+  max-width: none;
   gap: 6px;
   grid-template-columns: repeat(auto-fit, minmax(68px, 1fr));
 }
 .oil .packPanel .weights button {
   min-height: 54px;
-  max-width: 75px;
+  max-width: none;
   padding: 5px 2px;
   border-radius: 11px;
 }
@@ -304,7 +304,7 @@
 @media (max-width: 940px) {
   .oil .packPanel .weights {
     gap: 5px;
-    grid-template-columns: repeat(auto-fit, minmax(60px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(55px, 1fr));
   }
   .oil .packPanel .weights button { min-height: 54px; padding: 6px 1px; }
   .oil .weights strong { font-size: 13px; }
@@ -318,3 +318,19 @@
   .oilPhoto img { transition: transform .42s ease; }
   .oilPhoto:hover img { transform: scale(1.075); }
 }
+.oil nav .catalogBack {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: middle;
+  gap: 6px;
+  margin-right: 14px;
+  padding: 6px 11px;
+  background: white;
+  color: #914329;
+  border: 1px solid var(--sand);
+  border-radius: 10px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.oil nav .catalogBack:hover { background: #f7eee7; text-decoration: none; }
+.oil nav a:is(:hover, :focus-visible) { color: var(--terracotta); }
