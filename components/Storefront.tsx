@@ -37,15 +37,7 @@ export default async function Storefront({
             <span aria-current="page">{brand ? "CandleScience" : title}</span>
           </nav>
         )}
-        {brand ? (
-          <>
-            <div className="brandIntro">
-              <h1>{photo(banners.logo, page.name)}</h1>
-            </div>
-            {!filtered && <Collections />}
-          </>
-        ) : (
-          !filtered && (
+        {!brand && !filtered && (
             <h1 className="hero">
               <a href="/candlescience">
                 {photo(
@@ -55,7 +47,6 @@ export default async function Storefront({
                 )}
               </a>
             </h1>
-          )
         )}
         {q && (
           <div className="results">
@@ -74,6 +65,8 @@ export default async function Storefront({
               params.note,
               q,
             ])}
+            collectionTiles={brand && !q && !params.note && <Collections />}
+            brandLogo={brand && photo(banners.logo, page.name)}
             initial={view}
             params={params}
             sortRows={matches.map(p=>({

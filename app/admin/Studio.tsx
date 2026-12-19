@@ -1,4 +1,5 @@
 "use client";
+import { bases, basesSection, withBases } from "@/components/Bases";
 import { useState, useRef } from "react";
 import Image from "next/image";
 import {
@@ -88,7 +89,7 @@ export default function Studio({
   note: string;
   showProducts: boolean;
 }) {
-  const [db, setDb] = useState(initial),
+  const [db, setDb] = useState(() => withBases(initial)),
     [products, setProducts] = useState(showProducts || Boolean(note)),
     [query, setQuery] = useState(""),
     [section, setSection] = useState(""),
@@ -146,7 +147,7 @@ export default function Studio({
         msg(r.error);
         return;
       }
-      setDb(r.data);
+      setDb(withBases(r.data));
       if (close) {
         dialog.current?.close();
         setEdit(null);
@@ -232,7 +233,7 @@ export default function Studio({
         <div className="line">
           <h1>
             {products ? "Товары" : "Страницы сайта"}{" "}
-            <sup>{products ? rows.length : db.pages.length}</sup>
+            <sup>{products ? rows.length : db.pages.length + 1}</sup>
           </h1>
           {!products && (
             <a className="primary" href="/admin/banners">
@@ -271,6 +272,14 @@ export default function Studio({
                 </button>
               </article>
             ))}
+            <article>
+              <details>
+                <summary>{bases.name} · SEO</summary>
+                <p>{bases.title}</p>
+                <p>{bases.description}</p>
+              </details>
+              <a target="_blank" href={bases.path}>{bases.path} <ArrowUpRight /></a>
+            </article>
           </div>
         ) : (
           <>
@@ -286,7 +295,7 @@ export default function Studio({
                   wait(true);
                   try {
                     const r = await importOils();
-                    if (r.data) setDb(r.data);
+                    if (r.data) setDb(withBases(r.data));
                     msg(r.error || "Масла добавлены в черновики");
                   } catch {
                     msg("Проверьте соединение и обновите список");
@@ -515,6 +524,7 @@ export default function Studio({
                   <div className="group" key={s.id}>
                     <input
                       aria-label="Название раздела"
+                      readOnly={s.id === basesSection(db.sections)?.id}
                       value={s.name}
                       onChange={(e) =>
                         setGroups(
@@ -528,7 +538,7 @@ export default function Studio({
                       type="button"
                       title="Удалить пустой раздел"
                       disabled={
-                        s.id === "cs" ||
+                        s.id === "cs" || s.id === basesSection(db.sections)?.id ||
                         db.products.some((p) => p.sections.includes(s.id))
                       }
                       onClick={() => setGroups(groups.filter((x) => x !== s))}

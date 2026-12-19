@@ -2,6 +2,7 @@
 import { Children, useState, type ReactNode } from "react";
 import { Grid2X2, Grid3X3, List, SlidersHorizontal, X } from "lucide-react";
 import { terms, normalize, keys } from "@/lib/oil";
+import atlas from "./atlas.json";
 import { tags } from "./CollectionLabels";
 const titles = {
   group: "Подборки",
@@ -13,78 +14,6 @@ type Field = keyof typeof titles;
 type Row = Record<Field, string[]>;
 const fields = keys(titles);
 const names = { ...terms, group: tags };
-const tiles = [
-  /амбр|янтар|бензоин|смолист/,
-  /ванил/,
-  /сахар/,
-  /апельс|цедр|цитрус/,
-  /гвозд|прян/,
-  /тонка/,
-  /вишн|череш/,
-  /кориц|коричн/,
-  /смород/,
-  /мускус|пудр/,
-  /ябло/,
-  /дуб(?!овый мох)/,
-  /имбир/,
-  /карам|гурман/,
-  /кедр|древес|сандал|^уд/,
-  /клубник|клубнич/,
-  /малин/,
-  /морская соль|минерал/,
-  /^слив(а|ов)/,
-  /фрез/,
-  /эвкалипт|камфор/,
-  /хвой|вечноз|^ель|елов|сосн|пихт|кипарис|зима/,
-  /мят/,
-  /лаванд|ароматич/,
-  /пачули|зелен/,
-  /табач|табака/,
-  /дым/,
-  /мох|мшист|землист/,
-  /кожан|кожа/,
-  /лактон|молоч|сливоч/,
-  /грейпфрут/,
-  /миндал/,
-  /кардам/,
-  /базилик|травян/,
-  /цветоч|розов/,
-  /груш|фрукт/,
-];
-const ingredients = [
-  /бальзам|смолист/,
-  /водн/,
-  /алкогол/,
-  /алоэ/,
-  /анис/,
-  /бергамот/,
-  /бренди/,
-  /винн|вино/,
-  /виски/,
-  /выпеч/,
-  /душистый перец/,
-  /ежеви/,
-  /жарен/,
-  /изюм/,
-  /кокос/,
-  /кориандр/,
-  /кофе/,
-  /маслянист/,
-  /^масло$|сливоч/,
-  /мед/,
-  /молоко/,
-  /^морской$/,
-  /мускат/,
-  /озон/,
-  /пальм/,
-  /попкорн/,
-  /пралине/,
-  /фенхел/,
-  /шалфе/,
-  /шафран/,
-  /ягодн/,
-  /пирога/,
-];
 const thumbnails = new Map([
   [tags.new, "new"],
   [tags.hit, "popular"],
@@ -93,48 +22,19 @@ const thumbnails = new Map([
   [tags.summer, "summer-bg"],
   [tags.autumn, "autumn-bg"],
 ]);
-function Art({ label }: { label: string }) {
-  const thumb = thumbnails.get(label);
-  if (thumb)
-    return (
-      <i
-        aria-hidden
-        style={{
-          background: "right center / cover url(/collections/" + thumb + ".webp)",
-        }}
-      />
-    );
-  const value = normalize(label);
-  const extra = ingredients.findIndex((r) => r.test(value));
-  if (extra >= 0)
-    return (
-      <i
-        aria-hidden
-        style={{
-          backgroundImage: "url(/collections/ingredients.webp)",
-          backgroundSize: "800% 400%",
-          backgroundPosition:
-            ((extra % 8) * 100) / 7 +
-            "% " +
-            (Math.floor(extra / 8) * 100) / 3 +
-            "%",
-        }}
-      />
-    );
-  const i = tiles.findIndex((r) => r.test(value));
-  return (
-    <i
-      aria-hidden
-      style={
-        i < 0
-          ? { background: "center / cover url(/collections/all-bg.webp)" }
-          : {
-              backgroundPosition:
-                (i % 6) * 20 + "% " + Math.floor(i / 6) * 20 + "%",
-            }
-      }
-    />
-  );
+function Art({ field, id }: { field: Field; id: string }) {
+  if (field === "group") {
+    const thumb = thumbnails.get(tags[id]);
+    return <i aria-hidden style={{background: "right center / cover url(/collections/" + thumb + ".webp)"}} />;
+  }
+  const slots: Record<string, number> = atlas[field];
+  const index = slots[id];
+  if (typeof index !== "number") return <i className="termInitial" aria-hidden>{names[field][id]?.[0]}</i>;
+  return <i aria-hidden data-slot={index} style={{
+    backgroundImage:"url(/collections/atlas.webp)",
+    backgroundSize:"1500% 1200%",
+    backgroundPosition: ((index%15)*100/14)+"% "+(Math.floor(index/15)*100/11)+"%",
+  }}/>;
 }
 const modes = [
   ["large", "Крупные карточки", Grid2X2],
@@ -155,11 +55,15 @@ export function CatalogGrid({
   params,
   facets,
   sortRows,
+  brandLogo,
+  collectionTiles,
 }: {
   children: ReactNode;
   initial: string;
   params: Record<string, string | string[] | undefined>;
   facets: Row[];
+  brandLogo?: ReactNode;
+  collectionTiles?: ReactNode;
   sortRows: {name:string;price:number}[];
 }) {
   const [mode, setMode] = useState(initial);
@@ -209,13 +113,26 @@ export function CatalogGrid({
       if(sort==="expensive")return b.price-a.price;
       return 0;
     }).map(({child})=>child);
+  const banners = selected.group.filter(id => Object.hasOwn(tags, id));
+  if (!banners.length && collectionTiles && params.catalog === "1") banners.push("all");
   const reset = () => {
     change(parse({}));
     find({});
   };
   return (
     <div className="catalogArea" data-view={mode}>
+      {banners.length ? (
+        <section className="collectionHeroes" aria-label="Выбранные подборки">
+          {banners.map(id => (
+            <div className="collectionHero" key={id} data-collection={id}>
+              <span aria-hidden style={{backgroundImage: "url(/collections/" + (id === "hit" ? "popular" : id) + "-bg.webp)"}} />
+              <strong>{id === "all" ? "Все ароматические масла" : id === "new" ? "Новинки" : tags[id]}</strong>
+            </div>
+          ))}
+        </section>
+      ) : collectionTiles}
       <div className="filterBar">
+        {brandLogo && <h1 className="filterBrand">{brandLogo}</h1>}
         <button
           className="filterTrigger"
           aria-expanded={open}
@@ -318,7 +235,7 @@ export function CatalogGrid({
                           disabled={!checked && !counts.get(id)}
                           onChange={() => flip(k, id)}
                         />
-                        <Art label={names[k][id]} />
+                        <Art field={k} id={id} />
                         {names[k][id]}
                         <small>{counts.get(id) || 0}</small>
                       </label>
