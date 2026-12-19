@@ -76,6 +76,10 @@ export default async function Storefront({
             ])}
             initial={view}
             params={params}
+            sortRows={matches.map(p=>({
+              name:p.name,
+              price:Math.min(...p.variants.map(v=>v.price)),
+            }))}
             facets={matches.map((p) => ({
               family: p.family || [],
               facet: p.facet || [],

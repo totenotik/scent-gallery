@@ -343,7 +343,7 @@ html:has(.stickyNav){scroll-padding-top:80px}
 .selections button{background:#eee3da;padding:6px 12px;border-radius:20px;font-size:13px}
 .selections button:last-child{background:none;color:#963e25}
 .selections svg{width:14px;height:14px}
-.catalogSplit{display:grid;grid-template-columns:212px minmax(0,1fr);gap:20px;align-items:start}
+.catalogSplit{display:block}
 .filters{font-size:13px;padding-right:6px}
 .filters details{border-top:1px solid var(--sand);padding-bottom:10px}
 .filters summary{font-size:15px;justify-content:space-between;font-weight:700;padding:10px 0}
@@ -358,7 +358,6 @@ html:has(.stickyNav){scroll-padding-top:80px}
 .filters label i{background:url(/notes.webp) 0 0/600% 600%}
 .filters label svg{padding:4px;color:#a64325;background:#f4e3d8}
 .filters small{margin-left:auto;color:#736771;font-size:12px}
-.filterTrigger{display:none}
 .noResults{grid-column:1/-1;padding:20px}
 .noResults button{color:#973a1b}
 .catalogArea .grid{gap:12px}
@@ -379,13 +378,11 @@ html:has(.stickyNav){scroll-padding-top:80px}
 html:has(.stickyNav){scroll-padding-top:130px}
 [data-view=compact] .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
-@media(max-width:940px){
-.catalogSplit{display:block}
+.filterBar{flex-wrap:wrap}
 .filters{position:static;max-height:none;padding:0 4px 18px}
 .filters[data-open=false]{display:none}
 .filterTrigger{display:flex;gap:5px;align-items:center;border:1px solid var(--sand);background:white;padding:8px;border-radius:9px}
 .filters .filterTrigger{background:var(--plum);color:white;justify-content:center;width:100%}
-}
 @media(max-width:850px){
 .stickyNav header{gap:6px 3%;padding-block:7px}
 .stickyNav header nav{font-size:clamp(10px,2.85vw,14px);gap:3px}
@@ -458,4 +455,16 @@ html:has(.stickyNav){scroll-padding-top:145px}
  .collectionTiles a:first-child span{background-position:center 67%}
  .shop .collectionTiles svg{width:16px;height:16px;right:6px;top:6px}
 }
-.cardTotal .coverBasket span{right:0;top:-10px}
+.filterBar select{padding:9px 12px;border:1px solid var(--sand);background:white;border-radius:9px;cursor:pointer}
+@media(min-width:701px){
+ .filters[data-open=true]{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:16px;align-items:start}
+ .filters .filterTrigger{grid-column:1/-1}
+}
+@media(max-width:700px){.filterBar select{order:4;width:100%}}
+.shop .brandIntro[data-brand-banner]{width:94%;margin:0 auto 32px;padding:0;max-width:none}
+.shop .brandIntro[data-brand-banner] img{border-radius:16px}
+@container(max-width:145px){
+ .cardTotal strong{font-size:12px;white-space:nowrap}
+ .cardTotal .packStepper{width:74px}
+ .cardTotal .packStepper button{width:24px}
+}

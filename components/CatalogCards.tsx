@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type ReactNode } from "react";
-import { AddPack } from "./Basket";
+import { AddPack, Favorite } from "./Basket";
 import { rub, type Weight } from "./OilWeights";
 
 type CardProps = {
@@ -21,6 +21,7 @@ export function CatalogCard({ path, name, photo, rows, children }: CardProps) {
   const href = picked ? path + "?variant=" + current.variant_id : path;
   return (
     <article className="listingCard">
+      <Favorite id={current.variant_id} cover />
       <a className="coverLink" href={href}>
         <div className="cardPhoto">{photo}</div>
         <h2>{name}</h2>
