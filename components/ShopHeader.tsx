@@ -1,3 +1,4 @@
+import { bases } from "./Bases";
 import { BasketButton } from "./Basket";
 import OilSearch from "./OilSearch";
 import Link from "next/link";
@@ -52,6 +53,9 @@ export function ShopHeader({
               ))}
             </aside>
           </details>
+          <Link href={bases.path} className={active === bases.id ? "current" : undefined}>
+            {bases.name}
+          </Link>
           <details name="shop">
             <summary>Бренды</summary>
             <aside>

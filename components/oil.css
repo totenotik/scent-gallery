@@ -38,7 +38,7 @@
   margin: 0;
 }
 .oil h1 {
-  font-size: clamp(25px, 2.7vw, 38px);
+  font-size: clamp(22px, 2.2vw, 31px);
   font-weight: 700;
   line-height: 1.26;
   letter-spacing: -0.03em;
