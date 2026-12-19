@@ -29,6 +29,8 @@ import {
   money,
 } from "@/lib/catalog";
 import { matchesOil, hasNote, terms } from "@/lib/oil";
+import { withSeasons, winterId } from "@/components/ScentSeasons";
+import { tags } from "@/components/CollectionLabels";
 import { OilFields } from "./OilFields";
 import { logout, save, importOils } from "./actions";
 type Row = Product | PageData;
@@ -98,6 +100,7 @@ export default function Studio({
     [url, preview] = useState(""),
     [groups, setGroups] = useState(initial.sections);
   const dialog = useRef<HTMLDialogElement>(null);
+  const winter = winterId(db.sections);
   const product = edit && "product_id" in edit ? edit : null;
   const original = db.products.find(
     (x) => x.product_id === product?.product_id,
@@ -107,13 +110,18 @@ export default function Studio({
     setPhoto(undefined);
     if (url) URL.revokeObjectURL(url);
     preview("");
-    setEdit(row);
+    setEdit(row && "product_id" in row ? withSeasons(row, winter) : row);
     setTab(t);
     setGroups(db.sections);
     dialog.current?.showModal();
   }
   function change(patch: Partial<Row>) {
-    if (edit) setEdit({ ...edit, ...patch } as Row);
+    if (product && "season" in patch) {
+      const season = patch.season?.length ? patch.season : undefined;
+      const sections = winter && !season?.includes("winter")
+        ? product.sections.filter(id => id !== winter) : product.sections;
+      setEdit({ ...product, ...patch, season, sections });
+    } else if (edit) setEdit({ ...edit, ...patch } as Row);
     msg("");
   }
   function update(i: number, patch: Partial<Product["variants"][number]>) {
@@ -147,7 +155,7 @@ export default function Studio({
         const saved = [...r.data.pages, ...r.data.products].find(
           (x) => pathOf(x) === pathOf(edit),
         );
-        if (saved) setEdit(saved);
+        if (saved) setEdit("product_id" in saved ? withSeasons(saved, winter) : saved);
         setPhoto(undefined);
       }
       msg("Сохранено");
@@ -180,10 +188,10 @@ export default function Studio({
     );
   }
   const q = query.trim().toLowerCase();
-  const rows = db.products.filter(
+  const rows = db.products.map(p => withSeasons(p, winter)).filter(
     (p) =>
       (!note || hasNote(p, note)) &&
-      (!section || p.sections.includes(section)) &&
+      (!section || p.sections.includes(section) || (section === winter && p.season?.includes("winter"))) &&
       matchesOil(p, q, true),
   );
   return (
@@ -350,6 +358,12 @@ export default function Studio({
                       <span>
                         <b>{p.name || "Без названия"}</b>
                         <small>ID {p.product_id}</small>
+                        <span className="collectionBadges">
+                          {Object.entries(tags).map(([id,label]) =>
+                            (p.sections.includes(id) || p.season?.includes(id)) &&
+                              <span key={id}>{label}</span>
+                          )}
+                        </span>
                         <small>
                           {p.variants
                             .map((v) =>
@@ -373,7 +387,7 @@ export default function Studio({
                         persist({
                           ...db,
                           products: db.products.map((x) =>
-                            x === p ? { ...p, visible: !p.visible } : x,
+                            x.product_id === p.product_id ? { ...x, visible: !x.visible } : x,
                           ),
                         })
                       }
@@ -669,7 +683,7 @@ export default function Studio({
                     )}
                     <h3>Разделы каталога</h3>
                     <div className="chips">
-                      {db.sections.map((s) => (
+                      {db.sections.filter(s=>!["new","hit",winter].includes(s.id)).map((s) => (
                         <button
                           type="button"
                           key={s.id}
@@ -686,6 +700,26 @@ export default function Studio({
                           {s.name}
                         </button>
                       ))}
+                    </div>
+                    <h3>Подборки</h3>
+                    <div className="chips collectionControls">
+                      {Object.entries(tags).map(([id, label]) => {
+                        const field = id === "new" || id === "hit" ? "sections" : "season";
+                        const values = product[field] ?? [];
+                        const active = values.includes(id);
+                        return (
+                          <button
+                            key={id}
+                            type="button"
+                            aria-pressed={active}
+                            onClick={() => change({
+                              [field]: active ? values.filter(v => v !== id) : [...values, id],
+                            })}
+                          >
+                            {active && <Check />}{label}
+                          </button>
+                        );
+                      })}
                     </div>
                     <label className="check">
                       <input

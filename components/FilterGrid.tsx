@@ -2,17 +2,12 @@
 import { Children, useState, type ReactNode } from "react";
 import { Grid2X2, Grid3X3, List, SlidersHorizontal, X } from "lucide-react";
 import { terms, normalize, keys } from "@/lib/oil";
-const tags: Record<string, string> = {
-  new: "Новинка",
-  hit: "Популярное",
-  winter: "Зимняя коллекция",
-};
+import { tags } from "./CollectionLabels";
 const titles = {
   group: "Подборки",
   family: "Семейства",
   facet: "Оттенки",
   note: "Ноты",
-  season: "Сезон",
 };
 type Field = keyof typeof titles;
 type Row = Record<Field, string[]>;
@@ -94,10 +89,9 @@ const thumbnails = new Map([
   [tags.new, "new"],
   [tags.hit, "popular"],
   [tags.winter, "winter"],
-  ["Зима", "winter"],
-  ["Весна", "spring-bg"],
-  ["Лето", "summer-bg"],
-  ["Осень", "autumn-bg"],
+  [tags.spring, "spring-bg"],
+  [tags.summer, "summer-bg"],
+  [tags.autumn, "autumn-bg"],
 ]);
 function Art({ label }: { label: string }) {
   const thumb = thumbnails.get(label);
@@ -106,7 +100,7 @@ function Art({ label }: { label: string }) {
       <i
         aria-hidden
         style={{
-          background: "center / cover url(/collections/" + thumb + ".webp)",
+          background: "right center / cover url(/collections/" + thumb + ".webp)",
         }}
       />
     );
@@ -151,7 +145,7 @@ function parse(params: Record<string, string | string[] | undefined>) {
   return Object.fromEntries(
     fields.map((k) => [
       k,
-      [...new Set([params[k] ?? []].flat().filter(Boolean))],
+      [...new Set([params[k] ?? [], k === "group" ? params.season ?? [] : []].flat().filter(Boolean))],
     ]),
   ) as Row;
 }
@@ -172,15 +166,20 @@ export function CatalogGrid({
   const [selected, set] = useState(() => parse(params));
   const [expanded, expand] = useState<Partial<Record<Field, boolean>>>({});
   const [open, toggle] = useState(false);
+  const [sidebar, showSidebar] = useState(true);
   const [search, find] = useState<Partial<Record<Field, string>>>({});
   const active = fields.flatMap((k) => selected[k].map((id) => ({ k, id })));
   function change(next: Row, view = mode) {
     set(next);
     setMode(view);
     const url = new URL(location.href);
+    url.searchParams.delete("season");
     for (const k of fields) {
       url.searchParams.delete(k);
-      for (const id of next[k]) url.searchParams.append(k, id);
+      for (const id of next[k]) {
+        const seasonal = k === "group" && id !== "winter" && Object.hasOwn(terms.season, id);
+        url.searchParams.append(seasonal ? "season" : k, id);
+      }
     }
     if (view === "large") url.searchParams.delete("view");
     else url.searchParams.set("view", view);
@@ -225,6 +224,14 @@ export function CatalogGrid({
           <SlidersHorizontal />
           Фильтры
         </button>
+        <button
+          className="filterTrigger desktopToggle"
+          aria-expanded={sidebar}
+          onClick={() => showSidebar(!sidebar)}
+        >
+          <SlidersHorizontal />
+          Фильтры
+        </button>
         <span aria-live="polite">Найдено {visible.length}</span>
         <select aria-label="Сортировка" value={sort} onChange={event=>{
           const value=event.target.value;
@@ -265,7 +272,7 @@ export function CatalogGrid({
           <button onClick={reset}>Сбросить</button>
         </div>
       )}
-      <div className="catalogSplit">
+      <div className="catalogSplit" data-sidebar={sidebar}>
         <section
           className="filters"
           aria-label="Фильтры каталога"

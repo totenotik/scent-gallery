@@ -1,4 +1,4 @@
-import { withSeasons } from "./ScentSeasons";
+import { winterId, withSeasons } from "./ScentSeasons";
 import { Droplet } from "lucide-react";
 import { CatalogCard, TraitTabs } from "./CatalogCards";
 import { labels } from "@/lib/oil";
@@ -9,16 +9,14 @@ import { type Product, pathOf } from "@/lib/catalog";
 export async function listing(index: 0 | 1) {
   await connection();
   const db = catalog();
+  const winter = winterId(db.sections);
 
   return {
     banners: db.banners,
-    winterSection: db.sections.find(
-      (s) => s.name.trim().toLowerCase() === "зимняя коллекция",
-    )?.id,
     page: db.pages[index],
     products: db.products.filter(
       (p) => p.visible && (!index || p.sections.includes("cs")),
-    ).map(withSeasons),
+    ).map(p => withSeasons(p, winter)),
   };
 }
 export function cover(id: string, alt = "") {

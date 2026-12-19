@@ -13,7 +13,7 @@ export default async function Storefront({
   brand?: boolean;
   query: Query;
 }) {
-  const { page, products, banners, winterSection } = await listing(
+  const { page, products, banners } = await listing(
     brand ? 1 : 0,
   );
   const params = await query;
@@ -83,14 +83,7 @@ export default async function Storefront({
             facets={matches.map((p) => ({
               family: p.family || [],
               facet: p.facet || [],
-              season: p.season || [],
-              group: [
-                ...p.sections,
-                ...(p.season?.includes("winter") ||
-                (winterSection && p.sections.includes(winterSection))
-                  ? ["winter"]
-                  : []),
-              ],
+              group: [...p.sections, ...(p.season ?? [])],
               note: [
                 ...new Set([
                   ...(p.top || []),

@@ -118,6 +118,7 @@ const Context = createContext<{
   add: (id: string) => void;
   qty: Counts;
   total: number;
+  sum: number;
   limit: (id: string) => number;
 } | null>(null);
 const rub = (price: number) => (price / 100).toLocaleString("ru-RU") + " ₽";
@@ -166,7 +167,7 @@ export function Basket({
   }
   return (
     <Context.Provider
-      value={{ favorites, showFavorites, find, open, qty, total, limit, add, notify, change }}
+      value={{ favorites, showFavorites, find, open, qty, total, sum, limit, add, notify, change }}
     >
       {children}
       <div role="status" className="basketNotice">
@@ -291,6 +292,27 @@ export function Basket({
     </Context.Provider>
   );
 }
+function AnimatedSum({ sum }: { sum: number }) {
+  const [amount, setAmount] = useState(sum);
+  const current = useRef(sum);
+  useEffect(() => {
+    const from = current.current;
+    if (from === sum) return;
+    const start = performance.now();
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let frame = requestAnimationFrame(tick);
+    function tick(now: number) {
+      const t = reduced ? 1 : Math.min(1, Math.max(0, now - start) / 280);
+      const step = sum % 100 || from % 100 ? 1 : 100;
+      current.current = Math.round((sum + (from - sum) * (1 - t) ** 3) / step) * step;
+      setAmount(current.current);
+      if (t < 1) frame = requestAnimationFrame(tick);
+    }
+    return () => cancelAnimationFrame(frame);
+  }, [sum]);
+  return <strong>{rub(amount)}</strong>;
+}
+
 export function BasketButton() {
   const cart = useContext(Context);
   return cart ? (
@@ -298,19 +320,26 @@ export function BasketButton() {
       <button
         type="button"
         className="savedIcon"
-        aria-label="Избранное"
+        aria-label={"Избранное · " + cart.favorites.length}
         onClick={cart.showFavorites}
       >
-        <Heart fill={cart.favorites.length ? "currentColor" : "none"} />
+        <Heart />
+        {cart.favorites.length > 0 && <span className="toolCount">{cart.favorites.length}</span>}
       </button>
       <button
         type="button"
         className="basketIcon"
-        aria-label="Корзина"
+        aria-label={"Корзина · " + cart.total + " шт. · " + rub(cart.sum)}
         onClick={cart.open}
       >
-        <ScentoryBasket />
-
+        <span className="toolGlyph">
+          <ScentoryBasket />
+          {cart.total > 0 && <span className="toolCount">{cart.total}</span>}
+        </span>
+        <span className="toolSum">
+          Корзина
+          <AnimatedSum sum={cart.sum} />
+        </span>
       </button>
     </div>
   ) : null;
