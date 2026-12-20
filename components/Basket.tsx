@@ -186,6 +186,15 @@ export function Basket({
     return () => window.clearInterval(timer);
   }, [clearing, pendingClear]);
   const lines = packs.filter((p) => qty[p.id]);
+  const hasItems = lines.length > 0;
+  useEffect(() => {
+    if (!hasItems) return;
+    // Load code only. Profile and address requests still require an open checkout.
+    void import("./Checkout").catch(() => {});
+    if (mapKey) {
+      void import("./PickupMap").then(m => m.warmPickupMap(mapKey)).catch(() => {});
+    }
+  }, [hasItems, mapKey]);
   const total = lines.reduce((s, p) => s + qty[p.id], 0);
   const sum = lines.reduce((s, p) => s + qty[p.id] * p.price, 0);
   const limit = (id: string) => {
