@@ -180,7 +180,8 @@ try {
   await p.locator(".shipping [name=email][readonly]").waitFor();
   const empty = p.getByRole("button",{name:"Очистить корзину"});
   await empty.click();
-  await p.getByRole("button",{name:/Удаление через 3 с/}).click();
+  await p.getByText("Удаление через 3 с",{exact:true}).waitFor();
+  await p.getByRole("button",{name:/Отменить/}).click();
   await sleep(3150);
   assert.equal(await p.locator(".storeBasket[open] .shopLine").count(),1);
   await empty.click();
