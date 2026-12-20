@@ -228,13 +228,13 @@ export function Basket({
       if (favorite) setWanted({...wanted,[p.id]:n+delta});
       else change(p.id,delta);
     };
-    return <article className="shopLine" key={p.id}>
+    return <article className="shopLine" key={favorite ? p.product : p.id}>
       <Link className="lineProduct" href={"/oils/"+p.product+"?variant="+p.id}
         onClick={()=>(favorite ? savedDialog : dialog).current?.close()}>
         {p.cover && <Image unoptimized width={68} height={85} src={"/media/"+p.cover+"?w=144"} alt=""/>}
         <b>{p.name}</b>
       </Link>
-      {!favorite && opened ? <AnimatedSum sum={p.price*n} /> : <strong>{rub(p.price*n)}</strong>}
+      {favorite || opened ? <AnimatedSum sum={p.price*n} /> : <strong>{rub(p.price*n)}</strong>}
       <button title="Удалить товар" className="lineRemove" aria-label={"Удалить · "+p.name} onClick={()=>{
         report("");
         if (favorite) { toggle(p); setWanted({...wanted,[p.id]:1}); }

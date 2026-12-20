@@ -132,14 +132,16 @@ export default function SearchResults({
           <article className="searchHit" key={x.id}>
             <a href={x.path}>
               {x.cover ? (
-                <Image
-                  unoptimized
-                  src={"/media/" + x.cover + "?w=324"}
-                  fetchPriority="low"
-                  width={324}
-                  height={405}
-                  alt=""
-                />
+                <span className="searchPhoto">
+                  <Image
+                    unoptimized
+                    src={"/media/" + x.cover + "?w=324"}
+                    fetchPriority="low"
+                    width={324}
+                    height={405}
+                    alt=""
+                  />
+                </span>
               ) : (
                 <Droplet aria-hidden />
               )}

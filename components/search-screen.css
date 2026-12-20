@@ -17,6 +17,13 @@
 .searchScreen .searchHit>div{justify-content:space-between;gap:4px;font-size:19px;font-weight:700}
 .searchScreen .searchHit small{display:block;color:#716473;font-size:13px;font-weight:500}
 .searchScreen .searchBasket{display:grid;place-items:center;width:40px;height:40px;flex:none;border-radius:11px;background:var(--terracotta);color:white}
+.searchScreen .searchBasket svg{width:18px;height:18px;stroke-width:1.75}
+.searchScreen .searchPhoto{display:block;overflow:hidden;border-radius:10px;aspect-ratio:4/5}
+.searchScreen .searchPhoto img{display:block}
+@media (hover:hover) and (prefers-reduced-motion:no-preference){
+ .searchPhoto img{transition:transform .42s ease}
+ .searchHit a:is(:hover,:focus-visible) .searchPhoto img{transform:scale(1.075)}
+}
 .searchScreen .searchBasket:hover{background:#9e4529}
 .searchScreen .searchBasket:disabled{opacity:.5}
 .searchScreen .searchHit .coverHeart{top:12px;right:12px}
