@@ -182,6 +182,7 @@ try {
   await click("Войти");
   await p.locator('[href="/admin/orders"]').waitFor();
   await go("/admin/orders?id=" + id);
+  assert.ok(await p.getByRole("button", {name:"Выставить ссылку на оплату"}).isDisabled());
   await p.locator("[name=status]").selectOption("shipped");
   await fill("delivery", "300");
   await fill("tracking", "TEST123");

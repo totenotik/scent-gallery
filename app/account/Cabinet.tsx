@@ -293,6 +293,10 @@ function RequestCard({
             получена
           </label>
           <button>Сохранить</button>
+          <div>
+            <button type="button" disabled>Выставить ссылку на оплату</button>
+            <small>Интернет-эквайринг пока не подключён.</small>
+          </div>
         </form>
       )}
     </article>

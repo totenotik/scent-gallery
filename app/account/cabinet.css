@@ -473,3 +473,10 @@ body:has(.cab) {
     width: 100%;
   }
 }
+
+.cab button:disabled {
+  background: #f3f1ef;
+  color: #706974;
+  cursor: not-allowed;
+  margin-bottom: 4px;
+}
