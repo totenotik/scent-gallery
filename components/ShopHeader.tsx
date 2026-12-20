@@ -78,12 +78,12 @@ export function ShopHeader({
               <Menu className="mobileText"/><span>Каталог</span><ChevronDown className="navCaret" aria-hidden />
             </summary>
             <aside>
-              <Link className="mobileCatalog" prefetch={false} href="/?catalog=1"><Grid2X2 aria-hidden />Все товары</Link>
+              <Link prefetch={false} href="/?catalog=1"><Grid2X2 aria-hidden />Все товары</Link>
               <Link prefetch={false} className="mobileCatalog" href="/?catalog=1&view=list"><List aria-hidden />Быстрый заказ</Link>
               <Link prefetch={false} href="/?catalog=1&category=oils"><Droplets aria-hidden />Ароматические масла</Link>
               <a href={bases.path}><FlaskConical aria-hidden />{bases.name}</a>
               <details name="catalog-section">
-                <summary><Tags aria-hidden />Бренды</summary>
+                <summary><Tags aria-hidden />Бренды масел</summary>
                 <a href="/candlescience"><Flame aria-hidden />CandleScience</a>
               </details>
               <details name="catalog-section">
@@ -97,7 +97,7 @@ export function ShopHeader({
           </ShopMenu>
           <Link prefetch={false} className="quickOrder" href="/?catalog=1&view=list" title="Все товары списком">Быстрый заказ</Link>
           <ShopMenu>
-            <summary>Бренды<ChevronDown className="navCaret" aria-hidden /></summary>
+            <summary>Бренды масел<ChevronDown className="navCaret" aria-hidden /></summary>
             <aside>
               <a href="/candlescience"><Flame aria-hidden />CandleScience</a>
             </aside>

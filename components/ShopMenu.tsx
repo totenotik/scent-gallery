@@ -43,6 +43,9 @@ export function ShopMenu({ children, className }: { children: ReactNode; classNa
 
   return (
     <details ref={ref} name="shop" className={className}
+      onClick={e => {
+        if (e.target instanceof Element && e.target.closest("a[href]")) e.currentTarget.open = false;
+      }}
       onPointerEnter={() => window.clearTimeout(timer.current)}
       onPointerLeave={e => {
         const menu = e.currentTarget;

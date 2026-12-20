@@ -69,7 +69,7 @@ function thumb(r: Row, url = "") {
           unoptimized
           width={64}
           height={64}
-          src={url || "/media/" + r.cover}
+          src={url || "/media/" + r.cover + "?w=144"}
           alt=""
         />
       ) : "product_id" in r ? (
@@ -191,12 +191,26 @@ export default function Studio({
     );
   }
   const q = query.trim().toLowerCase();
-  const rows = db.products.map(p => withSeasons(p, winter)).filter(
+  const matches = db.products.map(p => withSeasons(p, winter)).filter(
     (p) =>
       (!note || hasNote(p, note)) &&
-      (!section || p.sections.includes(section) || (section === winter && p.season?.includes("winter"))) &&
       matchesOil(p, q, true),
   );
+  const counts = new Map<string, number>();
+  for (const p of matches) {
+    for (const id of new Set([...p.sections, ...(p.season ?? []).map(
+      season => season === "winter" && winter ? winter : season
+    )])) counts.set(id, (counts.get(id) ?? 0) + 1);
+  }
+  const sections = [
+    { id: "", name: "Все товары" },
+    ...db.sections,
+    ...Object.entries(tags)
+      .filter(([id]) => !["new","hit"].includes(id) && !(id === "winter" && winter) && !db.sections.some(s => s.id === id))
+      .map(([id, name]) => ({ id, name })),
+  ];
+  const rows = matches.filter(p => !section || p.sections.includes(section) ||
+    p.season?.includes(section === winter ? "winter" : section));
   return (
     <div className="studio">
       <header>
@@ -243,7 +257,7 @@ export default function Studio({
             </a>
           )}
           {products && (
-            <button className="primary" onClick={() => open(blank(section))}>
+            <button className="primary" onClick={() => open(blank(db.sections.find(s => s.id === section)?.id || ""))}>
               <Plus />
               Добавить товар
             </button>
@@ -326,10 +340,9 @@ export default function Studio({
                 value={section}
                 onChange={(e) => setSection(e.target.value)}
               >
-                <option value="">Все разделы</option>
-                {db.sections.map((s) => (
+                {sections.map(s => (
                   <option key={s.id} value={s.id}>
-                    {s.name}
+                    {s.name} ({s.id ? counts.get(s.id) ?? 0 : matches.length})
                   </option>
                 ))}
               </select>
@@ -338,6 +351,17 @@ export default function Studio({
                 Разделы
               </button>
             </div>
+            <div className="productWorkspace">
+              <aside className="sectionRail" aria-label="Разделы товаров">
+                <strong>Разделы</strong>
+                {sections.map(s => (
+                  <button key={s.id} type="button" aria-pressed={section === s.id}
+                    onClick={() => setSection(s.id)}>
+                    <span>{s.name}</span>
+                    <small>{s.id ? counts.get(s.id) ?? 0 : matches.length}</small>
+                  </button>
+                ))}
+              </aside>
             <div className="sheet">
               {!rows.length ? (
                 <div className="empty">
@@ -442,6 +466,7 @@ export default function Studio({
                   </article>
                 ))
               )}
+            </div>
             </div>
           </>
         )}

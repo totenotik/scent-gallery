@@ -79,7 +79,7 @@ export async function GET(req: Request, { params }: RouteContext<"/media/[id]">)
       return new Response(null, { status: 304, headers });
   }
   try {
-    const file = width && published
+    const file = width && (published || width === 144)
       ? await resized(id, width, key)
       : await readFile(join(dir, id + ".webp"));
     return new Response(new Uint8Array(file), { headers });

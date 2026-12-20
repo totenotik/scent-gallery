@@ -1,3 +1,4 @@
+import { productPurposes } from "./Bases";
 import { winterId, withSeasons } from "./ScentSeasons";
 import { Droplet } from "lucide-react";
 import { CardPhoto, CatalogCard, TraitTabs } from "./CatalogCards";
@@ -59,7 +60,7 @@ export function cards(rows: Product[], prioritize = true) {
         stock,
       }))}
     >
-      <TraitTabs family={p.family || []} facet={p.facet || []} />
+      <TraitTabs purpose={productPurposes(p.product_id)} family={p.family || []} facet={p.facet || []} />
     </CatalogCard>
   ));
 }

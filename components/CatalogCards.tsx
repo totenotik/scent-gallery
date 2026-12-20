@@ -2,6 +2,8 @@
 import { packLabel, unitPrice } from "./packLabel";
 import { PackSelect } from "./PackSelect";
 
+import { PriceBounds } from "./PriceRange";
+import { purposes } from "./Bases";
 import { terms } from "@/lib/oil";
 import { ListView, TraitFilters } from "./FilterGrid";
 import { useContext, useState, type ReactNode } from "react";
@@ -32,14 +34,16 @@ type CardProps = {
   children: ReactNode;
 };
 
-export function CatalogCard({ path, name, photo, rows, children }: CardProps) {
+export function CatalogCard({ path, name, photo, rows: variants, children }: CardProps) {
+  const bounds = useContext(PriceBounds);
+  const rows = bounds ? variants.filter(v=>v.stock!==0 && v.price>=bounds[0] && v.price<=bounds[1]) : variants;
   const list = useContext(ListView);
   const [picked, pick] = useState<string>();
   const current =
     rows.find((v) => v.variant_id === picked) ??
     rows.find((v) => v.stock !== 0) ??
     rows[0];
-  const href = picked ? path + "?variant=" + current.variant_id : path;
+  const href = picked || bounds ? path + "?variant=" + current.variant_id : path;
   return (
     <article className="listingCard">
       {!list && <Favorite id={current.variant_id} cover />}
@@ -55,7 +59,7 @@ export function CatalogCard({ path, name, photo, rows, children }: CardProps) {
           role="group"
           aria-label={"Фасовки — " + name}
         >
-          {rows.length > 5 ? <PackSelect rows={rows} value={current.variant_id} label={"Фасовка и цена · " + name}
+          {variants.length > 5 ? <PackSelect rows={rows} value={current.variant_id} label={"Фасовка и цена · " + name}
             identify={v => v.variant_id} onPick={v => pick(v.variant_id)} /> : rows.map((v) => (
             <button
               type="button"
@@ -94,15 +98,27 @@ export function CatalogCard({ path, name, photo, rows, children }: CardProps) {
 
 export { CatalogGrid } from "./FilterGrid";
 export function TraitTabs({
+  purpose,
   family,
   facet,
 }: {
+  purpose: string[];
   family: string[];
   facet: string[];
 }) {
   const filters = useContext(TraitFilters);
   const [expanded, setExpanded] = useState(false);
-  if (!filters || (!family.length && !facet.length)) return null;
+  if (!filters) return null;
+  if (purpose.length) return (
+    <div className="traitValues materialTags" role="group" aria-label="Назначение">
+      {purpose.map(id => (
+        <button type="button" key={id} data-purpose={id}
+          aria-pressed={filters.selected.purpose.includes(id)}
+          onClick={() => filters.flip("purpose",id)}>{purposes[id]}</button>
+      ))}
+    </div>
+  );
+  if (!family.length && !facet.length) return null;
   const tags = [
     ...family.slice(0, 2).map(id => ({kind:"family" as const, id})),
     ...facet.map(id => ({kind:"facet" as const, id})),
