@@ -187,10 +187,13 @@ async function directory(mode: string) {
 export async function GET(req: Request) {
   const params = new URL(req.url).searchParams;
   const suggest = params.has("q");
-  const city = params
-    .get(suggest ? "q" : "city")
-    ?.trim()
-    .toLowerCase();
+  const directoryOnly = params.get("cities") === "ru";
+  const city = directoryOnly
+    ? "ru"
+    : params
+        .get(suggest ? "q" : "city")
+        ?.trim()
+        .toLowerCase();
   const selected = Number(params.get("code"));
   if (!Number.isSafeInteger(selected) || selected < 0)
     return Response.json({ points: [] }, { status: 400 });
@@ -207,6 +210,11 @@ export async function GET(req: Request) {
   try {
     const mode = env.CDEK_MODE!;
     const all = await directory(mode);
+    if (directoryOnly)
+      return Response.json(
+        { cities: all },
+        { headers: { "Cache-Control": "public, max-age=600" } },
+      );
     const q = normalize(city);
     const matches = all
       .filter((c) => normalize(c.city).startsWith(q))
@@ -234,7 +242,13 @@ export async function GET(req: Request) {
       await db()`select points from shop.pickup_cache where mode=${mode} and city=${cityKey(choice.city, choice.code)} and checked>now()-interval '24 hours'`;
     if (!row) throw Error();
     return Response.json(
-      { points: row.points, city: choice.city, cityCode: choice.code },
+      {
+        points: row.points,
+        city: choice.city,
+        cityCode: choice.code,
+        region: choice.region,
+        mapKey: env.YANDEX_MAPS_BROWSER_KEY || "",
+      },
       { headers: { "Cache-Control": "no-store" } },
     );
   } catch {

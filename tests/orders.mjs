@@ -153,22 +153,26 @@ try {
     email: mail,
     name: "Гость Магазина",
     city: "Пермь",
-    address: "Тест ПВЗ",
+
     phone: "+79000000000",
   }))
     await guest.locator('.shipping [name="' + field + '"]').fill(value);
   await guest.setViewportSize({ width: 390, height: 830 });
   const city = guest.locator('.shipping [name="city"]');
+  await city.fill("М");
+  await guest.locator('[aria-label="Города СДЭК"] button').first().waitFor();
+  await city.press("Escape");
+  assert.equal(await guest.locator(".pvzResults").count(),0);
   await city.fill("Мос");
   await guest.locator('[aria-label="Города СДЭК"] button').first().click();
-  await guest.getByText("Найдено пунктов — 501").waitFor();
+  await guest.locator("#delivery-point").click();
   const offices = guest.locator(".pvzResults button");
   assert.equal(await offices.count(), 501);
   await offices.last().click();
   await guest.getByText(/MSK500 · Москва/).waitFor();
   await city.fill("Пермь");
   await guest.locator(".shipping [type=search]").waitFor();
-  await guest.getByText("Найти ПВЗ", { exact: true }).click();
+  await guest.locator("#delivery-point").click();
   const results = guest.locator(".pvzResults button");
   await results.first().waitFor({ timeout: 5000 });
   assert.equal(await results.count(), 3);

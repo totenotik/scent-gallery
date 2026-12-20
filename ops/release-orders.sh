@@ -1,12 +1,12 @@
 #!/bin/bash
-# Cabinet and Metrika releases only. Run from a verified Git archive as root on Brenda.
+# Cabinet, Metrika and pickup map releases. Run from a verified Git archive as root on Brenda.
 set -Eeuo pipefail
 umask 077
 cd /root/scent-gallery
 old=f4db602b0ff1b939e628f2dad9f9a56fda0c9bd7
 target=${1:?Expected verified merge commit}
 case ${2:-} in
-  --metrika) old=ee27883f2fd5ba137d1057832831656303cfb571 ;;
+  --metrika|--maps) old=ee27883f2fd5ba137d1057832831656303cfb571 ;;
   "") ;;
   *) exit 1 ;;
 esac
@@ -34,6 +34,12 @@ running=$(docker inspect -f '{{.Image}}' "$app")
 previous=scentory-rollback:before-orders-${target:0:12}
 docker image tag "$running" "$previous"
 echo "Rollback: $backup/old.yml $previous"
+if [[ ${2:-} == --maps ]]; then
+  read -r -s -p 'Браузерный ключ JavaScript API Яндекс Карт для scentory.ru: ' YANDEX_MAPS_BROWSER_KEY </dev/tty
+  echo
+  [[ $YANDEX_MAPS_BROWSER_KEY =~ ^[a-zA-Z0-9_-]{20,128}$ ]] || { echo 'Проверьте формат браузерного ключа'; exit 1; }
+  export YANDEX_MAPS_BROWSER_KEY
+fi
 compose=(docker compose --project-directory "$PWD" -p scent-gallery --env-file .env)
 printf 'services:\n  scentory-app:\n    image: %s\n' "$candidate" >"$backup/check.yml"
 ready() {
@@ -45,16 +51,19 @@ ready() {
 }
 check() {
   ready "$1"
-  if [[ ${2:-} == --metrika ]]; then
-    docker exec -i "$1" node --input-type=module <<'JS'
+  if [[ ${2:-} == --metrika || ${2:-} == --maps ]]; then
+    docker exec -i "$1" node --input-type=module - "$2" <<'JS'
 const base="http://127.0.0.1:3000/";
 const home=await fetch(base);
 if(!home.headers.get("content-security-policy")?.includes("https://mc.yandex.ru") ||
    !(await home.text()).includes("watch/115225822"))throw Error("Metrika check failed");
-for(const query of ["q=Мос","city=Москва","city=Пермь"]){
+const maps=process.argv[2]==="--maps";
+if(maps&&!home.headers.get("content-security-policy")?.includes("https://api-maps.yandex.ru"))throw Error("Maps CSP check");
+for(const query of ["cities=ru","q=Мос","city=Москва","city=Пермь"]){
  const r=await fetch(base+"api/pickup?"+query,{signal:AbortSignal.timeout(180000)});
  const data=await r.json();
- const count=query.startsWith("q=")?data.cities?.length:data.points?.length;
+ const count=data.cities?.length||data.points?.length;
+ if(maps&&query.startsWith("city=")&&(!data.mapKey||data.mapKey!==process.env.YANDEX_MAPS_BROWSER_KEY))throw Error("Maps configuration check");
  if(!r.ok||!count)throw Error("Pickup check failed "+query);
  console.log(query,count);
 }
@@ -123,6 +132,13 @@ restore=1
 activate "$candidate" "$backup/new.yml"
 check "$app" "${2:-}"
 curl -fsS --max-time 15 https://scentory.ru/account | grep -F 'Авторизация' >/dev/null
+if [[ ${2:-} == --maps ]]; then
+  # Persist only the domain-restricted browser key, after the new image passed checks.
+  tmp=$(mktemp .env.maps-XXXXXXXX)
+  sed '/^YANDEX_MAPS_BROWSER_KEY=/d' .env >"$tmp"
+  printf '\nYANDEX_MAPS_BROWSER_KEY=%s\n' "$YANDEX_MAPS_BROWSER_KEY" >>"$tmp"
+  mv "$tmp" .env
+fi
 git merge --ff-only "$target"
 restore=0
 rm -f "$state/pending"

@@ -276,7 +276,7 @@ export function Basket({
           dismiss={()=>setNotices(old=>old.filter(n=>n.seq!==notice.seq))}
           action={notice.kind==="cart"?open:showFavorites}/>)}
       </div>
-      <dialog ref={savedDialog} className="storeBasket orderDrawer" aria-label="Избранное">
+      <dialog ref={savedDialog} className="storeBasket orderDrawer savedDrawer" aria-label="Избранное">
         <div className="basketTop">
           <h2>Избранное</h2>
           {!!favorites.length && <button aria-label="Поделиться избранным" onClick={()=>copyList(favorites,wanted)}><Share2/></button>}

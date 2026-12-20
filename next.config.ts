@@ -9,17 +9,23 @@ const nextConfig: NextConfig = {
     // Static Next.js pages use inline scripts for hydration.
     const policy = (store: boolean) => {
       const scripts = store ? " https://mc.yandex.ru" : "";
+      const maps = store
+        ? " https://api-maps.yandex.ru https://*.maps.yandex.ru https://*.maps.yandex.net https://yastatic.net"
+        : "";
       const metrics = store
         ? scripts + " https://mc.yandex.com https://*.mc.yandex.ru"
         : "";
       return [
         "default-src 'self'",
-        "script-src 'self' 'unsafe-inline'" + scripts,
-        "connect-src 'self'" + metrics,
+        "script-src 'self' 'unsafe-inline'" + scripts + maps,
+        "connect-src 'self'" + metrics + maps,
         "script-src-attr 'none'",
         "style-src 'self' 'unsafe-inline'",
-        "img-src 'self' data: blob:" + metrics,
-        "font-src 'self' data:",
+        "img-src 'self' data: blob:" +
+          metrics +
+          maps +
+          (store ? " https://*.maps.yandex.com https://*.yandex.net" : ""),
+        "font-src 'self' data:" + (store ? " https://yastatic.net" : ""),
         "object-src 'none'",
         "base-uri 'none'",
         "form-action 'self'",
