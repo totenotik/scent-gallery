@@ -66,9 +66,10 @@ const item = z.object({
         sku: z.string().trim().max(250),
         legacy: name.optional(),
         mg: z.int().nonnegative().max(1e9),
+        ml: z.number().nonnegative().max(1e6).optional(),
         price: z.int().nonnegative().max(1e10),
         stock: z.int().nonnegative().max(1e8).nullable(),
-      }),
+      }).refine(v => v.ml === undefined || v.mg === 0),
     )
     .min(1)
     .max(100),

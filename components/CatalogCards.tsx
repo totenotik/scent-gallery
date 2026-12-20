@@ -1,4 +1,6 @@
 "use client";
+import { packLabel, unitPrice } from "./packLabel";
+import { PackSelect } from "./PackSelect";
 
 import { ListView } from "./FilterGrid";
 import { useContext, useState, type ReactNode } from "react";
@@ -52,21 +54,21 @@ export function CatalogCard({ path, name, photo, rows, children }: CardProps) {
           role="group"
           aria-label={"Фасовки — " + name}
         >
-          {rows.map((v) => (
+          {rows.length > 5 ? <PackSelect rows={rows} value={current.variant_id} label={"Фасовка и цена · " + name}
+            identify={v => v.variant_id} onPick={v => pick(v.variant_id)} /> : rows.map((v) => (
             <button
               type="button"
               key={v.variant_id}
               aria-pressed={current.variant_id === v.variant_id}
               aria-label={
-                v.mg / 1000 +
-                " г, " +
+                packLabel(v) + ", " +
                 rub(v.price) +
                 (v.stock === 0 ? ", нет в наличии" : "")
               }
               data-empty={v.stock === 0}
               onClick={() => pick(v.variant_id)}
             >
-              {v.mg / 1000} г
+              {packLabel(v)}
             </button>
           ))}
         </div>
@@ -75,13 +77,13 @@ export function CatalogCard({ path, name, photo, rows, children }: CardProps) {
           {list && <Favorite id={current.variant_id} cover />}
           <AddPack
             id={current.variant_id}
-            grams={current.mg / 1000}
+            size={packLabel(current)}
             name={name}
           />
           <span>
             {current.stock === 0
               ? "Нет в наличии"
-              : rub(Math.round((current.price * 1000) / current.mg)) + " / г"}
+              : unitPrice(current)}
           </span>
         </div>
       </div>

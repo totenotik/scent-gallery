@@ -1,3 +1,4 @@
+import { packLabel } from "@/components/packLabel";
 import Link from "next/link";
 import { listing, cover } from "@/components/Listing";
 import { PublicStore } from "@/components/PublicStore";
@@ -17,7 +18,7 @@ export default async function Selection({searchParams}:PageProps<"/selection">) 
     <h1>Список ароматов</h1>
     {!rows.length && <p>В этом списке нет доступных товаров.</p>}
     {rows.map(({p,v,n})=><Link key={v.variant_id} href={"/oils/"+p.product_id+"?variant="+v.variant_id}>
-      {cover(p.cover)}<span>{p.name}<br/>{v.mg/1000} г · {n} шт.</span>
+      {cover(p.cover)}<span>{p.name}<br/>{packLabel(v)} · {n} шт.</span>
       <strong>{(v.price*n/100).toLocaleString("ru-RU")} ₽</strong>
     </Link>)}
   </main></PublicStore>

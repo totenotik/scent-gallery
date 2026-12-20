@@ -90,14 +90,14 @@ try {
   await click("SEO");
   await p.getByText(/До последней правки SEO/).click();
   assert.match(
-    await p.locator("details").innerText(),
+    await p.locator("details.previous").innerText(),
     /парфюмерные масла из США/,
   );
   await click("Закрыть");
   await click("Товары");
   await click("Разделы");
   await click("Добавить раздел");
-  await fill("Название раздела", "Для свечей", 3);
+  await p.getByLabel("Название раздела", {exact:true}).last().fill("Для свечей");
   await done();
   await click("Добавить товар");
   await fill("Название", "Тестовое масло");
@@ -284,15 +284,31 @@ try {
   await p.getByRole("checkbox").check();
   await done();
   await p.goto(url);
-  const input = p.getByRole("searchbox");
+  await p.locator(".searchMenu summary").click();
+  const input = p.getByRole("searchbox", {name:"Поиск по каталогу", exact:true});
   await input.fill("Blue");
   await input.fill("дуб ваниль");
-  await p.locator(".suggest a").first().click();
+  await p.locator(".searchHit a").first().click();
   await p.waitForURL("**/oils/" + oak.product_id);
   await p.setViewportSize({width:390,height:900});
   await checkOil();
   await p.setViewportSize({width:1440,height:900});
   await checkOil();
+  const schema = await p.locator('script[type="application/ld+json"]').evaluateAll(
+    nodes => nodes.map(node => JSON.parse(node.textContent)),
+  );
+  const product = schema.find(x => x["@type"] === "Product");
+  const crumbs = schema.find(x => x["@type"] === "BreadcrumbList");
+  assert.equal(product.productID, oak.product_id);
+  assert.equal(crumbs.itemListElement.at(-1).item, product.url);
+  assert.equal(product.offers.length, oak.variants.length);
+  for (const [i, variant] of oak.variants.entries()) {
+    const offer = product.offers[i];
+    assert.equal(offer["@type"], "Offer");
+    assert.equal(offer.priceCurrency, "RUB");
+    assert.equal(Number(offer.price), variant.price / 100);
+    assert.equal(new URL(offer.url).searchParams.get("variant"), variant.variant_id);
+  }
   await p.getByRole("link", {name:"Ваниль",exact:true}).click();
   await p.getByText("Найдено 1", {exact:true}).waitFor();
   assert.equal(await p.locator(".grid h2").count(), 1);
@@ -338,7 +354,7 @@ try {
     for (const mode of ["Крупные карточки","Компактные карточки","Список"]) {
       await click(mode);
       assert.equal(await p.locator(".catalogArea .grid").evaluate(el =>
-        getComputedStyle(el).gridTemplateColumns.split(" ").length), mode==="Список" ? 1 : width >=1080 ? 4 : 2);
+        getComputedStyle(el).gridTemplateColumns.split(" ").length), mode==="Список" ? 1 : mode==="Компактные карточки" ? (width>1150 ? 3 : width>620 ? 2 : 1) : width >=1080 ? 4 : 2, mode+width);
       assert.equal(await spruce.locator(".traitTabs").isVisible(), mode==="Компактные карточки");
       assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth &&
         [...document.querySelectorAll(".listingCard, .packOptions button")].every(el=>el.scrollWidth<=el.clientWidth+1)), mode+width);
@@ -354,13 +370,13 @@ try {
   await p.waitForURL("**/oils/*?variant=*");
   await p.reload();
   await p.getByText("За 30 г",{exact:true}).waitFor();
-  await p.locator("nav").getByText("Каталог",{exact:true}).click();
+  await p.locator(".oil nav").getByText("Каталог",{exact:true}).click();
   await p.locator(".crumbs [aria-current]").waitFor();
   await p.setViewportSize({width:1440,height:900});
   await click("Список");
-  await p.selectOption("select[name=family]", "coniferous");
-  await p.selectOption("select[name=facet]", "spruce");
-  await click("Применить");
+  await p.getByLabel("Поиск · Оттенки").fill("Еловый");
+  await p.locator("input[name=facet][value=spruce]").check();
+  await p.waitForURL(/facet=spruce/);
   await p.waitForURL(/view=list/);
   await p.locator('[data-view="list"] .listingCard').first().waitFor();
   await p.goto(url + "/candlescience?family=coniferous&facet=spruce");

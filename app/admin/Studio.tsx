@@ -1,4 +1,5 @@
 "use client";
+import { packLabel } from "@/components/packLabel";
 import Link from "next/link";
 import { bases, basesSection, withBases } from "@/components/Bases";
 import { useState, useRef } from "react";
@@ -377,7 +378,7 @@ export default function Studio({
                         <small>
                           {p.variants
                             .map((v) =>
-                              v.mg ? v.mg / 1000 + " г" : "Без веса",
+                              packLabel(v),
                             )
                             .join(" · ")}
                         </small>
@@ -766,7 +767,7 @@ export default function Studio({
                     <table aria-label="Фасовки">
                       <thead>
                         <tr>
-                          <th scope="col">Вес, г</th>
+                          <th scope="col">Фасовка</th>
                           <th scope="col">Цена, ₽</th>
                           <th scope="col">Остаток, шт.</th>
                           <th scope="col">Артикул</th>
@@ -776,24 +777,30 @@ export default function Studio({
                       <tbody>
                         {product.variants.map((v, i) => {
                           const saved = original?.variants.some(
-                            (x) => x.variant_id === v.variant_id && x.mg > 0,
+                            (x) => x.variant_id === v.variant_id && (x.mg > 0 || !!x.ml),
                           );
                           return (
                             <tr key={v.variant_id}>
                               <td>
                                 <input
-                                  aria-label="Вес, г"
+                                  aria-label={v.ml !== undefined ? "Объём, мл" : "Вес, г"}
                                   type="number"
                                   step=".001"
                                   min=".001"
                                   readOnly={saved}
-                                  defaultValue={v.mg / 1000 || ""}
+                                  key={v.ml !== undefined ? "ml" : "g"}
+                                  defaultValue={v.ml !== undefined ? v.ml || "" : v.mg / 1000 || ""}
                                   onChange={(e) =>
-                                    update(i, {
+                                    update(i, v.ml !== undefined ? {ml: +e.target.value} : {
                                       mg: Math.round(+e.target.value * 1000),
                                     })
                                   }
                                 />
+                                {saved ? (v.ml ? "мл" : "г") :
+                                  <select aria-label="Единица фасовки" value={v.ml !== undefined ? "ml" : "g"}
+                                    onChange={e => update(i, { mg: 0, ml: e.target.value === "ml" ? 0 : undefined })}>
+                                    <option value="g">г</option><option value="ml">мл</option>
+                                  </select>}
                               </td>
                               <td>
                                 <input

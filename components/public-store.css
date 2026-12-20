@@ -411,3 +411,23 @@ body:has(.storeBasket[open]) {
  .orderDrawer .basketTop button.shareCart+button{grid-area:1/2/3/3}
 }
 .shipping input:is(:user-invalid,[aria-invalid=true]){outline:2px solid #b83934;scroll-margin-block:110px}
+
+.packSelect {
+  display:block;
+  width:100%;
+  min-width:0;
+  max-width:100%;
+  min-height:44px;
+  padding:8px;
+  background:white;
+  border:1px solid #E7DCD1;
+  border-radius:10px;
+  color:#302637;
+  font:inherit;
+  font-size:clamp(13px,1vw,16px);
+  text-overflow:ellipsis;
+}
+.packSelect:focus-visible {outline:2px solid #69468a;outline-offset:2px}
+.lineWeights:has(.packSelect) {min-width:0;flex:1 1 155px}
+.packPanel .packSelect {margin:14px 0}
+.cardPacks:has(.packSelect), .packOptions:has(.packSelect) {min-width:0}

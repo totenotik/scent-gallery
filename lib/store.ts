@@ -65,7 +65,7 @@ export function commit(next: Catalog) {
       old.variants.some(
         (v) =>
           !p.variants.some(
-            (x) => x.variant_id === v.variant_id && (!v.mg || x.mg === v.mg),
+            (x) => x.variant_id === v.variant_id && (!(v.mg || v.ml) || (x.mg === v.mg && (x.ml ?? 0) === (v.ml ?? 0))),
           ),
       )
     )
@@ -76,11 +76,11 @@ export function commit(next: Catalog) {
       p.visible &&
       (!p.name ||
         !p.sections.length ||
-        p.variants.some((v) => !v.mg || !v.price || !v.sku))
+        p.variants.some((v) => (!v.mg && !v.ml) || !v.price || !v.sku))
     )
-      return "Для витрины заполните название, раздел, вес, цену и артикул. Для черновика снимите отметку видимости.";
-    if (!unique(p.variants.filter((v) => v.mg).map((v) => String(v.mg))))
-      return "Укажите разные веса";
+      return "Для витрины заполните название, раздел, фасовку, цену и артикул. Для черновика снимите отметку видимости.";
+    if (!unique(p.variants.filter((v) => v.mg || v.ml).map((v) => v.ml ? "ml:" + v.ml : "mg:" + v.mg)))
+      return "Укажите разные фасовки";
     if (p.sections.some((id) => !next.sections.some((s) => s.id === id)))
       return "Выберите раздел";
   }

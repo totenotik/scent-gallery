@@ -180,7 +180,7 @@ export async function placeOrder(input: unknown) {
       name: p.name,
       sku: v.sku,
       cover: p.cover,
-      mg: v.mg,
+      mg: v.mg, ml: v.ml,
       price: v.price,
       qty: line.qty,
     });

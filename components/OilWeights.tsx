@@ -1,11 +1,13 @@
 "use client";
+import { packLabel, unitPrice } from "./packLabel";
+import { PackSelect } from "./PackSelect";
 import { PackActions } from "./Basket";
 import { useState } from "react";
 import type { Product } from "@/lib/catalog";
 
 export type Weight = Pick<
   Product["variants"][number],
-  "variant_id" | "mg" | "price" | "stock"
+  "variant_id" | "mg" | "ml" | "price" | "stock"
 >;
 export const rub = (n: number) => (n / 100).toLocaleString("ru-RU") + " ₽";
 
@@ -21,7 +23,13 @@ export default function OilWeights({
   );
   const selected = rows.find((v) => v.variant_id === id) ?? rows[0];
   if (!selected) return null;
-  const { price, mg } = selected;
+  const { price } = selected;
+  function pick(v: Weight) {
+    setId(v.variant_id);
+    const url = new URL(window.location.href);
+    url.searchParams.set("variant", v.variant_id);
+    window.history.replaceState(null, "", url);
+  }
   return (
     <div className="packPanel">
       {id && id !== selected.variant_id && (
@@ -31,36 +39,41 @@ export default function OilWeights({
       )}
       <div className="weightHeading">
         <h2>Выберите фасовку</h2>
-        {mg > 0 && price > 0 && (
+        {unitPrice(selected) && (
           <span className="unitPrice" aria-live="polite">
-            {rub(Math.round((price * 1000) / mg))} / г
+            {unitPrice(selected)}
           </span>
         )}
       </div>
-      <div className="weights" role="group" aria-label="Фасовки">
-        {rows.map((v) => (
-          <button
-            type="button"
-            key={v.variant_id}
-            aria-pressed={selected.variant_id === v.variant_id}
-            onClick={() => {
-              setId(v.variant_id);
-              const url = new URL(window.location.href);
-              url.searchParams.set("variant", v.variant_id);
-              window.history.replaceState(null, "", url);
-            }}
-          >
-            <strong>{v.mg ? v.mg / 1000 + " г" : "Вес не задан"}</strong>
-            <b>{v.price ? rub(v.price) : "Цена не задана"}</b>
-            {v.stock !== null && (
-              <small>{v.stock ? "В наличии" : "Нет в наличии"}</small>
-            )}
-          </button>
-        ))}
-      </div>
+      {rows.length > 5 ? (
+        <PackSelect
+          rows={rows}
+          value={selected.variant_id}
+          label="Фасовка и цена"
+          identify={(v) => v.variant_id}
+          onPick={pick}
+        />
+      ) : (
+        <div className="weights" role="group" aria-label="Фасовки">
+          {rows.map((v) => (
+            <button
+              type="button"
+              key={v.variant_id}
+              aria-pressed={selected.variant_id === v.variant_id}
+              onClick={() => pick(v)}
+            >
+              <strong>{packLabel(v)}</strong>
+              <b>{v.price ? rub(v.price) : "Цена не задана"}</b>
+              {v.stock !== null && (
+                <small>{v.stock ? "В наличии" : "Нет в наличии"}</small>
+              )}
+            </button>
+          ))}
+        </div>
+      )}
       <PackActions
         id={selected.variant_id}
-        grams={mg / 1000}
+        size={packLabel(selected)}
         price={price}
       />
     </div>

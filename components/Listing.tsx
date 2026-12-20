@@ -52,9 +52,9 @@ export function cards(rows: Product[], prioritize = true) {
       path={pathOf(p)}
       name={p.name}
       photo={p.cover ? <CardPhoto id={p.cover} alt={p.alt || p.name} first={prioritize && index < 4} /> : <Droplet aria-hidden />}
-      rows={p.variants.map(({ variant_id, mg, price, stock }) => ({
+      rows={p.variants.map(({ variant_id, mg, ml, price, stock }) => ({
         variant_id,
-        mg,
+        mg, ml,
         price,
         stock,
       }))}

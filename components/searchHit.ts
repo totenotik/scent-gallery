@@ -1,3 +1,4 @@
+import { packLabel } from "@/components/packLabel";
 import { withSeasons } from "./ScentSeasons";
 import { similarQuery } from "./similar";
 import { matchesOil, oilText } from "@/lib/oil";
@@ -14,7 +15,7 @@ export function searchHit(p: Product) {
     path: pathOf(p),
     price: money(pack.price),
     id: pack.variant_id,
-    weight: pack.mg ? String(pack.mg / 1000).replace(".", ",") + " г" : "",
+    weight: packLabel(pack),
   };
 }
 
