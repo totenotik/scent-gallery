@@ -34,7 +34,7 @@ function load(key: string) {
       request = undefined;
       reject(new Error("Map unavailable"));
     };
-    const timer = setTimeout(failed, 9000);
+    const timer = setTimeout(failed, 4000);
     function ready() {
       const api = window.ymaps;
       if (!api) return failed();

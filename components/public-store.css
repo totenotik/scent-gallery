@@ -414,16 +414,19 @@ body:has(.storeBasket[open]) {
   width:100%;
   min-width:0;
   max-width:100%;
-  min-height:44px;
-  padding:8px;
+  height:32px;
+  min-height:32px;
+  cursor:pointer;
+  padding:3px 6px;
   background:white;
   border:1px solid #69468a;
-  border-radius:10px;
+  border-radius:8px;
   color:#302637;
   font:inherit;
-  font-size:clamp(13px,1vw,16px);
+  font-size:13px;
   text-overflow:ellipsis;
 }
+@media (pointer:coarse){.packSelect{height:36px}}
 .packSelect:focus-visible {outline:2px solid #69468a;outline-offset:2px}
 .lineWeights:has(.packSelect) {min-width:0;flex:1 1 155px}
 .packPanel .packSelect {margin:14px 0}
@@ -451,3 +454,4 @@ body:has(.storeBasket[open]) {
     to { transform: none; opacity:1 }
   }
 }
+@container (max-width: 150px){.cardPacks .packSelect{font-size:12px;padding-inline:2px}}
