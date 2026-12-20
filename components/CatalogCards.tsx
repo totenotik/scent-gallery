@@ -6,7 +6,7 @@ import { PackSelect } from "./PackSelect";
 import { purposes } from "./Bases";
 import { terms } from "@/lib/oil";
 import { ListView, TraitFilters } from "./FilterGrid";
-import { useContext, useState, type CSSProperties, type ReactNode } from "react";
+import { useContext, useState, type ReactNode } from "react";
 import { AddPack, Favorite } from "./Basket";
 import { rub, type Weight } from "./OilWeights";
 
@@ -44,9 +44,7 @@ export function CatalogCard({ path, name, photo, rows, material, children }: Car
     rows[0];
   const href = picked ? path + "?variant=" + current.variant_id : path;
   return (
-    <article className="listingCard"
-      style={list && material ? { "--pack-count": Math.max(5, rows.length) } as CSSProperties : undefined}
-    >
+    <article className="listingCard">
       {!list && <Favorite id={current.variant_id} cover />}
       <a className="coverLink" href={href}>
         <div className="cardPhoto">{photo}</div>
