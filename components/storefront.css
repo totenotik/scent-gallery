@@ -568,7 +568,7 @@ html:has(.stickyNav){scroll-padding-top:145px}
  .stickyNav nav aside :is(a,summary):is(:hover,:focus-visible){transform:translateX(3px)}
  .catalogMenu aside summary::after{transition:transform .18s ease}
 }
-.filters label .oilsArt{background:55.5% 38% / 465% auto no-repeat url(/collections/category-oils.webp)}
+.filters label .categoryIcon{width:28px;height:28px;background:none;color:inherit;padding:3px;border-radius:0}
 .filters label .basesArt{background:50% 54% / 115% auto no-repeat url(/collections/category-bases.webp)}
 .filters label .brandInitial{display:grid;place-items:center;background:var(--terracotta);color:white;border-radius:7px;font:700 14px/1 Manrope,sans-serif}
 .stickyNav .mobileText,.stickyNav .catalogMenu .mobileCatalog{display:none}
@@ -714,7 +714,6 @@ body:has(.searchScreen[open]){overflow:hidden}
 .materialTags button{min-height:24px;cursor:pointer;overflow-wrap:anywhere}
 .materialTags button[data-purpose=enhancer],.materialTags button[data-purpose=fixative]{background:#fbe9e0;color:#87391e}
 .materialTags button[data-purpose][aria-pressed=true]{background:var(--plum);color:white}
-.filters label .allArt{background:conic-gradient(#69468a 24%,white 24% 26%,#bd5936 26% 49%,white 49% 51%,#eac39f 51% 74%,white 74% 76%,#49364e 76% 99%,white 99%)}
 
 .materialControls{display:flex;align-items:center;gap:12px 26px;flex-wrap:wrap}
 [data-view=compact] .cardPhoto{align-self:start;width:100%;min-width:0}
@@ -742,4 +741,41 @@ body:has(.searchScreen[open]){overflow:hidden}
 @media(max-width:700px){
   [data-view=list] .listingCard:has(.materialTags){grid-template-columns:50px minmax(0,1fr);gap:6px 10px}
   [data-view=list] .listingCard:has(.materialTags) .cardPacks{grid-area:3/1/4/-1;margin-top:4px}
+}
+
+/* Фасовки основ рядом с обложкой, цена и корзина на всю ширину. */
+[data-view=compact] .listingCard:has([data-material]){
+  grid-template-rows:auto auto 1fr auto;
+  container-type:inline-size
+}
+[data-view=compact] .listingCard:has([data-material]) .cardPhoto{grid-row:1/4}
+[data-view=compact] .cardPacks:has([data-material]){display:contents;container-type:normal}
+[data-view=compact] .packOptions[data-material]{grid-area:3/1;align-self:start;margin-top:4px}
+[data-view=compact] .cardPacks:has([data-material]) .cardTotal{grid-area:4/1/5/-1;margin-top:10px}
+[data-view=large] .packOptions[data-material]{justify-content:center;margin-inline:auto}
+[data-view=large] .listingCard:has([data-material]) h2{text-align:center}
+[data-view]:not([data-view=list]) .packOptions[data-material]{
+  width:min(100%,256px);--pack-width:calc((100% - 8px)/3)
+}
+[data-view]:not([data-view=list]) .packOptions[data-material]:has(:nth-child(7)){
+  --pack-width:calc((100% - 12px)/4)
+}
+[data-view]:not([data-view=list]) .packOptions[data-material]:has(:nth-child(9)){
+  --pack-width:calc((100% - 16px)/5)
+}
+[data-view]:not([data-view=list]) .cardPacks .packOptions[data-material] button{
+  flex:0 0 var(--pack-width);min-width:32px;max-width:none;padding-inline:1px
+}
+@container (max-width:288px){
+  [data-view=compact] .listingCard:has([data-material]) .cardPhoto{grid-row:1/3}
+  [data-view=compact] .packOptions[data-material]{grid-column:1/-1;margin:8px auto 0;justify-content:center}
+}
+@container (max-width:175px){
+  [data-view=large] .cardPacks .packOptions[data-material]{column-gap:2px}
+  [data-view=large] .listingCard .cardPacks .packOptions[data-material] button{
+    min-width:24px;flex-grow:1;font-size:10px;padding-inline:0
+  }
+  [data-view=large] .cardPacks .packOptions[data-material]:has(:nth-child(9)){
+    --pack-width:calc((100% - 8px)/5)
+  }
 }
