@@ -212,7 +212,7 @@ export async function GET(req: Request) {
     const all = await directory(mode);
     if (directoryOnly)
       return Response.json(
-        { cities: all },
+        { cities: all, mapKey: env.YANDEX_MAPS_BROWSER_KEY || "" },
         { headers: { "Cache-Control": "public, max-age=600" } },
       );
     const q = normalize(city);
