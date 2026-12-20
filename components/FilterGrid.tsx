@@ -51,7 +51,7 @@ function Art({ field, id }: { field: Field; id: string }) {
       {id === "bases" ? (
         <path d="M10 10 5 2m7 8V1m2 9 5-8M9 10h6v3l3 2v5a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-5l3-2zM6 17h12" />
       ) : (
-        <path d="M4 8h9l3-3h4v15a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM5 8V5h5v3m2 0V3h8v2M12 11c-1 1.5-3 3.5-3 5a3 3 0 0 0 6 0c0-1.5-2-3.5-3-5Z" />
+        <path d="M12 2C10 6 5 10 5 14.5a7 7 0 0 0 14 0C19 10 14 6 12 2ZM8.5 14.5a3.5 3.5 0 0 0 3.5 3.5" />
       )}
     </svg>
   );
