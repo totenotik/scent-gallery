@@ -154,13 +154,20 @@ async function sync(mode: string) {
  on conflict(mode,city) do update set checked=now(),points=excluded.points`;
   return cities;
 }
+let updating: Promise<void> | undefined;
 async function refresh(mode: string) {
   const [saved] = await db()<
     { points: City[]; fresh: boolean }[]
   >`select points,checked>now()-interval '12 hours' as fresh from shop.pickup_cache where mode=${mode} and city=${cacheName} and checked>now()-interval '23 hours'`;
   if (saved) {
-    index = saved.points;
-    if (saved.fresh) return index;
+    // A cold process can serve the valid snapshot while refreshing all of Russia.
+    if (!saved.fresh && !updating) {
+      updating = sync(mode)
+        .then(rows => { index = rows; })
+        .catch(() => { /* Keep the last valid directory until the next check. */ })
+        .finally(() => { updating = undefined; });
+    }
+    return saved.points;
   }
   return sync(mode);
 }

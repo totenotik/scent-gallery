@@ -2,10 +2,11 @@
 import { useState, useRef, useEffect, useMemo } from "react";
 type City = { city: string; code: number; region: string };
 import dynamic from "next/dynamic";
+import { preconnect } from "react-dom";
 import { Search, X } from "lucide-react";
 const PickupMap = dynamic(() => import("./PickupMap"), {
   ssr: false,
-  loading: () => <div className="pickupMap" />,
+  loading: () => <div className="pickupMap" role="status">Загружаем карту ПВЗ…</div>,
 });
 export type Point = {
   code: string;
@@ -51,15 +52,24 @@ export function DeliveryFields({
 
   const [searching, setSearching] = useState(false);
   const [status, message] = useState("");
+  if (opened && !disabled) {
+    preconnect("https://api-maps.yandex.ru");
+    preconnect("https://yandex.ru");
+  }
   useEffect(() => {
     if (!opened || disabled) return;
     const controller = new AbortController();
+    // Load the small map module in parallel with the directory, before city selection.
+    const mapModule = import("./PickupMap").catch(() => null);
     fetch("/api/pickup?cities=ru", { signal: controller.signal })
       .then((r) => (r.ok ? r.json() : null))
       .then((v) => {
         if (v?.cities && !controller.signal.aborted) {
           setCities(v.cities);
           setKey(v.mapKey || "");
+          if (v.mapKey) void mapModule.then(m => {
+            if (!controller.signal.aborted) m?.prepareMap(v.mapKey);
+          });
         }
       })
       .catch(() => {});
