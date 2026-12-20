@@ -31,7 +31,7 @@ export async function PublicStore({
       })),
     );
   return (
-    <Basket packs={packs}>
+    <Basket packs={packs} mapKey={process.env.CDEK_ENABLED === "true" ? process.env.YANDEX_MAPS_BROWSER_KEY : undefined}>
       {!privatePage && <noscript><div>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="https://mc.yandex.ru/watch/115225822" style={{position:"absolute",left:"-9999px"}} alt="" />

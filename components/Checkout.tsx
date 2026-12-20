@@ -22,12 +22,14 @@ function mask(value: string) {
 }
 export function Checkout({
   total,
+  mapKey,
   opened,
   lines,
   done,
   eligible,
 }: {
   total: React.ReactNode;
+  mapKey?: string;
   opened: boolean;
   lines: { id: string; qty: number; price: number }[];
   done: (number: string, account: boolean) => void;
@@ -170,6 +172,7 @@ export function Checkout({
         </label>
       </fieldset>
       <DeliveryFields
+        mapKey={mapKey}
         key={deliverySession}
         opened={opened}
         saved={saved}
