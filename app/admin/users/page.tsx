@@ -1,3 +1,4 @@
+import { StaffHeader } from "../../account/StaffHeader";
 import Sidebar from "../../account/Sidebar";
 import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
@@ -54,6 +55,8 @@ export default async function Users({
   const url = (n: number) =>
     "/admin/users?" + new URLSearchParams({ q: query, page: String(n) });
   return (
+    <>
+    <StaffHeader />
     <main className="cab staff users">
       <Sidebar staff active="users" />
       <section className="acbody">
@@ -134,5 +137,6 @@ export default async function Users({
         )}
       </section>
     </main>
+    </>
   );
 }

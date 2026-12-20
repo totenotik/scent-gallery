@@ -387,7 +387,7 @@ export function DeliveryFields({
           <p>Город не найден. Проверьте название или укажите ПВЗ вручную.</p>
         )}
       <p role="status">{status}</p>
-      <strong className="deliveryMethod">СДЭК · пункт выдачи</strong>
+      {!profile && <strong className="deliveryMethod">СДЭК · пункт выдачи</strong>}
       {!manual && (
         <div
           className="pickupField"
@@ -480,7 +480,7 @@ export function DeliveryFields({
       {point && <input type="hidden" name="address" value={address} />}
       {manual && (
         <label>
-          Пункт выдачи СДЭК вручную
+          {profile ? "Пункт выдачи или адрес" : "Пункт выдачи СДЭК вручную"}
           <input
             className="ym-disable-keys"
             required

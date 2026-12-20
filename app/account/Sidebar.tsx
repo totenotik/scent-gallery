@@ -1,3 +1,4 @@
+import "@/components/role.css";
 import Link from "next/link";
 import {
   BookOpen,
@@ -11,70 +12,103 @@ import {
   ArrowUpRight,
 } from "lucide-react";
 import { signOut } from "./actions";
+import { logout } from "../admin/actions";
+
 export const tabs = [
   ["overview", "Обзор", LayoutDashboard],
   ["orders", "Заказы", ClipboardList],
   ["shelf", "Моя полка", BookOpen],
   ["profile", "Профиль", UserRound],
 ] as const;
+
+const management = [
+  ["inbox", "Заявки и заказы", Inbox, "/admin/orders"],
+  ["users", "Пользователи", Users, "/admin/users"],
+  ["studio", "Управление магазином", Store, "/admin"],
+] as const;
+
 export default function Sidebar({
   active,
   staff = false,
-  prefix = staff ? "/admin/orders?client=preview&tab=" : "/account?tab=",
+  prefix = "/admin/orders?client=preview&tab=",
+  canManage = staff,
+  popup = false,
+  clientMode = !staff,
+  preview = false,
 }: {
   active: string;
   staff?: boolean;
+  canManage?: boolean;
   prefix?: string;
+  popup?: boolean;
+  clientMode?: boolean;
+  preview?: boolean;
 }) {
+  const links = clientMode
+    ? tabs.map(
+        ([key, title, Icon]) => [key, title, Icon, prefix + key] as const,
+      )
+    : management;
   return (
     <aside className="sheet side">
-      <Link className="acbrand" href="/">
-        SCENTORY
-      </Link>
-      <small>{staff ? "Администратор" : "Личный кабинет"}</small>
-      <nav aria-label="Разделы кабинета">
-        {tabs.map(([key, title, Icon]) => (
+      {!popup && (
+        <Link className="acbrand" href="/">
+          SCENTORY
+        </Link>
+      )}
+      {!popup && (
+        <small>{canManage ? "Кабинет владельца" : "Личный кабинет"}</small>
+      )}
+      {canManage && (
+        <div className="roleChoice" aria-label="Режим кабинета" role="group">
           <Link
-            aria-current={active === key ? "page" : undefined}
             prefetch={false}
-            href={prefix + key}
+            aria-current={!clientMode ? "true" : undefined}
+            href={
+              clientMode
+                ? "/admin/orders"
+                : active === "users"
+                  ? "/admin/users"
+                  : "/admin/orders"
+            }
+          >
+            Администратор
+          </Link>
+          <Link
+            prefetch={false}
+            aria-current={clientMode ? "true" : undefined}
+            href={
+              prefix +
+              (clientMode && tabs.some(([k]) => k === active)
+                ? active
+                : "overview")
+            }
+          >
+            Клиент
+          </Link>
+        </div>
+      )}
+      <nav aria-label="Разделы кабинета">
+        {links.map(([key, title, Icon, href]) => (
+          <Link
             key={key}
+            href={href}
+            prefetch={false}
+            aria-current={active === key ? "page" : undefined}
+            target={key === "studio" ? "_blank" : undefined}
+            rel={key === "studio" ? "noopener" : undefined}
           >
             <Icon size={17} />
             {title}
+            {key === "studio" && <ArrowUpRight size={14} />}
           </Link>
         ))}
-        {staff && (
-          <>
-            <small className="shopGroup">Магазин</small>
-            <Link
-              href="/admin/orders"
-              prefetch={false}
-              aria-current={active === "inbox" ? "page" : undefined}
-            >
-              <Inbox size={17} />
-              Заявки и заказы
-            </Link>
-            <Link
-              href="/admin/users"
-              prefetch={false}
-              aria-current={active === "users" ? "page" : undefined}
-            >
-              <Users size={17} />
-              Пользователи
-            </Link>
-            <Link href="/admin" prefetch={false} target="_blank" rel="noopener">
-              <Store size={17} />
-              Управление магазином <ArrowUpRight size={14} />
-            </Link>
-          </>
-        )}
       </nav>
-      {!staff && (
-        <form action={signOut}>
+      {!preview && (clientMode || popup) && (
+        <form action={clientMode ? signOut : logout}>
           <button className="exit">
             <LogOut size={15} />
-            Выйти
+            {clientMode ? "Выйти" : "Выйти из админки"}
           </button>
         </form>
       )}

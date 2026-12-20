@@ -71,6 +71,14 @@ try {
   await p.locator("[name=privacy]").check();
   await click("Создать аккаунт");
   await p.waitForURL(/tab=profile/);
+  const popup = p.locator(".accountPopup[open]");
+  const mobileAccount = p.locator(".stickyNav .basketTools a.mobileText");
+  await mobileAccount.click();
+  await popup.waitFor();
+  assert.equal(await popup.locator("nav a").count(), 4);
+  assert.equal(await popup.locator(".roleChoice").count(), 0);
+  await p.keyboard.press("Escape");
+  await popup.waitFor({ state: "detached" });
   for (const [key, val] of Object.entries({
     name: "Тестовый Клиент",
     phone: "+79000000000",
@@ -80,6 +88,13 @@ try {
     await fill(key, val);
   await click("Сохранить профиль");
   await p.waitForURL(/saved=1/);
+  await p.setViewportSize({ width: 1440, height: 900 });
+  const left = await p.locator(".profileContacts").boundingBox();
+  const right = await p.locator(".profileDelivery").boundingBox();
+  assert.ok(
+    right.x >= left.x + left.width + 16 && Math.abs(left.y - right.y) < 2,
+  );
+  await p.setViewportSize({ width: 390, height: 850 });
   await p.locator("#profile-delivery-city").fill("Мос");
   await p.locator('[aria-label="Города СДЭК"] button').first().click();
   const map = p.locator(".profileDelivery iframe.pickupMap");
@@ -247,9 +262,21 @@ try {
   await click("Сохранить");
   await p.waitForURL(/saved=1/);
   await go("/admin/users?q=" + encodeURIComponent(mail));
+  await p.setViewportSize({ width: 1440, height: 850 });
+  await p.locator(".staffHeader .profileLink").click();
+  await popup.waitFor();
+  assert.equal(await popup.locator(".roleChoice a").count(), 2);
+  assert.equal(await popup.locator("nav a").count(), 3);
+  await popup.getByTitle("Закрыть").click();
+  await p.setViewportSize({ width: 390, height: 830 });
   assert.equal(await p.locator("th").count(), 6);
   assert.equal(await p.locator("tbody tr").count(), 1);
   assert.ok((await p.locator("tbody").innerText()).includes("Покупатель"));
+  await p.locator(".roleChoice").getByText("Клиент", {exact:true}).click();
+  await p.locator(".preview").waitFor();
+  await p.locator(".roleChoice").getByText("Администратор", {exact:true}).click();
+  await p.locator(".lookup").waitFor();
+  await go("/admin/users?q=" + encodeURIComponent(mail));
   await p.locator("tbody a").click();
   await p.locator(".preview").waitFor();
   await go("/admin/orders?id=" + id);
@@ -258,8 +285,28 @@ try {
   const preview = p.url();
   await guest.goto(preview);
   assert.ok(guest.url().endsWith("/admin"));
-  await p.getByText("Профиль", { exact: true }).click();
+  await p.locator(".staffHeader .profileLink").click();
+  await popup.getByText("Профиль", { exact: true }).click();
+  await popup.waitFor({ state: "detached" });
   assert.ok(await p.locator("[name=name]").isDisabled());
+  assert.equal(await p.locator(".profileGrid button").count(), 0);
+  assert.equal(
+    await p.locator(".profileValue").last().innerText(),
+    "Пункт тест 1",
+  );
+  for (const width of [320, 390, 1024, 1440]) {
+    await p.setViewportSize({ width, height: 850 });
+    const contact = await p.locator(".profileContacts").boundingBox();
+    const delivery = await p.locator(".profileDelivery").boundingBox();
+    if (width >= 1024) assert.ok(Math.abs(contact.y - delivery.y) < 2);
+    else assert.ok(delivery.y >= contact.y + contact.height + 12);
+    assert.ok(
+      await p.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    );
+  }
+  await p.setViewportSize({ width: 390, height: 830 });
   assert.equal(await p.locator(".exit").count(), 0);
   await p.getByText("Моя полка", { exact: true }).first().click();
   await p.locator(".shelf>div").first().waitFor();

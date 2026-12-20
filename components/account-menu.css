@@ -1,0 +1,68 @@
+.accountPopup {
+  position: fixed;
+  inset: auto 12px auto auto;
+  margin: 0;
+  width: min(320px, calc(100vw - 24px));
+  max-width: none;
+  max-height: calc(100dvh - 100px);
+  padding: 16px;
+  border: 1px solid var(--sand);
+  border-radius: 18px;
+  background: white;
+  color: var(--plum);
+  font:
+    600 14px/1.5 Manrope,
+    sans-serif;
+  box-shadow: 0 12px 42px #362c4426;
+  overscroll-behavior: contain;
+}
+.accountPopup::backdrop {
+  background: #3026370a;
+}
+body:has(.accountPopup[open]) {
+  overflow: hidden;
+}
+.accountTitle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 17px;
+  font-weight: 700;
+}
+.accountTitle button {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  background: #f6f2f8;
+  color: #69468a;
+  border-radius: 12px;
+}
+.accountPopup nav {
+  display: grid;
+  gap: 4px;
+  margin: 12px 0 0;
+}
+.accountPopup nav a,
+.accountPopup .exit {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 10px;
+}
+.accountPopup nav a:is(:hover, [aria-current]),
+.accountPopup .exit:hover,
+.accountTitle button:hover {
+  background: #eee8f5;
+  color: #69468a;
+}
+.accountPopup .exit {
+  margin-top: 12px;
+  border: 1px solid var(--sand);
+  width: 100%;
+  justify-content: center;
+}
+.accountPopup button {
+  cursor: pointer;
+}
