@@ -1,7 +1,7 @@
 "use client";
 import { packLabel } from "@/components/packLabel";
 import Link from "next/link";
-import { bases, basesSection, withBases } from "@/components/Bases";
+import { basesSection, withBases } from "@/components/Bases";
 import { useState, useRef } from "react";
 import Image from "next/image";
 import {
@@ -235,7 +235,7 @@ export default function Studio({
         <div className="line">
           <h1>
             {products ? "Товары" : "Страницы сайта"}{" "}
-            <sup>{products ? rows.length : db.pages.length + 1}</sup>
+            <sup>{products ? rows.length : db.pages.length}</sup>
           </h1>
           {!products && (
             <a className="primary" href="/admin/banners">
@@ -274,14 +274,6 @@ export default function Studio({
                 </button>
               </article>
             ))}
-            <article>
-              <details>
-                <summary>{bases.name} · SEO</summary>
-                <p>{bases.title}</p>
-                <p>{bases.description}</p>
-              </details>
-              <a target="_blank" href={bases.path}>{bases.path} <ArrowUpRight /></a>
-            </article>
           </div>
         ) : (
           <>

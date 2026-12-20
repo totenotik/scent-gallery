@@ -70,13 +70,23 @@ def integrate(folder,write,revision,seo_only,backup):
   finally:
    Path(tmp).unlink(missing_ok=True)
  photos={}
+ if added:
+  require([page['path'] for page in catalog['pages']]==['/','/candlescience'],'Проверьте страницы перед импортом')
+  page=read(src/'bases-page.json')
+  page['cover']='4d5ce9a0-3d25-40d1-9579-fecd3886a6f7'
+  catalog['pages'].append(page)
+  photos[page['cover']+'.webp']=(src/(page['cover']+'.webp')).read_bytes()
  for p in added:
   photo=str(uuid.UUID(p['cover']))+'.webp'
   content=(src/photo).read_bytes()
   require(content[8:12]==b'WEBP','Ошибка фото')
   if (folder/photo).exists():require((folder/photo).read_bytes()==content,'Фото уже занято')
   else:photos[photo]=content
- for photo,content in photos.items():put(folder/photo,content)
+ for photo,content in photos.items():
+  require(content[8:12]==b'WEBP','Ошибка фото')
+  require(not (folder/photo).exists() or (folder/photo).read_bytes()==content,'Фото уже занято')
+ for photo,content in photos.items():
+  if not (folder/photo).exists():put(folder/photo,content)
  catalog['revision']+=1
  put(file,json.dumps(catalog,ensure_ascii=False,separators=(',',':')).encode())
  print('CATALOG OK',catalog['revision'])

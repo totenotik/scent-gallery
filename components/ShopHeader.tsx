@@ -7,7 +7,7 @@ import { bases } from "./Bases";
 import { BasketButton } from "./Basket";
 import { SearchMenu } from "./SearchMenu";
 import Link from "next/link";
-import { Menu } from "lucide-react";
+import { ChevronDown, Menu, Droplets, Layers, Leaf, Flame, Snowflake, Sun, Flower2, Sparkles, Grid2X2, FlaskConical, Truck, List, Tags } from "lucide-react";
 import "./storefront.css";
 import Image from "next/image";
 export function photo(id: string | undefined, alt: string, priority = false, banner = false) {
@@ -48,6 +48,11 @@ export function photo(id: string | undefined, alt: string, priority = false, ban
   );
 }
 import { collections } from "./Collections";
+const symbols = { all: Droplets, new: Sparkles, popular: Flame, winter: Snowflake, spring: Flower2, summer: Sun, autumn: Leaf };
+function CollectionIcon({ id }: { id: keyof typeof symbols }) {
+  const Icon = symbols[id];
+  return <Icon aria-hidden />;
+}
 export function ShopHeader({
   logo,
   q = "",
@@ -70,38 +75,39 @@ export function ShopHeader({
         <nav>
           <ShopMenu className="catalogMenu">
             <summary className={active === "catalog" ? "current" : undefined}>
-              <Menu className="mobileText"/><span>Каталог</span>
+              <Menu className="mobileText"/><span>Каталог</span><ChevronDown className="navCaret" aria-hidden />
             </summary>
             <aside>
-              <Link className="mobileCatalog" prefetch={false} href="/?catalog=1">Все товары</Link>
-              <Link prefetch={false} className="mobileCatalog" href="/?catalog=1&view=list">Быстрый заказ</Link>
+              <Link className="mobileCatalog" prefetch={false} href="/?catalog=1"><Grid2X2 aria-hidden />Все товары</Link>
+              <Link prefetch={false} className="mobileCatalog" href="/?catalog=1&view=list"><List aria-hidden />Быстрый заказ</Link>
+              <Link prefetch={false} href="/?catalog=1&category=oils"><Droplets aria-hidden />Ароматические масла</Link>
+              <a href={bases.path}><FlaskConical aria-hidden />{bases.name}</a>
               <details name="catalog-section">
-                <summary>Бренды</summary>
-                <a href="/candlescience">CandleScience</a>
+                <summary><Tags aria-hidden />Бренды</summary>
+                <a href="/candlescience"><Flame aria-hidden />CandleScience</a>
               </details>
               <details name="catalog-section">
-                <summary>Коллекции</summary>
+                <summary><Layers aria-hidden />Коллекции</summary>
                 {collections.map(([key, label, href]) => (
-                  <a key={key} href={href}>{label}</a>
+                  <a key={key} href={href}><CollectionIcon id={key}/>{label}</a>
                 ))}
               </details>
-              <a href={bases.path}>{bases.name}</a>
-              <a href="/paydelivery">Оплата и доставка</a>
+              <a href="/paydelivery"><Truck aria-hidden />Оплата и доставка</a>
             </aside>
           </ShopMenu>
           <Link prefetch={false} className="quickOrder" href="/?catalog=1&view=list" title="Все товары списком">Быстрый заказ</Link>
           <ShopMenu>
-            <summary>Бренды</summary>
+            <summary>Бренды<ChevronDown className="navCaret" aria-hidden /></summary>
             <aside>
-              <a href="/candlescience">CandleScience</a>
+              <a href="/candlescience"><Flame aria-hidden />CandleScience</a>
             </aside>
           </ShopMenu>
           <ShopMenu>
-            <summary>Коллекции</summary>
+            <summary>Коллекции<ChevronDown className="navCaret" aria-hidden /></summary>
             <aside>
               {collections.slice(1).map(([k, title, href]) => (
                 <a key={k} href={k === "new" || k === "popular" ? href : "/candlescience" + href.slice(1)}>
-                  {title}
+                  <CollectionIcon id={k}/>{title}
                 </a>
               ))}
             </aside>

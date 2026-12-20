@@ -362,10 +362,16 @@ try {
     }
   }
   await click("Компактные карточки");
-  await spruce.getByRole("button",{name:"Семейства"}).click();
-  await spruce.getByText("Хвойный",{exact:true}).waitFor();
-  await spruce.getByRole("button",{name:"Оттенки"}).click();
-  await spruce.getByText("Еловый",{exact:true}).waitFor();
+  const pine = spruce.getByText("Хвойный",{exact:true});
+  await pine.click();
+  await p.waitForURL(/family=coniferous/);
+  assert.equal(await pine.getAttribute("aria-pressed"), "true");
+  await pine.click();
+  await spruce.getByRole("button",{name:"Все характеристики"}).click();
+  const fir = spruce.getByText("Еловый",{exact:true});
+  await fir.click();
+  await p.waitForURL(/facet=spruce/);
+  await fir.click();
   await spruce.locator("h2").click();
   await p.waitForURL("**/oils/*?variant=*");
   await p.reload();

@@ -1,7 +1,7 @@
 import { winterId, withSeasons } from "./ScentSeasons";
 import { Droplet } from "lucide-react";
 import { CardPhoto, CatalogCard, TraitTabs } from "./CatalogCards";
-import { labels } from "@/lib/oil";
+
 
 import { cache } from "react";
 import { connection } from "next/server";
@@ -59,7 +59,7 @@ export function cards(rows: Product[], prioritize = true) {
         stock,
       }))}
     >
-      <TraitTabs family={labels(p, "family")} facet={labels(p, "facet")} />
+      <TraitTabs family={p.family || []} facet={p.facet || []} />
     </CatalogCard>
   ));
 }

@@ -49,6 +49,7 @@ export default async function Storefront({
                   true,
                   true,
                 )}
+                {page.cover === "5bb1b0f3-122a-443c-9a8b-c660f3c2f428" && <span aria-hidden className="heroAction">В каталог</span>}
               </a>
             </h1>
         )}
@@ -63,6 +64,7 @@ export default async function Storefront({
           <CatalogGrid
             key={JSON.stringify([
               view,
+              params.category,
               params.group,
               params.brand,
               params.family,
@@ -76,10 +78,11 @@ export default async function Storefront({
             initial={view}
             params={params}
             sortRows={matches.map(p=>({
-              name:p.name,
+              name:p.name, skus:p.variants.map(v=>v.sku),
               price:Math.min(...p.variants.map(v=>v.price)),
             }))}
             facets={matches.map((p) => ({
+              category: [p.sections.includes("bases-additives") ? "bases" : "oils"],
               brand: p.sections.includes("cs") ? ["cs"] : [],
               family: p.family || [],
               facet: p.facet || [],

@@ -431,3 +431,14 @@ body:has(.storeBasket[open]) {
 .lineWeights:has(.packSelect) {min-width:0;flex:1 1 155px}
 .packPanel .packSelect {margin:14px 0}
 .cardPacks:has(.packSelect), .packOptions:has(.packSelect) {min-width:0}
+:is(.storeBasket,.cab) .shipping .pickupField button.pickupClear{
+ cursor:pointer;display:grid;place-items:center;width:38px;height:38px;min-height:0;
+ border:0;border-radius:50%;padding:0;right:4px;bottom:3px;z-index:1
+}
+:is(.storeBasket,.cab) .shipping .pickupField button.pickupClear:is(:hover,:focus-visible,:active){
+ background:#f7e9de;color:#913b20
+}
+.shop .listingCard>.coverHeart{top:11px;right:11px}
+.shop :is(.listingCard,.searchHit) .coverHeart svg{width:18px;height:18px}
+.shop .searchHit .coverHeart{top:7px;right:7px}
+@media(max-width:550px){.shop .listingCard>.coverHeart{top:6px;right:6px}}

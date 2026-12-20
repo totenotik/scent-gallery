@@ -78,6 +78,12 @@ try {
         await sync(t, env, mock);
         assert.equal(calls, n);
         await pay(150000);
+        for (const item of [{mg:0,ml:100,qty:1},{mg:600000,qty:2}]) {
+          await t`update shop.orders set items=${t.json([item])} where id=${id}`;
+          await sync(t, env, mock);
+          assert.equal(calls, n);
+        }
+        await t`update shop.orders set items='[]' where id=${id}`;
         await sync(t, { ...env, CDEK_CREATE_ENABLED: "false" }, mock);
         assert.equal(calls, n);
         await sync(t, env, mock);

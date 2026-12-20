@@ -136,6 +136,8 @@ function RequestCard({
             <span>СДЭК · {o.tracking}</span>
           ))}
       </div>
+      {admin && !o.tracking && (o.items.some(i => i.ml) || o.items.reduce((sum,i)=>sum+i.mg*i.qty,0)>1_000_000) &&
+        <p>СДЭК · проверьте вес и габариты, оформите отправление вручную.</p>}
       <details open={detail}>
         <summary>
           <span>Показать товары</span>

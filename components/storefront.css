@@ -298,12 +298,12 @@
 [data-view=compact] .traitTabs { display: block; margin-bottom: 10px; }
 [data-view=compact] .cardPhoto { aspect-ratio: 3/2; }
 [data-view=compact] .coverLink h2 { font-size: 15px; margin: 10px 0 6px; }
-.traitTabs [role=group] { display: flex; gap: 12px; flex-wrap: wrap; }
-.traitTabs button { min-height: 34px; font-size: 13px; border-bottom: 2px solid transparent; }
-.traitTabs button[aria-expanded=true] { border-color: var(--terracotta); color: #973a1b; }
-.traitValues { display: flex; flex-wrap: wrap; gap: 4px; padding: 8px 0; }
-.traitValues span { font-size: 12px; background: #efe6dd; padding: 4px 8px; border-radius: 16px; }
-.traitValues[data-kind=facet] span { background: #fbe9e0; color: #87391e; }
+.traitValues{display:flex;flex-wrap:wrap;gap:4px;padding:5px 0}
+.traitValues button{font-size:11px;line-height:1.35;max-width:100%;padding:4px 7px;border-radius:16px;background:#efe6dd}
+.traitValues button[data-kind=facet]{background:#fbe9e0;color:#87391e}
+.traitValues button.traitMore{background:#f1eef5;color:#65447c}
+.traitValues button:hover{box-shadow:inset 0 0 0 1px var(--terracotta)}
+.traitValues button[aria-pressed=true]{background:var(--plum);color:white}
 [data-view=list] .grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
 [data-view=list] .listingCard { padding: 8px 10px; border-radius: 12px; }
 [data-view=list] .listingCard,
@@ -375,7 +375,7 @@ html:has(.stickyNav){scroll-padding-top:80px}
 [data-view=compact] .coverLink h2{margin:0 0 6px;font-size:14px}
 [data-view=compact] .cardPacks{grid-column:1/-1}
 [data-view=compact] .traitTabs button{font-size:12px;min-height:30px}
-[data-view=compact] .traitValues span{font-size:11px;padding:3px 6px}
+
 @media(max-width:1150px){
 html:has(.stickyNav){scroll-padding-top:130px}
 [data-view=compact] .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -549,13 +549,6 @@ html:has(.stickyNav){scroll-padding-top:145px}
 @media (hover:hover) and (prefers-reduced-motion:no-preference){
  .stickyNav nav :is(a,summary){transition:color .18s ease,transform .18s ease}
  .stickyNav nav>a,.stickyNav nav>details>summary{position:relative}
- .stickyNav nav>a:not(.current)::after,.stickyNav nav>details>summary:not(.current)::after{
-  content:"";position:absolute;left:0;right:0;bottom:-.48em;height:2px;
-  background:var(--terracotta);transform:scaleX(0);transform-origin:left;transition:transform .2s ease
- }
- .stickyNav nav>a:is(:hover,:focus-visible)::after,
- .stickyNav nav>details>summary:is(:hover,:focus-visible)::after,
- .stickyNav nav>details[open]>summary::after{transform:scaleX(1)}
  .stickyNav nav aside :is(a,summary):is(:hover,:focus-visible){transform:translateX(3px)}
  .catalogMenu aside summary::after{transition:transform .18s ease}
 }
@@ -630,7 +623,55 @@ body:has(.searchScreen[open]){overflow:hidden}
  .searchBody{padding-top:10px}
  .searchScreen .searchBody form.oilSearch{height:48px;font-size:16px}
 }
-.stickyNav nav .quickOrder{color:#974328;background:#f7e9de;padding:8px 12px;border-radius:10px;font-weight:700}
+.stickyNav header nav .current{border:0}
+.stickyNav header nav :is(a,summary){text-decoration:none}
+.stickyNav header nav > a:hover,.stickyNav header nav > details[open] > summary{color:var(--terracotta)}
+.stickyNav nav aside a:not(.mobileCatalog),.stickyNav nav aside summary{display:flex;align-items:center;gap:10px}
+.stickyNav nav aside summary::after{margin-left:auto}
+.stickyNav nav aside svg{width:18px;height:18px;flex:none;color:#98422a}
+.stickyNav nav .navCaret{width:14px;height:14px;margin-left:4px}
+.stickyNav nav details[open]>summary .navCaret{transform:rotate(180deg)}
+@media(min-width:701px){
+ .stickyNav header{column-gap:clamp(14px,1.3vw,23px)}
+ .stickyNav header nav{font-size:clamp(12px,.88vw,15px);gap:clamp(12px,1.55vw,28px)}
+ .stickyNav header nav>details{position:relative}
+ .stickyNav header nav>details>summary{display:flex;align-items:center;min-height:44px}
+ .stickyNav header nav>details>aside{left:-12px;top:100%;width:252px;border:1px solid var(--sand);font-size:14px}
+}
+@media(max-width:700px){
+ .stickyNav header nav .catalogMenu>summary .navCaret{display:none}
+ .stickyNav nav .catalogMenu aside .mobileCatalog{display:flex;gap:10px;align-items:center}
+}
+.basesIntro{display:flex;align-items:center;justify-content:space-between;gap:18px;background:#f8eee3;border:1px solid var(--sand);border-radius:18px;overflow:hidden}
+.basesIntro>div{padding:clamp(18px,3vw,42px)}
+.basesIntro img{width:31%;height:230px;object-fit:cover;object-position:50% 34%;mask-image:linear-gradient(90deg,transparent,#000 32%)}
+@media(max-width:700px){
+ .basesIntro{flex-direction:column-reverse;gap:0}
+ .basesIntro img{width:100%;height:125px;mask-image:none}
+ .basesIntro p{font-size:14px}
+}
 @media(min-width:701px) and (max-width:1200px){
  .stickyNav header nav{gap:8px 12px;flex-wrap:wrap}
 }
+.shop .hero a{position:relative;container-type:inline-size}
+.heroAction{
+ position:absolute;left:3.72%;top:64.75%;width:15.65%;height:12.55%;display:grid;place-items:center;
+ color:white;background:var(--terracotta);font-size:2.22cqw;font-weight:600;line-height:1;
+ border-radius:.9cqw;opacity:0;box-shadow:0 .4cqw 1cqw #57230a30;pointer-events:none
+}
+.hero a:is(:hover,:focus-visible,:active) .heroAction{opacity:1;transform:scale(1.035)}
+@media(prefers-reduced-motion:no-preference){.heroAction{transition:opacity .16s,transform .16s}}
+.shop :is(.quickFind,.facetFind,.oilSearch) input::-webkit-search-cancel-button{display:none}
+.shop :is(.quickFind,.facetFind,.oilSearch) button.searchClear{
+ display:grid;place-items:center;width:34px;height:34px;flex:none;padding:0;
+ background:transparent;border:0;border-radius:50%;color:#66576a;cursor:pointer
+}
+.shop :is(.quickFind,.facetFind,.oilSearch) button.searchClear svg{width:18px;height:18px}
+.shop :is(.quickFind,.facetFind,.oilSearch) button.searchClear:is(:hover,:focus-visible,:active),
+.searchScreen .searchHead button[aria-label="Закрыть поиск"]:is(:hover,:focus-visible,:active){
+ cursor:pointer;background:#f7e9de;color:#913b20
+}
+.quickFind .searchClear{margin-right:-9px}
+.facetFind{position:relative}
+.facetFind input{padding-right:36px}
+.facetFind .searchClear{position:absolute;right:2px;top:50%;transform:translateY(-50%)}

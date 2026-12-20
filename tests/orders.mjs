@@ -125,6 +125,14 @@ try {
   const map = p.locator(".profileDelivery iframe.pickupMap");
   await map.waitFor();
   assert.match(await map.getAttribute("src"), /pt=/);
+  await p.locator("#profile-delivery-point").fill("Тест");
+  for (const [label, field] of [["Очистить пункт выдачи","point"],["Очистить город","city"]]) {
+    const clear = p.getByRole("button",{name:label,exact:true});
+    await clear.hover();
+    assert.equal(await clear.evaluate(el => getComputedStyle(el).cursor), "pointer");
+    await clear.click();
+    assert.equal(await p.locator("#profile-delivery-"+field).inputValue(), "");
+  }
   await go("/");
   await p.locator(".catalogMenu>summary").click();
   await p.locator(".mobileCatalog").first().waitFor();
@@ -168,7 +176,10 @@ try {
   await p.locator(".packBasket").click();
   await p.locator(".basketIcon").click();
   await p.locator(".shipping [name=email][readonly]").waitFor();
-  assert.equal(await p.locator("[name=address]").inputValue(), "Пункт тест 1");
+  await p.waitForFunction(()=>document.querySelector('.shipping [name=city]')?.value==="Пермь");
+  for (const [field, expected] of Object.entries({
+    name:"Тестовый Клиент", phone:"+7 (900) 000-00-00", email:mail, city:"Пермь", address:"Пункт тест 1",
+  })) assert.equal(await p.locator(".shipping [name="+field+"]").inputValue(), expected);
   await p.locator("[name=consent]").check();
   await click("Оформить заказ");
   await p.getByText(/Заявка №.*принята/).waitFor();
@@ -237,6 +248,8 @@ try {
   assert.equal(await offices.count(), 501);
   await offices.last().click();
   await guest.getByText(/MSK500 · Москва/).waitFor();
+  await guest.locator("iframe.pickupMap").waitFor();
+  assert.equal(await guest.locator(".pickupLinks a").count(),0);
   await city.fill("Пермь");
   assert.equal(
     await guest.locator(".shipping [name=pointCode]").inputValue(),
@@ -258,7 +271,11 @@ try {
     await guest.locator(".shipping [name=address]").inputValue(),
     "TEST1, Ленина, 10",
   );
-  await guest.locator("[name=consent]").check();
+  const acknowledgement = guest.locator("[name=consent]");
+  assert.ok(await acknowledgement.isChecked());
+  await acknowledgement.uncheck();
+  assert.equal(await acknowledgement.evaluate(el => el.checkValidity()), false);
+  await acknowledgement.check();
   await guest
     .locator(".shipping [name=address]")
     .evaluate((el) => (el.value = "TEST1, другой адрес"));
