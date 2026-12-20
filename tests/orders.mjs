@@ -60,6 +60,22 @@ p.setDefaultTimeout(10000);
 p.on("pageerror", (e) => console.log("ERROR", e.message));
 try {
   await sleep(800);
+  const robots = await fetch(root + "/robots.txt");
+  assert.equal(robots.status, 200);
+  assert.match(await robots.text(), /Sitemap: https:\/\/scentory\.ru\/sitemap\.xml/);
+  const file = dir + "/catalog.json";
+  const fixture = JSON.parse(readFileSync(file, "utf8"));
+  for (const visible of [true, false, true]) {
+    fixture.products[0].visible = visible;
+    writeFileSync(file, JSON.stringify(fixture));
+    const sitemap = await fetch(root + "/sitemap.xml");
+    assert.equal(sitemap.status, 200);
+    assert.match(sitemap.headers.get("content-type"), /xml/);
+    const entries = Array.from((await sitemap.text()).matchAll(/<loc>(.*?)<\/loc>/g), m => m[1]);
+    const paths = ["/", "/candlescience", "/bases", "/paydelivery", "/helpreturn", "/privacy"];
+    if (visible) paths.push("/oils/" + product.product_id);
+    assert.deepEqual(entries.sort(), paths.map(path => "https://scentory.ru" + path).sort());
+  }
   await go("/");
   await p.locator("a.mobileText[href='/account']").click();
   await p.locator("dialog.auth[open]").waitFor();
