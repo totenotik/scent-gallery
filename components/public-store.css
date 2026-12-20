@@ -397,7 +397,6 @@ body:has(.storeBasket[open]) {
 .orderDrawer .shipping fieldset{margin:0;padding:16px;gap:14px;box-shadow:0 3px 12px #30263705}
 .orderDrawer .shipping legend{float:left;width:100%;line-height:1.35;color:var(--plum)}
 .orderDrawer .shipping .orderAmount strong{font-size:17px}
-.storeBasket .basketTop button.shareCart{width:auto;padding:0 12px;gap:7px;border-radius:20px;font-size:13px}
 .orderDrawer .orderGoal{background:white;border:1px solid var(--sand)}
 .orderGoal[data-half=false] .goalTrack>div{background:#c74440}
 .orderGoal[data-half=false]>span{color:#a52c2c}
@@ -405,9 +404,49 @@ body:has(.storeBasket[open]) {
 .orderGoal[data-half=true][data-reached=false]>span{color:#805600}
 @media(max-width:540px){
  .orderDrawer .shipping fieldset{padding:12px}
- .orderDrawer:not(.savedDrawer) .basketTop{display:grid;grid-template-columns:1fr auto;gap:5px;padding:10px 0}
- .orderDrawer .basketTop button.shareCart{grid-column:1;grid-row:2;justify-self:start;padding:0;background:transparent;height:28px;color:#853e27}
- .orderDrawer .basketTop button.shareCart svg{width:16px}
- .orderDrawer .basketTop button.shareCart+button{grid-area:1/2/3/3}
+ .orderDrawer:not(.savedDrawer) .basketTop{gap:5px;padding:10px 0}
 }
 .shipping input:is(:user-invalid,[aria-invalid=true]){outline:2px solid #b83934;scroll-margin-block:110px}
+
+.packSelect {
+  display:block;
+  width:100%;
+  min-width:0;
+  max-width:100%;
+  min-height:44px;
+  padding:8px;
+  background:white;
+  border:1px solid #E7DCD1;
+  border-radius:10px;
+  color:#302637;
+  font:inherit;
+  font-size:clamp(13px,1vw,16px);
+  text-overflow:ellipsis;
+}
+.packSelect:focus-visible {outline:2px solid #69468a;outline-offset:2px}
+.lineWeights:has(.packSelect) {min-width:0;flex:1 1 155px}
+.packPanel .packSelect {margin:14px 0}
+.cardPacks:has(.packSelect), .packOptions:has(.packSelect) {min-width:0}
+:is(.storeBasket,.cab) .shipping .pickupField button.pickupClear{
+ cursor:pointer;display:grid;place-items:center;width:38px;height:38px;min-height:0;
+ border:0;border-radius:50%;padding:0;right:4px;bottom:3px;z-index:1
+}
+:is(.storeBasket,.cab) .shipping .pickupField button.pickupClear:is(:hover,:focus-visible,:active){
+ background:#f7e9de;color:#913b20
+}
+.shop .listingCard>.coverHeart{top:11px;right:11px}
+.shop :is(.listingCard,.searchHit) .coverHeart svg{width:18px;height:18px}
+.shop .searchHit .coverHeart{top:7px;right:7px}
+@media(max-width:550px){.shop .listingCard>.coverHeart{top:6px;right:6px}}
+.storeBasket .shipping button.checkOrder:not(.basketBack){background:#69468a;color:white}
+.storeBasket .shipping button.checkOrder:enabled:hover{background:#593776}
+.storeBasket .shipping button.checkOrder:focus-visible{outline:2px solid #69468a;outline-offset:3px}
+
+@media (prefers-reduced-motion: no-preference) {
+  .toolCount { animation: countChange 240ms ease-out }
+  @keyframes countChange {
+    from { transform: translateY(2px) scale(.86); opacity:.72 }
+    60% { transform: scale(1.06) }
+    to { transform: none; opacity:1 }
+  }
+}

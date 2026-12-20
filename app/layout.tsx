@@ -1,3 +1,4 @@
+import { IconHints } from "@/components/IconHints";
 import { Suspense } from "react";
 import Metrika from "@/components/Metrika";
 import type { Metadata } from "next";
@@ -15,6 +16,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="ru" className="h-full antialiased">
       <body className="min-h-full flex flex-col">
         {children}
+        <IconHints />
         <Suspense fallback={null}>
           <Metrika />
         </Suspense>

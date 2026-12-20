@@ -38,15 +38,30 @@ export function Checkout({
   const [error, fail] = useState("");
   const [busy, send] = useState(false);
   const requestId = useRef("");
+  const prior = useRef("");
+  const [deliverySession, resetDelivery] = useState(0);
   const [account, setAccount] = useState("");
   const [name, setName] = useState("");
   useEffect(() => {
     if (!opened) return;
     const controller = new AbortController();
-    fetch("/api/profile", { signal: controller.signal, cache: "no-store" })
+    fetch("/api/profile?checkout=1", { signal: controller.signal, cache: "no-store" })
       .then((r) => (r.ok ? r.json() : null))
       .then((user) => {
-        if (!user || controller.signal.aborted) return;
+        if (controller.signal.aborted) return;
+        const account = prior.current;
+        prior.current = user?.email || "";
+        if (!user || (account && account !== user.email)) {
+          if (account) {
+            setAccount("");
+            setName("");
+            setPhone("");
+            setSaved(undefined);
+            resetDelivery(value => value + 1);
+            requestId.current = "";
+          }
+          if (!user) return;
+        }
         setAccount(user.email);
         setName((old) => old || user.name);
         setPhone((old) => old || mask(user.phone));
@@ -155,6 +170,7 @@ export function Checkout({
         </label>
       </fieldset>
       <DeliveryFields
+        key={deliverySession}
         opened={opened}
         saved={saved}
         clearError={() => fail("")}
@@ -162,7 +178,7 @@ export function Checkout({
       <fieldset>
         <legend>Итого</legend>
         <label className="ack">
-          <input type="checkbox" required name="consent" />
+          <input type="checkbox" required defaultChecked name="consent" />
           <span>
             Я ознакомился с{" "}
             <a href="/privacy" target="_blank" rel="noreferrer">

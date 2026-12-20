@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useRef, useState } from "react";
 import SearchResults, { type Hit } from "./SearchResults";
 import { ArrowLeft, Search, X } from "lucide-react";
+import { SearchClear } from "./SearchClear";
 import { BasketButton } from "./Basket";
 
 export function SearchMenu({ initial = "", hits }: { initial?: string; hits?: Hit[] }) {
@@ -79,6 +80,7 @@ export function SearchMenu({ initial = "", hits }: { initial?: string; hits?: Hi
               placeholder="Поиск по каталогу"
               autoComplete="off"
             />
+            {query && <SearchClear clear={() => setQuery("")} />}
           </form>
           {open && <SearchResults hits={hits} query={query.trim()} change={setQuery} />}
         </div>

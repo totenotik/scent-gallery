@@ -39,6 +39,8 @@ export async function sync(sql, env, request) {
   const pending =
     await sql`select s.*,o.pickup from shop.shipments s join shop.orders o on o.id=s.order_id where s.mode=${mode} and s.state='pending' and o.tracking='' order by s.updated limit 30`;
   const eligible = sql`o.paid and o.delivery is not null and o.status in ('new','confirmed','packing') and o.tracking='' and o.pickup->>'mode'=${mode}
+ and not exists(select 1 from jsonb_array_elements(o.items) item where (item->>'ml')::numeric>0)
+ and coalesce((select sum((item->>'mg')::numeric * (item->>'qty')::numeric) from jsonb_array_elements(o.items) item),0)<=1000000
  and not exists(select 1 from shop.shipments s where s.order_id=o.id)
  and exists(select 1 from shop.payment_events e where e.order_id=o.id and not e.revoked and e.currency='RUB' and e.amount=o.subtotal+o.delivery and e.confirmed_at>=o.created and e.confirmed_at<=now() and e.confirmed_at>=${create ? new Date(from) : new Date()})`;
   const orders = create

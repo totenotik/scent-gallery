@@ -1,6 +1,9 @@
 "use client";
+import { packLabel, unitPrice } from "./packLabel";
+import { PackSelect } from "./PackSelect";
 
-import { ListView } from "./FilterGrid";
+import { terms } from "@/lib/oil";
+import { ListView, TraitFilters } from "./FilterGrid";
 import { useContext, useState, type ReactNode } from "react";
 import { AddPack, Favorite } from "./Basket";
 import { rub, type Weight } from "./OilWeights";
@@ -52,21 +55,21 @@ export function CatalogCard({ path, name, photo, rows, children }: CardProps) {
           role="group"
           aria-label={"Фасовки — " + name}
         >
-          {rows.map((v) => (
+          {rows.length > 5 ? <PackSelect rows={rows} value={current.variant_id} label={"Фасовка и цена · " + name}
+            identify={v => v.variant_id} onPick={v => pick(v.variant_id)} /> : rows.map((v) => (
             <button
               type="button"
               key={v.variant_id}
               aria-pressed={current.variant_id === v.variant_id}
               aria-label={
-                v.mg / 1000 +
-                " г, " +
+                packLabel(v) + ", " +
                 rub(v.price) +
                 (v.stock === 0 ? ", нет в наличии" : "")
               }
               data-empty={v.stock === 0}
               onClick={() => pick(v.variant_id)}
             >
-              {v.mg / 1000} г
+              {packLabel(v)}
             </button>
           ))}
         </div>
@@ -75,13 +78,13 @@ export function CatalogCard({ path, name, photo, rows, children }: CardProps) {
           {list && <Favorite id={current.variant_id} cover />}
           <AddPack
             id={current.variant_id}
-            grams={current.mg / 1000}
+            size={packLabel(current)}
             name={name}
           />
           <span>
             {current.stock === 0
               ? "Нет в наличии"
-              : rub(Math.round((current.price * 1000) / current.mg)) + " / г"}
+              : unitPrice(current)}
           </span>
         </div>
       </div>
@@ -97,44 +100,29 @@ export function TraitTabs({
   family: string[];
   facet: string[];
 }) {
-  const [active, setActive] = useState("");
-  if (!family.length && !facet.length) return null;
-  const values = active === "family" ? family : facet;
+  const filters = useContext(TraitFilters);
+  const [expanded, setExpanded] = useState(false);
+  if (!filters || (!family.length && !facet.length)) return null;
+  const tags = [
+    ...family.slice(0, 2).map(id => ({kind:"family" as const, id})),
+    ...facet.map(id => ({kind:"facet" as const, id})),
+    ...family.slice(2).map(id => ({kind:"family" as const, id})),
+  ];
+  const shown = tags.filter(({kind,id}, i) => expanded || i < 3 || filters.selected[kind].includes(id));
   return (
     <div className="traitTabs">
-      <div role="group" aria-label="Характеристики аромата">
-        {(
-          [
-            ["family", "Семейства", family],
-            ["facet", "Оттенки", facet],
-          ] as const
-        ).map(([k, label, tags]) =>
-          tags.length ? (
-            <button
-              type="button"
-              key={k}
-              aria-expanded={active === k}
-              onClick={() => setActive(active === k ? "" : k)}
-            >
-              {label}
-            </button>
-          ) : null,
-        )}
+      <div className="traitValues" role="group" aria-label="Характеристики аромата">
+        {shown.map(({kind,id}) => (
+          <button type="button" key={kind+id} data-kind={kind}
+            aria-pressed={filters.selected[kind].includes(id)}
+            title={(kind === "family" ? "Семейство · " : "Оттенок · ") + terms[kind][id]}
+            onClick={() => filters.flip(kind,id)}>{terms[kind][id]}</button>
+        ))}
+        {(expanded || shown.length < tags.length) && <button type="button"
+          className="traitMore" aria-expanded={expanded}
+          aria-label={expanded ? "Свернуть характеристики" : "Все характеристики"}
+          onClick={() => setExpanded(!expanded)}>{expanded ? "Свернуть" : "+"+(tags.length-shown.length)}</button>}
       </div>
-      {!active && (
-        <div className="traitValues">
-          {family.slice(0, 3).map((t) => (
-            <span key={t}>{t}</span>
-          ))}
-        </div>
-      )}
-      {active && (
-        <div className="traitValues" data-kind={active}>
-          {values.map((t) => (
-            <span key={t}>{t}</span>
-          ))}
-        </div>
-      )}
     </div>
   );
 }

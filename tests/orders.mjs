@@ -63,6 +63,15 @@ try {
   const robots = await fetch(root + "/robots.txt");
   assert.equal(robots.status, 200);
   assert.match(await robots.text(), /Sitemap: https:\/\/scentory\.ru\/sitemap\.xml/);
+  for (const path of ["/paydelivery", "/helpreturn", "/privacy"]) {
+    const page = await fetch(root + path, { redirect: "error" });
+    assert.equal(page.status, 200);
+    assert.match(await page.text(), /<meta name="robots" content="noindex, follow"/);
+  }
+  const verification = await fetch(root + "/yandex_86e189d20a39bd7d.html", { redirect: "error" });
+  assert.equal(verification.status, 200);
+  assert.match(verification.headers.get("content-type"), /text\/html/);
+  assert.match(await verification.text(), /Verification: 86e189d20a39bd7d/);
   const file = dir + "/catalog.json";
   const fixture = JSON.parse(readFileSync(file, "utf8"));
   for (const visible of [true, false, true]) {
@@ -72,7 +81,7 @@ try {
     assert.equal(sitemap.status, 200);
     assert.match(sitemap.headers.get("content-type"), /xml/);
     const entries = Array.from((await sitemap.text()).matchAll(/<loc>(.*?)<\/loc>/g), m => m[1]);
-    const paths = ["/", "/candlescience", "/bases", "/paydelivery", "/helpreturn", "/privacy"];
+    const paths = ["/", "/candlescience", "/bases"];
     if (visible) paths.push("/oils/" + product.product_id);
     assert.deepEqual(entries.sort(), paths.map(path => "https://scentory.ru" + path).sort());
   }
@@ -116,12 +125,22 @@ try {
   const map = p.locator(".profileDelivery iframe.pickupMap");
   await map.waitFor();
   assert.match(await map.getAttribute("src"), /pt=/);
+  await p.locator("#profile-delivery-point").fill("Тест");
+  for (const [label, field] of [["Очистить пункт выдачи","point"],["Очистить город","city"]]) {
+    const clear = p.getByRole("button",{name:label,exact:true});
+    await clear.hover();
+    assert.equal(await clear.evaluate(el => getComputedStyle(el).cursor), "pointer");
+    await clear.click();
+    assert.equal(await p.locator("#profile-delivery-"+field).inputValue(), "");
+  }
   await go("/");
   await p.locator(".catalogMenu>summary").click();
   await p.locator(".mobileCatalog").first().waitFor();
   await p.keyboard.press("Escape");
   await p.locator(".searchMenu summary").click();
   await p.locator(".searchMenu input").fill("Ель");
+  await p.waitForFunction(()=>document.querySelectorAll(".searchHit").length===1);
+  assert.match(await p.locator(".searchHit").innerText(),/Blue Spruce/);
   await p.locator(".suggest a").first().click();
   await p.locator(".weights").waitFor();
   await p.locator(".weights button").last().click();
@@ -159,7 +178,28 @@ try {
   await p.locator(".packBasket").click();
   await p.locator(".basketIcon").click();
   await p.locator(".shipping [name=email][readonly]").waitFor();
-  assert.equal(await p.locator("[name=address]").inputValue(), "Пункт тест 1");
+  const empty = p.getByRole("button",{name:"Очистить корзину"});
+  await empty.click();
+  await p.getByText("Удаление через 3 с",{exact:true}).waitFor();
+  await p.getByRole("button",{name:/Отменить/}).click();
+  await sleep(3150);
+  assert.equal(await p.locator(".storeBasket[open] .shopLine").count(),1);
+  await empty.click();
+  const began = Date.now();
+  await p.getByText("Корзина пока пуста").waitFor();
+  assert.ok(Date.now()-began>=2800);
+  await p.keyboard.press("Escape");
+  await p.locator(".packBasket").click();
+  await p.locator(".basketIcon").click();
+  await p.locator(".shipping [name=email][readonly]").waitFor();
+  const share = p.getByRole("button",{name:"Поделиться корзиной"});
+  assert.equal(await share.innerText(),"");
+  await share.hover();
+  await p.locator(".iconHint:popover-open").filter({hasText:"Поделиться корзиной"}).waitFor();
+  await p.waitForFunction(()=>document.querySelector('.shipping [name=city]')?.value==="Пермь");
+  for (const [field, expected] of Object.entries({
+    name:"Тестовый Клиент", phone:"+7 (900) 000-00-00", email:mail, city:"Пермь", address:"Пункт тест 1",
+  })) assert.equal(await p.locator(".shipping [name="+field+"]").inputValue(), expected);
   await p.locator("[name=consent]").check();
   await click("Оформить заказ");
   await p.getByText(/Заявка №.*принята/).waitFor();
@@ -228,6 +268,8 @@ try {
   assert.equal(await offices.count(), 501);
   await offices.last().click();
   await guest.getByText(/MSK500 · Москва/).waitFor();
+  await guest.locator("iframe.pickupMap").waitFor();
+  assert.equal(await guest.locator(".pickupLinks a").count(),0);
   await city.fill("Пермь");
   assert.equal(
     await guest.locator(".shipping [name=pointCode]").inputValue(),
@@ -249,7 +291,12 @@ try {
     await guest.locator(".shipping [name=address]").inputValue(),
     "TEST1, Ленина, 10",
   );
-  await guest.locator("[name=consent]").check();
+  const acknowledgement = guest.locator("[name=consent]");
+  assert.ok(await acknowledgement.isChecked());
+  await acknowledgement.uncheck();
+  assert.equal(await acknowledgement.evaluate(el => el.checkValidity()), false);
+  await acknowledgement.check();
+  assert.equal(await guest.locator(".checkOrder").evaluate(el=>getComputedStyle(el).backgroundColor), "rgb(105, 70, 138)");
   await guest
     .locator(".shipping [name=address]")
     .evaluate((el) => (el.value = "TEST1, другой адрес"));

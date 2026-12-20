@@ -35,6 +35,7 @@ export type Line = {
   name: string;
   sku: string;
   mg: number;
+  ml?: number;
   price: number;
   qty: number;
   cover: string;

@@ -1,3 +1,4 @@
+import { BreadcrumbSchema } from "./ProductSchema";
 import { PublicStore } from "./PublicStore";
 import { Collections } from "./Collections";
 import { photo } from "./ShopHeader";
@@ -28,6 +29,7 @@ export default async function Storefront({
   return (
     <PublicStore q={q} active="catalog">
       <main className="shop">
+        {!brand && filtered && !q && <BreadcrumbSchema links={[["Главная", "/"], ["Каталог", "/?catalog=1"]]} />}
         {brand && !filtered && <link rel="preload" as="image" href="/collections/all-bg.webp" media="not all and (max-width: 1560px) and (min-width: 741px) and (max-resolution: 1dppx)" fetchPriority="high" />}
         {(brand || filtered) && (
           <nav className="crumbs" aria-label="Хлебные крошки">
@@ -47,6 +49,7 @@ export default async function Storefront({
                   true,
                   true,
                 )}
+                {page.cover === "5bb1b0f3-122a-443c-9a8b-c660f3c2f428" && <span aria-hidden className="heroAction">В каталог</span>}
               </a>
             </h1>
         )}
@@ -61,6 +64,7 @@ export default async function Storefront({
           <CatalogGrid
             key={JSON.stringify([
               view,
+              params.category,
               params.group,
               params.brand,
               params.family,
@@ -74,10 +78,11 @@ export default async function Storefront({
             initial={view}
             params={params}
             sortRows={matches.map(p=>({
-              name:p.name,
+              name:p.name, skus:p.variants.map(v=>v.sku),
               price:Math.min(...p.variants.map(v=>v.price)),
             }))}
             facets={matches.map((p) => ({
+              category: [p.sections.includes("bases-additives") ? "bases" : "oils"],
               brand: p.sections.includes("cs") ? ["cs"] : [],
               family: p.family || [],
               facet: p.facet || [],

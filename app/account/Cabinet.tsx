@@ -1,3 +1,4 @@
+import { packLabel } from "@/components/packLabel";
 import { DeliveryFields } from "@/components/DeliveryFields";
 import Sidebar, { tabs } from "./Sidebar";
 import LoginDialog from "./LoginDialog";
@@ -135,6 +136,8 @@ function RequestCard({
             <span>СДЭК · {o.tracking}</span>
           ))}
       </div>
+      {admin && !o.tracking && (o.items.some(i => i.ml) || o.items.reduce((sum,i)=>sum+i.mg*i.qty,0)>1_000_000) &&
+        <p>СДЭК · проверьте вес и габариты, оформите отправление вручную.</p>}
       <details open={detail}>
         <summary>
           <span>Показать товары</span>
@@ -146,7 +149,7 @@ function RequestCard({
             <div>
               {i.name}
               <small>
-                {i.sku} · {i.mg / 1000} г · {i.qty} × {rub(i.price)}
+                {i.sku} · {packLabel(i)} · {i.qty} × {rub(i.price)}
               </small>
             </div>
             <b>{rub(i.qty * i.price)}</b>

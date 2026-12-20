@@ -14,7 +14,7 @@ type MapView = {
 };
 type SDK = {
   ready(done: () => void): void;
-  Map: new (host: HTMLElement, state: object) => MapView;
+  Map: new (host: HTMLElement, state: object, options?: object) => MapView;
   Clusterer: new (options: object) => Group;
   Placemark: new (coords: Coordinates, props: object, options: object) => Mark;
 };
@@ -59,11 +59,13 @@ export default function PickupMap({
   points,
   selected,
   apiKey,
+  allowRetry,
   select,
 }: {
   points: Point[];
   selected?: Point;
   apiKey: string;
+  allowRetry: boolean;
   select: (p: Point) => void;
 }) {
   const host = useRef<HTMLDivElement>(null);
@@ -86,7 +88,7 @@ export default function PickupMap({
           center: [59, 88],
           zoom: 2,
           controls: ["zoomControl"],
-        });
+        }, { yandexMapDisablePoiInteractivity: true, suppressMapOpenBlock: true });
         map.behaviors.disable("scrollZoom");
         setView({ map, y });
       })
@@ -184,7 +186,7 @@ export default function PickupMap({
             valid.length > pins.length &&
             "На обзорной карте показаны первые 30 пунктов."}
         </p>
-        {apiKey && (
+        {allowRetry && apiKey && (
           <button
             type="button"
             onClick={() => {

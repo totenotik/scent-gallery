@@ -1,3 +1,4 @@
+import baseDefaults from "./bases-page.json";
 import { z } from "zod";
 const text = z.string().trim().max(5000);
 const name = z.string().trim().min(1).max(250);
@@ -66,13 +67,15 @@ const item = z.object({
         sku: z.string().trim().max(250),
         legacy: name.optional(),
         mg: z.int().nonnegative().max(1e9),
+        ml: z.number().nonnegative().max(1e6).optional(),
         price: z.int().nonnegative().max(1e10),
         stock: z.int().nonnegative().max(1e8).nullable(),
-      }),
+      }).refine(v => v.ml === undefined || v.mg === 0),
     )
     .min(1)
     .max(100),
 });
+const basePage = { ...baseDefaults, path: "/bases" as const, cover: "" };
 export const schema = z.object({
   banners: z
     .object({
@@ -84,8 +87,10 @@ export const schema = z.object({
     .default({}),
   revision: z.int().nonnegative(),
   pages: z
-    .array(z.object({ ...common, path: z.enum(["/", "/candlescience"]) }))
-    .length(2),
+    .array(z.object({ ...common, path: z.enum(["/", "/candlescience", "/bases"]) }))
+    .min(2).max(3)
+    .refine(rows => rows[0]?.path === "/" && rows[1]?.path === "/candlescience" && (rows.length === 2 || rows[2]?.path === "/bases"))
+    .transform(rows => rows.length === 2 ? [...rows, { ...basePage }] : rows),
   sections: z.array(z.object({ id: name, name })),
   products: z.array(item),
 });
@@ -123,6 +128,7 @@ export const initial: Catalog = {
       summary: "Отдушки CandleScience для свечей, мыла и диффузоров.",
       keywords: "CandleScience, ароматические масла, отдушки",
     },
+    basePage,
   ],
 };
 export const pathOf = (p: PageData | Product) =>

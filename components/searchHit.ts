@@ -1,3 +1,5 @@
+import { exactRows } from "./exactSearch";
+import { packLabel } from "@/components/packLabel";
 import { withSeasons } from "./ScentSeasons";
 import { similarQuery } from "./similar";
 import { matchesOil, oilText } from "@/lib/oil";
@@ -14,12 +16,14 @@ export function searchHit(p: Product) {
     path: pathOf(p),
     price: money(pack.price),
     id: pack.variant_id,
-    weight: pack.mg ? String(pack.mg / 1000).replace(".", ",") + " г" : "",
+    weight: packLabel(pack),
   };
 }
 
 export function searchProducts(products: Product[], query: string) {
   if (!query) return products;
+  const exact = exactRows(products, query, p => p.variants.map(v => v.sku));
+  if (exact) return exact;
   for (const form of searchForms(query)) {
     const matches = products.filter(p => matchesOil(p, form));
     if (matches.length) return matches;

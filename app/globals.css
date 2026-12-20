@@ -93,3 +93,8 @@ body:has(.oil) {
     width: 100%;
   }
 }
+.iconHint:popover-open{
+ position:fixed;inset:auto;margin:0;padding:6px 10px;max-width:min(270px,90vw);border:0;
+ pointer-events:none;color:white;background:var(--plum);border-radius:8px;
+ font:600 13px/1.35 Manrope,Arial,sans-serif;box-shadow:0 3px 12px #30263720;
+}

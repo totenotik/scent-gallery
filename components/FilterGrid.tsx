@@ -1,13 +1,21 @@
 "use client";
 import { useMemo, Children, createContext, useState, type ReactNode } from "react";
-import { Search, Grid2X2, Grid3X3, List, SlidersHorizontal, X } from "lucide-react";
+import { Droplets, FlaskConical, Search, Grid2X2, Grid3X3, List, SlidersHorizontal, X } from "lucide-react";
 import { terms, normalize, keys } from "@/lib/oil";
+import { exactRows } from "./exactSearch";
+import { SearchClear } from "./SearchClear";
 import { similarQuery } from "./similar";
 import { searchForms } from "./layoutSearch";
 import atlas from "./atlas.json";
 import { tags } from "./CollectionLabels";
 export const ListView = createContext(false);
+type Trait = "family" | "facet";
+export const TraitFilters = createContext<{
+  selected: Record<Trait, string[]>;
+  flip: (field: Trait, id: string) => void;
+} | null>(null);
 const titles = {
+  category: "Категории",
   group: "Подборки",
   brand: "Бренды",
   family: "Семейства",
@@ -18,7 +26,8 @@ type Field = keyof typeof titles;
 type Row = Record<Field, string[]>;
 const fields = keys(titles);
 const brands: Record<string, string> = { cs: "CandleScience" };
-const names = { ...terms, group: tags, brand: brands };
+const category: Record<string,string> = { oils: "Ароматические масла", bases: "Основы и добавки" };
+const names = { ...terms, category, group: tags, brand: brands };
 const thumbnails = new Map([
   [tags.new, "new"],
   [tags.hit, "popular"],
@@ -28,6 +37,7 @@ const thumbnails = new Map([
   [tags.autumn, "autumn-mini"],
 ]);
 function Art({ field, id }: { field: Field; id: string }) {
+  if (field === "category") return id === "bases" ? <FlaskConical aria-hidden /> : <Droplets aria-hidden />;
   if (field === "brand") return <i className="brandInitial" aria-hidden>Cs</i>;
   if (field === "group") {
     const thumb = thumbnails.get(tags[id]);
@@ -70,7 +80,7 @@ export function CatalogGrid({
   facets: Row[];
   brandLogo?: ReactNode;
   collectionTiles?: ReactNode;
-  sortRows: {name:string;price:number}[];
+  sortRows: {name:string;price:number;skus:string[]}[];
 }) {
   const [mode, setMode] = useState(initial);
   const [selected, set] = useState(() => parse(params));
@@ -80,11 +90,13 @@ export function CatalogGrid({
   const [search, find] = useState<Partial<Record<Field, string>>>({});
   const [quick, typeQuick] = useState("");
   const index = useMemo(() => sortRows.map((row,i) => normalize([
-    row.name,
+    row.name, ...row.skus,
     ...fields.flatMap(k => facets[i][k].map(id=>names[k][id])),
   ].join(" "))), [sortRows,facets]);
   const words = normalize(quick).split(" ").filter(Boolean).map(searchForms);
-  const exact = words.length ? new Set(facets.filter((_,i) =>
+  const direct = words.length ? exactRows(sortRows, quick, row => row.skus) : undefined;
+  const preferred = new Set(direct);
+  const exact = direct ? new Set(facets.filter((_, i) => preferred.has(sortRows[i]))) : words.length ? new Set(facets.filter((_,i) =>
     words.every(forms => forms.some(word=>index[i].includes(word)))
   )) : null;
   const near = similarQuery(quick);
@@ -124,7 +136,12 @@ export function CatalogGrid({
   const visible = Children.toArray(children)
     .map((child,i)=>({child,row:sortRows[i],facet:facets[i]}))
     .filter(({facet})=>match(facet))
-    .sort(({row:a},{row:b})=>{
+    .sort(({row:a,facet:fa},{row:b,facet:fb})=>{
+      if (sort === "family" || sort === "facet") {
+        const first = names[sort][fa[sort][0]], second = names[sort][fb[sort][0]];
+        if (!first || !second) return Number(!!second) - Number(!!first);
+        return first.localeCompare(second, "ru") || a.name.localeCompare(b.name, "ru");
+      }
       if(sort==="az")return a.name.localeCompare(b.name,"ru");
       if(sort==="cheap")return a.price-b.price;
       if(sort==="expensive")return b.price-a.price;
@@ -151,12 +168,13 @@ export function CatalogGrid({
       ) : collectionTiles}
       <div className="filterBar">
         {brandLogo && <h1 className="filterBrand">{brandLogo}</h1>}
-        <label className="quickFind">
+        <div className="quickFind">
           <Search size={18} aria-hidden />
           <input type="search" aria-label="Быстрый поиск в каталоге"
             placeholder="Название, нота или оттенок" autoComplete="off" maxLength={120}
             value={quick} onChange={event=>typeQuick(event.target.value)} />
-        </label>
+          {quick && <SearchClear clear={() => typeQuick("")} />}
+        </div>
         <button
           className="filterTrigger"
           aria-expanded={open}
@@ -184,6 +202,8 @@ export function CatalogGrid({
         }}>
           <option value="">По умолчанию</option>
           <option value="az">По названию А–Я</option>
+          <option value="family">По семейству А–Я</option>
+          <option value="facet">По оттенку А–Я</option>
           <option value="cheap">Сначала дешевле</option>
           <option value="expensive">Сначала дороже</option>
         </select>
@@ -226,6 +246,7 @@ export function CatalogGrid({
               for (const id of new Set(row[k]))
                 counts.set(id, (counts.get(id) || 0) + include);
             }
+            if (k === "category" && counts.size < 2) return null;
             const ids =
               k === "group"
                 ? keys(tags)
@@ -241,13 +262,13 @@ export function CatalogGrid({
               <details key={k} open>
                 <summary>{titles[k]}</summary>
                 {(k === "facet" || k === "note") && (
-                  <input
+                  <div className="facetFind"><input
                     type="search"
                     aria-label={"Поиск · " + titles[k]}
                     placeholder={k === "note" ? "Найти ноту" : "Найти оттенок"}
                     value={search[k] || ""}
                     onChange={(e) => find({ ...search, [k]: e.target.value })}
-                  />
+                  />{search[k] && <SearchClear label={"Очистить поиск · " + titles[k]} clear={() => find({...search,[k]:""})} />}</div>
                 )}
                 <div className="choices">
                   {options.slice(0, expanded[k] ? undefined : 8).map((id) => {
@@ -291,7 +312,9 @@ export function CatalogGrid({
         </section>
         <div className="grid">
           {visible.length ? (
-            <ListView.Provider value={mode === "list"}>{visible}</ListView.Provider>
+            <ListView.Provider value={mode === "list"}>
+              <TraitFilters.Provider value={mode === "compact" ? {selected, flip} : null}>{visible}</TraitFilters.Provider>
+            </ListView.Provider>
           ) : (
             <div className="noResults">
               Нет подходящих ароматов.{" "}

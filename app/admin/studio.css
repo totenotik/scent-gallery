@@ -563,3 +563,6 @@
 .studio .collectionBadges:empty{display:none}
 .studio .collectionBadges span{font-size:11px;line-height:1.45;padding:2px 7px;border-radius:8px;background:#f1ebf5;color:#503760}
 .studio .collectionControls button{font-size:12px;padding:6px 9px}
+@media(max-width:850px) {
+  .studio header .bar nav {flex-wrap:wrap;gap:4px 16px}
+}

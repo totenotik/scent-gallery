@@ -25,7 +25,7 @@ export async function PublicStore({
         cover: p.cover,
         product: p.product_id,
         price: v.price,
-        mg: v.mg,
+        mg: v.mg, ml: v.ml,
         stock: v.stock,
       })),
     );

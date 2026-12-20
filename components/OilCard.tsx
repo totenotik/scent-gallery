@@ -46,6 +46,7 @@ export function OilCard({
             / <Link href="/candlescience">CandleScience</Link>
           </>
         )}
+        {!p.sections.includes("cs") && p.sections.includes("bases-additives") && <> / <Link href="/bases">Основы и добавки</Link></>}
         <span className="currentOil"> / <span aria-current="page">{p.name || "Без названия"}</span></span>
       </nav>
       <div className="intro">
@@ -56,8 +57,8 @@ export function OilCard({
         </div>
         <div>
           <h1>{p.name || "Без названия"}</h1>
-          <OilWeights variant={variant} key={p.product_id + (variant ?? "")} rows={p.variants.map(({variant_id, mg, price, stock}) =>
-            ({variant_id, mg, price, stock}))} />
+          <OilWeights variant={variant} key={p.product_id + (variant ?? "")} rows={p.variants.map(({variant_id, mg, ml, price, stock}) =>
+            ({variant_id, mg, ml, price, stock}))} />
           {!!(p.family?.length || p.facet?.length) ? (
             <details className="oilTraits">
               <summary>Семейства и оттенки</summary>

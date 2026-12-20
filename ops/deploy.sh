@@ -61,6 +61,14 @@ if [[ ${1:-} == --check ]]; then
 fi
 extra=()
 reviewed=
+if [[ $# == 2 && $1 == --bases ]]; then
+  [[ $2 == "$target" && $old == 68f9db81f05df7cc63f052aef2a99191095791a4 ]] || fail 'Unexpected catalog release'
+  current_verified || fail 'Unverified catalog release'
+  extra=(':!lib/catalog.ts' ':!lib/orders.ts' ':!lib/store.ts' ':!lib/bases-page.json'
+         ':!scripts/cdek.mjs' ':!tests/studio.mjs' ':!tests/orders.mjs' ':!tests/shipment.mjs'
+         ':!ops/deploy.sh' ':!ops/catalog45/**')
+  shift 2
+fi
 if [[ $# == 2 && $1 == --disk-release ]]; then
   [[ $2 == "$target" && $old == 54a908c6ca6659a72e13624ecd2f105c6e98e209 ]] || fail 'Unexpected disk release'
   current_verified || fail 'Unverified release'

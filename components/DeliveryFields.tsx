@@ -82,7 +82,7 @@ export function DeliveryFields({
       setCity(saved.city);
       setAddress(saved.address);
       setManual(!!saved.address);
-      if (disabled || !saved.address.includes(", ")) return;
+      if (disabled || (saved.address && !saved.address.includes(", "))) return;
       try {
         const r = await fetch(
           "/api/pickup?city=" + encodeURIComponent(saved.city),
@@ -93,14 +93,15 @@ export function DeliveryFields({
         const current = data.points?.find(
           (p: Point) => p.code + ", " + p.address === saved.address,
         );
-        if (!current || ctrl.signal.aborted || edited.current) return;
+        if ((!current && saved.address) || ctrl.signal.aborted || edited.current) return;
         if (data.mapKey) setKey(data.mapKey);
         list(data.points);
         pick(current);
-        setCityCode(data.cityCode);
+        setCityCode(data.cityCode || 0);
         setRegion(data.region || "");
-        setManual(false);
+        setManual(!data.points.length);
       } catch {
+        if (!ctrl.signal.aborted && !edited.current && !saved.address) setManual(true);
         /* Keep saved manual address when offline. */
       }
     };
@@ -278,6 +279,7 @@ export function DeliveryFields({
       return tokens.every((forms) => forms.some((t) => value.includes(t)));
     });
   }, [points, query]);
+  const showMap = opened && !disabled && !manual && points.some(p => p.lat && p.lon && Math.abs(p.lat)<=90 && Math.abs(p.lon)<=180);
   return (
     <fieldset>
       <input type="hidden" name="cityCode" value={cityCode} />
@@ -330,7 +332,7 @@ export function DeliveryFields({
           }
           onChange={(e) => edit(e.target.value)}
         />
-        {city && open === "city" ? (
+        {city ? (
           <button
             type="button"
             className="pickupClear"
@@ -438,7 +440,19 @@ export function DeliveryFields({
               keyboard(e, "point", options.length, (i) => select(options[i]))
             }
           />
-          <Search size={18} />
+          {point || query ? (
+            <button type="button" className="pickupClear" aria-label="Очистить пункт выдачи" title="Очистить пункт выдачи"
+              onMouseDown={e => e.preventDefault()}
+              onClick={() => {
+                edited.current = true;
+                pick(undefined);
+                setAddress("");
+                filter("");
+                highlight(-1);
+                expand("point");
+                pointInput.current?.focus();
+              }}><X size={18}/></button>
+          ) : <Search size={18} />}
           {open === "point" && (
             <div
               id={prefix + "delivery-points"}
@@ -500,10 +514,11 @@ export function DeliveryFields({
           <small>Адрес проверит менеджер.</small>
         </label>
       )}
-      {opened && !disabled && (!!key || points.length > 0) && (
+      {showMap && (
         <PickupMap
           key={key}
           apiKey={key}
+          allowRetry={profile}
           points={points}
           selected={point}
           select={select}
@@ -552,7 +567,7 @@ export function DeliveryFields({
             {manual ? "Найти ПВЗ" : "Ввести адрес вручную"}
           </button>
         )}
-        <a
+        {!showMap && <a
           href={
             point && point.lat && point.lon
               ? "https://yandex.ru/maps/?z=17&pt=" + point.lon + "," + point.lat
@@ -563,7 +578,7 @@ export function DeliveryFields({
           target="_blank"
         >
           Открыть Яндекс Карты
-        </a>
+        </a>}
       </div>
     </fieldset>
   );
