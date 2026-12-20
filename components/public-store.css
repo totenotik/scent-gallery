@@ -351,7 +351,8 @@ body:has(.storeBasket[open]) {
  .packActions .purchaseControls .packStepper{width:82px;height:36px;gap:0;padding:1px;min-height:36px}
  .packActions .purchaseControls .packStepper button:not(.packBasket){width:26px;height:30px}
  .packActions .purchaseControls .packBasket{font-size:12px;padding:0 8px;min-width:34px;height:36px;border-radius:9px;justify-content:center}
- .purchaseControls .packBasket svg{display:none}
+ .purchaseControls .packBasket svg{display:block;width:16px;height:16px}
+ .packActions .purchaseControls .packBasket{gap:4px}
  .packCheckout .packActions>button:not(.packBasket){width:34px;height:36px;border-radius:9px}
  .packActions>button svg{width:17px}
 }
@@ -416,7 +417,7 @@ body:has(.storeBasket[open]) {
   min-height:44px;
   padding:8px;
   background:white;
-  border:1px solid #E7DCD1;
+  border:1px solid #69468a;
   border-radius:10px;
   color:#302637;
   font:inherit;

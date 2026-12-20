@@ -299,7 +299,7 @@
 [data-view=compact] .cardPhoto { aspect-ratio: 3/2; }
 [data-view=compact] .coverLink h2 { font-size: 15px; margin: 10px 0 6px; }
 .traitValues{display:flex;flex-wrap:wrap;gap:4px;padding:5px 0}
-.traitValues button{font-size:11px;line-height:1.35;max-width:100%;padding:4px 7px;border-radius:16px;background:#efe6dd}
+.traitValues button{font-size:11px;line-height:1.3;max-width:100%;padding:2px 6px;border-radius:16px;background:#efe6dd}
 .traitValues button[data-kind=facet]{background:#fbe9e0;color:#87391e}
 .traitValues button.traitMore{background:#f1eef5;color:#65447c}
 .traitValues button:hover{box-shadow:inset 0 0 0 1px var(--terracotta)}
@@ -374,7 +374,7 @@ html:has(.stickyNav){scroll-padding-top:80px}
 [data-view=compact] .cardPhoto{grid-column:2;grid-row:1/3;aspect-ratio:4/5}
 [data-view=compact] .coverLink h2{margin:0 0 6px;font-size:14px}
 [data-view=compact] .cardPacks{grid-column:1/-1}
-[data-view=compact] .traitTabs button{font-size:12px;min-height:30px}
+[data-view=compact] .traitTabs button{font-size:11px;min-height:24px}
 
 @media(max-width:1150px){
 html:has(.stickyNav){scroll-padding-top:130px}
@@ -437,7 +437,23 @@ html:has(.stickyNav){scroll-padding-top:145px}
 .cardTotal>span{font-size:12px;color:#625a63;grid-row:2}
 .cardTotal .coverBasket{grid-row:1/3;grid-column:2;min-height:35px;padding:6px 10px;border-radius:10px;font-size:12px}
 .cardTotal .coverBasket svg{width:16px;height:16px}
-@container(max-width:205px){.cardTotal .coverBasket svg{display:none}}
+[data-view=large] .cardTotal .coverBasket{min-height:36px}
+[data-view=large] .cardTotal .coverBasket svg{display:block;flex:none}
+:is([data-view=compact],[data-view=list]) .cardTotal .coverBasket{
+ min-height:30px;padding:4px 8px;gap:4px;border-radius:9px;font-size:11px
+}
+:is([data-view=compact],[data-view=list]) .cardTotal .coverBasket svg{width:15px;height:15px}
+@container(max-width:205px){
+ [data-view=large] .cardTotal .coverBasket{font-size:11px;padding:5px 7px;gap:4px}
+ [data-view=large] .cardTotal strong{font-size:16px}
+}
+@container(max-width:175px){
+ [data-view=large] .cardTotal{grid-template-columns:100%;row-gap:2px}
+ [data-view=large] .cardTotal :is(.coverBasket,.packStepper){
+   grid-area:3/1;justify-self:stretch;width:100%;margin-top:5px
+ }
+ [data-view=large] .cardTotal .packStepper{justify-content:space-between}
+}
 @container(max-width:185px){
  .cardTotal .coverBasket{min-height:33px;font-size:11px;padding:5px 8px}
  .cardTotal strong{font-size:16px}
@@ -552,6 +568,8 @@ html:has(.stickyNav){scroll-padding-top:145px}
  .stickyNav nav aside :is(a,summary):is(:hover,:focus-visible){transform:translateX(3px)}
  .catalogMenu aside summary::after{transition:transform .18s ease}
 }
+.filters label .oilsArt{background:55.5% 38% / 465% auto no-repeat url(/collections/category-oils.webp)}
+.filters label .basesArt{background:50% 54% / 115% auto no-repeat url(/collections/category-bases.webp)}
 .filters label .brandInitial{display:grid;place-items:center;background:var(--terracotta);color:white;border-radius:7px;font:700 14px/1 Manrope,sans-serif}
 .stickyNav .mobileText,.stickyNav .catalogMenu .mobileCatalog{display:none}
 @media(max-width:700px){
@@ -654,13 +672,23 @@ body:has(.searchScreen[open]){overflow:hidden}
  .stickyNav header nav{gap:8px 12px;flex-wrap:wrap}
 }
 .shop .hero a{position:relative;container-type:inline-size}
-.heroAction{
- position:absolute;left:3.72%;top:64.75%;width:15.65%;height:12.55%;display:grid;place-items:center;
- color:white;background:var(--terracotta);font-size:2.22cqw;font-weight:600;line-height:1;
- border-radius:.9cqw;opacity:0;box-shadow:0 .4cqw 1cqw #57230a30;pointer-events:none
+/* The original CandleScience banner has a printed button behind the link label. */
+.shop .hero a:has(> .heroAction)::before{
+ content:"";position:absolute;left:2.9%;top:62.6%;width:17.3%;height:17%;
+ background:linear-gradient(100deg,#f7e5d7,#f8e3d4 60%,#f6e2d1);
+ mask:linear-gradient(to right,transparent,#000 4% 96%,transparent),
+      linear-gradient(transparent,#000 11% 89%,transparent);
+ mask-composite:intersect;pointer-events:none
 }
-.hero a:is(:hover,:focus-visible,:active) .heroAction{opacity:1;transform:scale(1.035)}
-@media(prefers-reduced-motion:no-preference){.heroAction{transition:opacity .16s,transform .16s}}
+.heroAction{
+ position:absolute;left:3.85%;top:71%;transform:translateY(-50%);
+ width:max(13.5%,66px);height:max(10.8%,19px);display:grid;place-items:center;
+ color:white;background:#322030;font-size:max(1.95cqw,10px);font-weight:600;line-height:1;
+ border-radius:max(.75cqw,4px);cursor:pointer
+}
+@media(hover:hover){.heroAction:hover{background:#483148}}
+.heroAction:active,.hero a:focus-visible .heroAction{background:#483148}
+@media(prefers-reduced-motion:no-preference){.heroAction{transition:background-color .18s ease}}
 .shop :is(.quickFind,.facetFind,.oilSearch) input::-webkit-search-cancel-button{display:none}
 .shop :is(.quickFind,.facetFind,.oilSearch) button.searchClear{
  display:grid;place-items:center;width:34px;height:34px;flex:none;padding:0;
@@ -675,3 +703,36 @@ body:has(.searchScreen[open]){overflow:hidden}
 .facetFind{position:relative}
 .facetFind input{padding-right:36px}
 .facetFind .searchClear{position:absolute;right:2px;top:50%;transform:translateY(-50%)}
+
+.shop .basesPage{width:94%;margin:20px auto 64px}
+.shop .basesPage .catalogArea{width:100%}
+.purposeBar{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.purposeBar button{background:white;border:1px solid var(--sand);padding:7px 12px;border-radius:20px;font-size:13px;cursor:pointer}
+.purposeBar button:hover{border-color:var(--terracotta)}
+.purposeBar button[aria-pressed=true]{background:var(--plum);border-color:var(--plum);color:white}
+.materialTags{align-content:start;margin-bottom:6px;min-width:0}
+.materialTags button{min-height:24px;cursor:pointer;overflow-wrap:anywhere}
+.materialTags button[data-purpose=enhancer],.materialTags button[data-purpose=fixative]{background:#fbe9e0;color:#87391e}
+.materialTags button[data-purpose][aria-pressed=true]{background:var(--plum);color:white}
+@media(min-width:741px){[data-view=list] .materialTags{flex:0 1 190px}}
+[data-view=compact] .cardPacks:has(.packSelect){padding-top:10px}
+.filters label .allArt{background:conic-gradient(#69468a 24%,white 24% 26%,#bd5936 26% 49%,white 49% 51%,#eac39f 51% 74%,white 74% 76%,#49364e 76% 99%,white 99%)}
+
+.materialControls{display:flex;align-items:center;gap:12px 26px;flex-wrap:wrap}
+.materialControls .priceFilter{flex:0 1 248px;max-width:100%}
+.materialControls .priceFilter summary{font-size:14px;font-weight:700;cursor:pointer;margin-bottom:6px}
+.materialControls .purposeBar{flex:1 1 560px}
+.priceFields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.priceFilter .priceFields label{display:flex;align-items:center;gap:4px;padding:0 7px;background:white;border:1px solid var(--sand);border-radius:8px;min-height:36px;font-size:12px;color:#665c65}
+.priceFields label:focus-within{border-color:#69468a}
+.priceFields input{min-width:0;width:100%;font-size:13px;font-weight:600;outline:none;color:var(--plum);appearance:textfield}
+.priceFields input::-webkit-inner-spin-button,.priceFields input::-webkit-outer-spin-button{appearance:none}
+.rangeTrack{position:relative;margin:0 10px;height:32px}
+.rangeTrack::before,.rangeTrack span{position:absolute;inset:14px 0;height:4px;border-radius:4px;background:var(--sand);content:""}
+.rangeTrack span{background:#69468a}
+.rangeTrack input[type=range]{position:absolute;appearance:none;top:0;left:-9px;width:calc(100% + 18px);height:32px;pointer-events:none;background:transparent;margin:0;padding:0;z-index:1}
+.rangeTrack input::-webkit-slider-thumb{appearance:none;pointer-events:auto;cursor:grab;width:18px;height:18px;border:2px solid #69468a;background:white;border-radius:50%}
+.rangeTrack input::-moz-range-thumb{pointer-events:auto;cursor:grab;width:14px;height:14px;border:2px solid #69468a;background:white;border-radius:50%}
+.rangeTrack input:focus-visible{outline:2px solid #69468a;outline-offset:1px;border-radius:10px}
+.priceFilter small[role=alert]{color:#963e25}
+@media(max-width:700px){.materialControls .priceFilter{flex-basis:100%}.priceFields input{font-size:16px}}

@@ -1,3 +1,5 @@
+import { CatalogName } from "./FilterGrid";
+import { productPurposes } from "./Bases";
 import { BreadcrumbSchema } from "./ProductSchema";
 import { PublicStore } from "./PublicStore";
 import { Collections } from "./Collections";
@@ -25,19 +27,25 @@ export default async function Storefront({
   const filtered = Boolean(
     q || params.catalog === "1" || params.note || params.brand || params.group || params.season,
   );
-  const title = q ? "Поиск по каталогу" : "Каталог";
+  const allCatalog = params.catalog === "1" && !q && !brand;
+  const crumbs: [string, string][] = [["Главная", "/"], ["Каталог", "/?catalog=1"]];
+  if (allCatalog) {
+    if (params.category === "oils") crumbs.push(["Ароматические масла", "/?catalog=1&category=oils"]);
+    else if (params.category === "bases") crumbs.push(["Основы и добавки", "/?catalog=1&category=bases"]);
+    else crumbs.push(["Все товары", "/?catalog=1&view=" + view]);
+  }
   return (
     <PublicStore q={q} active="catalog">
       <main className="shop">
-        {!brand && filtered && !q && <BreadcrumbSchema links={[["Главная", "/"], ["Каталог", "/?catalog=1"]]} />}
+        {!brand && filtered && !q && <BreadcrumbSchema links={crumbs} />}
         {brand && !filtered && <link rel="preload" as="image" href="/collections/all-bg.webp" media="not all and (max-width: 1560px) and (min-width: 741px) and (max-resolution: 1dppx)" fetchPriority="high" />}
         {(brand || filtered) && (
           <nav className="crumbs" aria-label="Хлебные крошки">
             <Link href="/">Главная</Link>
-            {(brand || title !== "Каталог") && (
+            {(brand || q || allCatalog) && (
               <Link href="/?catalog=1">Каталог</Link>
             )}
-            <span aria-current="page">{brand ? "CandleScience" : title}</span>
+            <span aria-current="page">{brand ? "CandleScience" : q ? "Поиск по каталогу" : allCatalog ? <CatalogName /> : "Каталог"}</span>
           </nav>
         )}
         {!brand && !filtered && (
@@ -63,8 +71,10 @@ export default async function Storefront({
         {!!matches.length && (
           <CatalogGrid
             key={JSON.stringify([
+              allCatalog,
               view,
               params.category,
+              params.purpose,
               params.group,
               params.brand,
               params.family,
@@ -75,17 +85,14 @@ export default async function Storefront({
             ])}
             collectionTiles={brand && !q && !params.note && <Collections />}
             brandLogo={brand && photo(banners.logo, page.name)}
-            categoryArt={{
-              oils: products.find(p => p.cover && !p.sections.includes("bases-additives"))?.cover,
-              bases: products.find(p => p.cover && p.sections.includes("bases-additives"))?.cover,
-            }}
             initial={view}
             params={params}
             sortRows={matches.map(p=>({
               name:p.name, skus:p.variants.map(v=>v.sku),
-              price:Math.min(...p.variants.map(v=>v.price)),
+              prices:p.variants.filter(v=>v.stock!==0).map(v=>v.price),
             }))}
             facets={matches.map((p) => ({
+              purpose: productPurposes(p.product_id),
               category: [p.sections.includes("bases-additives") ? "bases" : "oils"],
               brand: p.sections.includes("cs") ? ["cs"] : [],
               family: p.family || [],

@@ -2,7 +2,8 @@ import { BreadcrumbSchema } from "@/components/ProductSchema";
 import { connection } from "next/server";
 import Link from "next/link";
 import { catalog } from "@/lib/store";
-import { bases, basesSection } from "@/components/Bases";
+import { CatalogGrid } from "@/components/FilterGrid";
+import { bases, basesSection, productPurposes } from "@/components/Bases";
 import { cards } from "@/components/Listing";
 import { PublicStore } from "@/components/PublicStore";
 
@@ -14,7 +15,10 @@ export async function generateMetadata() {
   return seo(catalog().pages[2]);
 }
 
-export default async function BasesPage() {
+export default async function BasesPage({searchParams}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const {view, sort, purpose} = await searchParams;
   await connection();
   const data = catalog();
   const page = data.pages[2];
@@ -28,13 +32,24 @@ export default async function BasesPage() {
           <Link href="/">Главная</Link>
           <span aria-current="page">{page.name}</span>
         </nav>
-        <div className="catalogArea basesPage" data-view="large">
+        <div className="basesPage">
           <div className="basesIntro">
             <div><h1>{page.name}</h1><p>{page.description}</p></div>
             {page.cover && photo(page.cover, page.name, true)}
           </div>
           {items.length ? (
-            <div className="grid">{cards(items)}</div>
+            <CatalogGrid
+              materials
+              initial={view === "compact" || view === "list" ? view : "large"}
+              params={{sort, purpose}}
+              facets={items.map(p => ({
+                purpose:productPurposes(p.product_id), category:[], group:[], brand:[], family:[], facet:[], note:[],
+              }))}
+              sortRows={items.map(p => ({
+                name:p.name, keywords:p.keywords, skus:p.variants.map(v=>v.sku),
+                prices:p.variants.filter(v=>v.stock!==0).map(v=>v.price),
+              }))}
+            >{cards(items)}</CatalogGrid>
           ) : (
             <section>
               <h2>Какие материалы выбрать</h2>

@@ -566,3 +566,32 @@
 @media(max-width:850px) {
   .studio header .bar nav {flex-wrap:wrap;gap:4px 16px}
 }
+
+.studio .sectionRail {display:none}
+@media(min-width:1024px){
+  .studio .tools select[aria-label="Раздел"] {display:none}
+  .studio .productWorkspace {
+    display:grid;
+    grid-template-columns:clamp(190px,18vw,232px) minmax(0,1fr);
+    gap:18px;
+    align-items:start;
+  }
+  .studio .productWorkspace .sheet {margin-top:0}
+  .studio .productWorkspace article {grid-template-columns:minmax(0,1fr) 92px 130px 125px}
+  .studio .sectionRail {
+    display:grid;
+    position:sticky;
+    top:16px;
+    max-height:calc(100dvh - 32px);
+    overflow:auto;
+    padding:10px 6px;
+    border:1px solid var(--line);
+    background:white;
+    border-radius:16px;
+  }
+  .studio .sectionRail strong {padding:6px 12px 10px;color:#666;font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+  .studio .sectionRail button {justify-content:space-between;text-align:left;padding:7px 12px;border-radius:10px;font-size:13px;overflow-wrap:anywhere}
+  .studio .sectionRail button:hover {background:#f7f7f5}
+  .studio .sectionRail button[aria-pressed=true] {background:#f1ebf5;color:#503760;font-weight:700}
+  .studio .sectionRail small {font-variant-numeric:tabular-nums;color:#665d6c}
+}
