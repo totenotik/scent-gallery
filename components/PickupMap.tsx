@@ -28,14 +28,18 @@ declare global {
   }
 }
 let request: Promise<SDK> | undefined;
+let retryAfter = 0;
 function load(key: string) {
   if (request) return request;
+  if (Date.now() < retryAfter && !window.ymaps?.ready) {
+    return Promise.reject(new Error("Map unavailable"));
+  }
   request = new Promise<SDK>((resolve, reject) => {
     const base = "https://api-maps.yandex.ru/2.1/";
     const existing = document.querySelector<HTMLScriptElement>(`script[src^="${base}"]`);
     const script = existing ?? document.createElement("script");
     let done = false;
-    const timer = setTimeout(failed, 4000);
+    const timer = setTimeout(failed, 12000);
     function stop() {
       done = true;
       clearTimeout(timer);
@@ -68,7 +72,10 @@ function load(key: string) {
       document.head.appendChild(script);
     }
   });
-  void request.catch(() => { request = undefined; });
+  void request.catch(() => {
+    request = undefined;
+    retryAfter = Date.now() + 15000;
+  });
   return request;
 }
 export function warmPickupMap(key: string) {
@@ -103,9 +110,15 @@ export default function PickupMap({
     if (!root || !apiKey || failed) return;
     let disposed = false,
       map: MapView | undefined;
+    // Bound the visible wait without cancelling the shared background download.
+    const fallback = window.setTimeout(() => {
+      disposed = true;
+      setFailed(true);
+    }, 2500);
     load(apiKey)
       .then((y) => {
         if (disposed) return;
+        window.clearTimeout(fallback);
         map = new y.Map(root, {
           center: initial.current ? coords(initial.current) : [59, 88],
           zoom: selectedAtMount.current ? 16 : 11,
@@ -119,6 +132,7 @@ export default function PickupMap({
       });
     return () => {
       disposed = true;
+      window.clearTimeout(fallback);
       map?.destroy();
     };
   }, [apiKey, attempt, failed]);
@@ -219,6 +233,7 @@ export default function PickupMap({
           <button
             type="button"
             onClick={() => {
+              retryAfter = 0;
               setView(undefined);
               setFailed(false);
               retry((n) => n + 1);
