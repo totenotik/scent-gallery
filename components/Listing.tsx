@@ -50,6 +50,7 @@ export function cards(rows: Product[], prioritize = true) {
   return rows.map((p, index) => (
     <CatalogCard
       key={p.product_id}
+      material={p.sections.includes("bases-additives")}
       path={pathOf(p)}
       name={p.name}
       photo={p.cover ? <CardPhoto id={p.cover} alt={p.alt || p.name} first={prioritize && index < 4} /> : <Droplet aria-hidden />}

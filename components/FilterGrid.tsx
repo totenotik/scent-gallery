@@ -8,7 +8,6 @@ import { SearchClear } from "./SearchClear";
 import { similarQuery } from "./similar";
 import { searchForms } from "./layoutSearch";
 import atlas from "./atlas.json";
-import { PriceBounds, PriceRange, type Limits } from "./PriceRange";
 import { purposes } from "./Bases";
 import { tags } from "./CollectionLabels";
 export const ListView = createContext(false);
@@ -94,17 +93,6 @@ export function CatalogGrid({
   collectionTiles?: ReactNode;
   sortRows: {name:string;prices:number[];skus:string[];keywords?:string}[];
 }) {
-  const [limits, setLimits] = useState<Limits>(["",""]);
-  const prices = useMemo(() => [...new Set(sortRows.flatMap(row=>row.prices))].sort((a,b)=>a-b), [sortRows]);
-  const bounds = useMemo<readonly [number,number] | null>(() => {
-    const [from,to] = limits;
-    return from || to ? [Math.round(Number(from)*100), to ? Math.round(Number(to)*100) : Infinity] : null;
-  }, [limits]);
-  const priceFilter = <PriceRange prices={prices} limits={limits} update={setLimits}/>;
-  const matchedPrices = new Map(facets.map((facet,i)=>{
-    const options = sortRows[i].prices.filter(p=>!bounds || (bounds[0]>=0 && p>=bounds[0] && p<=bounds[1]));
-    return [facet, Math.min(...options)];
-  }));
   const router = useRouter();
   const [mode, setMode] = useState(initial);
   const [selected, set] = useState(() => parse(params));
@@ -149,7 +137,6 @@ export function CatalogGrid({
     set(parse({}));
     find({});
     typeQuick("");
-    setLimits(["",""]);
     toggle(false);
     if (params.catalog === "1" && !params.q && location.pathname === "/") {
       window.history.replaceState(null, "", url);
@@ -165,7 +152,7 @@ export function CatalogGrid({
     });
   }
   const match = (row: Row, skip?: Field) =>
-    (!bounds || matchedPrices.get(row) !== Infinity) && (!hits || hits.has(row)) && fields.every(
+    (!hits || hits.has(row)) && fields.every(
       (k) =>
         k === skip ||
         !selected[k].length ||
@@ -183,7 +170,7 @@ export function CatalogGrid({
       }
       if(sort==="az")return a.name.localeCompare(b.name,"ru");
       if (sort === "cheap" || sort === "expensive") {
-        const first = matchedPrices.get(fa)!, second = matchedPrices.get(fb)!;
+        const first = Math.min(...a.prices), second = Math.min(...b.prices);
         if (first === Infinity || second === Infinity) return Number(first === Infinity)-Number(second === Infinity);
         return sort === "cheap" ? first-second : second-first;
       }
@@ -195,7 +182,6 @@ export function CatalogGrid({
     change(parse({}));
     find({});
     typeQuick("");
-    setLimits(["",""]);
   };
   return (
     <div className="catalogArea" data-view={mode}>
@@ -270,7 +256,7 @@ export function CatalogGrid({
         </div>
       </div>
       {materials && (
-        <div className="materialControls">{priceFilter}<div className="purposeBar" role="group" aria-label="Назначение материалов">
+        <div className="materialControls"><div className="purposeBar" role="group" aria-label="Назначение материалов">
           <button type="button" aria-pressed={!selected.purpose.length}
             onClick={()=>change({...selected,purpose:[]})}>Все</button>
           {keys(purposes).filter(id=>facets.some(f=>f.purpose.includes(id))).map(id=>(
@@ -279,11 +265,8 @@ export function CatalogGrid({
           ))}
         </div></div>
       )}
-      {(!!active.length || bounds) && (
+      {(!!active.length) && (
         <div className="selections">
-          {bounds && <button type="button" onClick={()=>setLimits(["",""])}>
-            Цена {limits[0] && "от "+limits[0]} {limits[1] && "до "+limits[1]} ₽ <X/>
-          </button>}
           {active.map(({ k, id }) => (
             <button key={k + id} onClick={() => flip(k, id)}>
               {Object.hasOwn(names[k], id) ? names[k][id] : "Нет в справочнике"}
@@ -299,8 +282,7 @@ export function CatalogGrid({
           aria-label="Фильтры каталога"
           data-open={open}
         >
-          {(["category","price",...fields.filter(k=>k!=="category")] as const).map((k) => {
-            if (k === "price") return <PriceRange key={k} prices={prices} limits={limits} update={setLimits} />;
+          {fields.map((k) => {
             const counts = new Map<string, number>();
             for (const row of facets) {
               const include = Number(match(row, k));
@@ -335,7 +317,7 @@ export function CatalogGrid({
                 <div className="choices">
                   {k === "category" && (
                     <label>
-                      <input type="checkbox" checked={!bounds && !active.length && !quick.trim() && !params.q}
+                      <input type="checkbox" checked={!active.length && !quick.trim() && !params.q}
                         onChange={showAll} />
                       <i className="allArt" aria-hidden />
                       Все товары
@@ -383,9 +365,9 @@ export function CatalogGrid({
         </section>}
         <div className="grid">
           {visible.length ? (
-            <PriceBounds.Provider value={bounds}><ListView.Provider value={mode === "list"}>
-              <TraitFilters.Provider value={materials || mode === "compact" ? {selected, flip} : null}>{visible}</TraitFilters.Provider>
-            </ListView.Provider></PriceBounds.Provider>
+            <ListView.Provider value={mode === "list"}>
+              <TraitFilters.Provider value={materials || mode !== "large" ? {selected, flip} : null}>{visible}</TraitFilters.Provider>
+            </ListView.Provider>
           ) : (
             <div className="noResults">
               {materials ? "Нет подходящих материалов." : "Нет подходящих ароматов."}{" "}

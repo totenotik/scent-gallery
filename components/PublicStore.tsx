@@ -24,6 +24,7 @@ export async function PublicStore({
         name: p.name,
         cover: p.cover,
         product: p.product_id,
+        material: p.sections.includes("bases-additives") || undefined,
         price: v.price,
         mg: v.mg, ml: v.ml,
         stock: v.stock,

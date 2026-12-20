@@ -13,9 +13,11 @@ export const rub = (n: number) => (n / 100).toLocaleString("ru-RU") + " ₽";
 
 export default function OilWeights({
   rows,
+  material,
   variant,
 }: {
   rows: Weight[];
+  material: boolean;
   variant?: string;
 }) {
   const [id, setId] = useState(
@@ -45,7 +47,7 @@ export default function OilWeights({
           </span>
         )}
       </div>
-      {rows.length > 5 ? (
+      {!material && rows.length > 5 ? (
         <PackSelect
           rows={rows}
           value={selected.variant_id}
@@ -54,7 +56,7 @@ export default function OilWeights({
           onPick={pick}
         />
       ) : (
-        <div className="weights" role="group" aria-label="Фасовки">
+        <div className="weights" data-material={material || undefined} role="group" aria-label="Фасовки">
           {rows.map((v) => (
             <button
               type="button"
