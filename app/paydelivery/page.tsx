@@ -1,5 +1,6 @@
 import { InfoPage } from "@/components/InfoPage";
 export const metadata = {
+  robots: { index: false, follow: true },
   title: "Оплата и доставка | SCENTORY",
   description:
     "Как оформить и оплатить заказ в SCENTORY. Сроки отправки из Перми, доставка до пункта выдачи, до двери и транспортными компаниями.",

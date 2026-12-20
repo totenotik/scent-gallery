@@ -10,9 +10,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const { pages, products } = catalog();
   const urls = new Set([
     ...pages.map((page) => seo(page).alternates.canonical),
-    ...[bases.path, "/paydelivery", "/helpreturn", "/privacy"].map(
-      (path) => "https://scentory.ru" + path,
-    ),
+    "https://scentory.ru" + bases.path,
     ...products.filter((p) => p.visible).map((p) => seo(p).alternates.canonical),
   ]);
   return Array.from(urls, (url) => ({ url }));

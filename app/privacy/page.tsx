@@ -1,6 +1,7 @@
 import { InfoPage } from "@/components/InfoPage";
 import content from "./content.json";
 export const metadata = {
+  robots: { index: false, follow: true },
   title: "Политика конфиденциальности | SCENTORY",
   description:
     "Политика обработки персональных данных посетителей сайта scentory.ru.",
