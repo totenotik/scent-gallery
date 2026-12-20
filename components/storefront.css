@@ -304,7 +304,7 @@
 .traitValues button.traitMore{background:#f1eef5;color:#65447c}
 .traitValues button:hover{filter:brightness(.95)}
 .traitValues button[aria-pressed=true]{background:var(--plum);color:white}
-[data-view=list] .grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+[data-view=list] .grid { container: product-list / inline-size; grid-template-columns: minmax(0, 1fr); gap: 10px; }
 [data-view=list] .listingCard { padding: 8px 10px; border-radius: 12px; }
 [data-view=list] .listingCard,
 [data-view=list] .coverLink { display: flex; align-items: center; flex-direction: row; gap: 12px; }
@@ -729,8 +729,17 @@ body:has(.searchScreen[open]){overflow:hidden}
 @media (hover:hover){
   .cardPacks .packOptions button:hover,.traitValues button:hover{filter:brightness(.95);box-shadow:none}
 }
+/* В списке одна фасовка занимает пятую часть блока масел с учётом зазора. */
+[data-view=list] .cardPacks .packOptions[data-material]{
+  flex-wrap:nowrap;gap:3px;overflow-x:auto;scrollbar-width:thin;scroll-snap-type:x proximity
+}
+[data-view=list] .cardPacks .packOptions[data-material] button{
+  flex:1 0 46px;min-height:30px;padding:0;border-radius:8px;scroll-snap-align:start
+}
+[data-view=list] .packOptions[data-material] button:focus-visible{outline-offset:-2px}
 [data-view=list] .listingCard:has(.materialTags){
-  display:grid;grid-template-columns:76px minmax(0,1fr) max(34%,244px);
+  --pack-step:calc((max(34%,244px) + 3px) / 5);
+  display:grid;grid-template-columns:76px minmax(0,1fr) min(65%,calc(var(--pack-step) * var(--pack-count) - 3px));
   grid-template-rows:auto auto;gap:5px 12px;align-content:center
 }
 [data-view=list] .listingCard:has(.materialTags) .coverLink{display:contents}
@@ -738,9 +747,25 @@ body:has(.searchScreen[open]){overflow:hidden}
 [data-view=list] .listingCard:has(.materialTags) h2{grid-area:1/2;align-self:end}
 [data-view=list] .materialTags{grid-area:2/2;align-self:start;padding:0;margin:0}
 [data-view=list] .listingCard:has(.materialTags) .cardPacks{grid-area:1/3/3/4;margin:0;min-width:0}
-@media(max-width:700px){
+@container product-list (min-width:701px){
+  [data-view=list] .packOptions[data-material] + .cardTotal{
+    width:calc((100% + 3px) * 5 / var(--pack-count) - 3px);margin-left:auto
+  }
+}
+@container product-list (min-width:701px) and (max-width:904px){
+  [data-view=list] .packOptions[data-material] + .cardTotal{
+    grid-template-columns:1fr auto auto;grid-template-rows:auto auto;column-gap:6px
+  }
+  [data-view=list] .packOptions[data-material] + .cardTotal>span{grid-area:2/1}
+  [data-view=list] .packOptions[data-material] + .cardTotal .coverHeart{grid-area:1/2/3/3}
+  [data-view=list] .packOptions[data-material] + .cardTotal :is(.coverBasket,.packStepper){grid-area:1/3/3/4}
+}
+@container product-list (max-width:700px){
   [data-view=list] .listingCard:has(.materialTags){grid-template-columns:50px minmax(0,1fr);gap:6px 10px}
   [data-view=list] .listingCard:has(.materialTags) .cardPacks{grid-area:3/1/4/-1;margin-top:4px}
+  [data-view=list] .cardPacks .packOptions[data-material] button{
+    flex:0 0 clamp(46px,calc((100% - 12px) / 5),72px)
+  }
 }
 
 /* Фасовки основ рядом с обложкой, цена и корзина на всю ширину. */
