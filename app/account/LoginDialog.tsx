@@ -32,7 +32,7 @@ export default function LoginDialog({
   const view = (
     <dialog
       ref={ref}
-      className="auth scLogin"
+      className="auth scLogin ym-hide-content ym-disable-keys"
       aria-labelledby="accessTitle"
       onCancel={(e) => {
         e.preventDefault();
@@ -70,14 +70,14 @@ export default function LoginDialog({
           <small>Личный кабинет</small>
           <h1 id="accessTitle">{register ? "Регистрация" : "Авторизация"}</h1>
           <form action={authenticate}>
-            <input
+            <input className="ym-disable-keys"
               type="hidden"
               name="mode"
               value={register ? "register" : "login"}
             />
             <label>
               Эл. почта
-              <input
+              <input className="ym-disable-keys"
                 type="email"
                 name="email"
                 required
@@ -89,7 +89,7 @@ export default function LoginDialog({
             <div className="passField">
               <label>
                 Пароль
-                <input
+                <input className="ym-disable-keys"
                   key={String(register)}
                   type={visible ? "text" : "password"}
                   name="password"

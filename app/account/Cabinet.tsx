@@ -385,7 +385,7 @@ export default async function Cabinet({
         active={admin ? "inbox" : tab}
         prefix={admin ? undefined : prefix}
       />
-      <section className="acbody">
+      <section className="acbody ym-hide-content ym-disable-keys">
         {preview && (
           <div className="acrow preview">
             <div>

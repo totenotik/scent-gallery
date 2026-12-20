@@ -8,12 +8,10 @@ type Point = {
   directions: string;
   phones: string[];
 };
-const loading = new Map<string, Promise<Point[]>>();
-let windowStart = 0,
-  requests = 0;
+
 const text = (x: unknown) => (typeof x === "string" ? x.slice(0, 500) : "");
 type City = { city: string; code: number; region: string };
-const suggestions = new Map<string, { until: number; data: Promise<City[]> }>();
+
 let tokenCache: { until: number; value: string } | undefined;
 let authenticating: Promise<string> | undefined;
 function client() {
@@ -21,20 +19,23 @@ function client() {
     process.env.CDEK_MODE === "live"
       ? "https://api.cdek.ru/v2"
       : "https://api.edu.cdek.ru/v2";
-  const signal = AbortSignal.timeout(14000);
+
   async function call(path: string, options: RequestInit) {
     const response = await fetch(root + path, {
       ...options,
-      signal,
+      signal: AbortSignal.timeout(18000),
       redirect: "error",
       cache: "no-store",
     });
     if (response.status === 401) tokenCache = undefined;
     if (!response.ok) throw Error();
-    return response.json();
+    return {
+      rows: await response.json(),
+      total: Number(response.headers.get("x-total-elements")),
+    };
   }
   async function authenticate() {
-    const token = await call("/oauth/token", {
+    const { rows: token } = await call("/oauth/token", {
       method: "POST",
       body: new URLSearchParams({
         grant_type: "client_credentials",
@@ -62,108 +63,68 @@ function client() {
   };
 }
 const normalize = (v: string) => v.trim().toLowerCase().replaceAll("ё", "е");
-async function cities(query: string) {
+type Group = City & { points: Point[] };
+let index: City[] = [];
+let expires = 0;
+let pending: Promise<City[]> | undefined;
+const cacheName = "@RU-PVZ-v1";
+const cityKey = (name: string, id: number) => name.toLowerCase() + "#" + id;
+async function sync(mode: string) {
+  const sql = db();
   const get = client();
-  const params = new URLSearchParams({ country_codes: "RU", size: "100" });
-  params.set("city", query);
-  const result = new Map<number, City>();
-  function add(rows: Record<string, unknown>[]) {
-    for (const row of rows) {
-      const city = text(row.city || row.name);
-      const id = Number(row.code || row.city_code);
-      if (
-        (row.country_code && row.country_code !== "RU") ||
-        !Number.isSafeInteger(id) ||
-        id <= 0 ||
-        !normalize(city).startsWith(normalize(query))
-      )
-        continue;
-      result.set(id, {
-        city,
-        code: id,
-        region:
-          text(row.full_name) ||
-          [row.region, row.sub_region].filter(Boolean).join(", "),
-      });
-    }
-  }
-  add(await get("/location/cities?" + params));
-  if (!result.size)
-    add(
-      await get(
-        "/location/suggest/cities?" +
-          new URLSearchParams({ name: query, country_code: "RU" }),
-      ),
-    );
-  return [...result.values()].sort(
-    (a, b) =>
-      a.city.length - b.city.length || a.city.localeCompare(b.city, "ru"),
-  );
-}
-function lookup(query: string) {
-  const hit = suggestions.get(query);
-  if (hit && hit.until > Date.now()) return hit.data;
-  if (++hints > 120) throw Error();
-  if (suggestions.size >= 256)
-    suggestions.delete(suggestions.keys().next().value!);
-  const data = cities(query).catch((e) => {
-    suggestions.delete(query);
-    throw e;
-  });
-  suggestions.set(query, { until: Date.now() + 600000, data });
-  return data;
-}
-let hints = 0;
-async function load(city: string, selected: number) {
-  // CDEK city 44 is Moscow, distinct from villages with the same name.
-  const capital = city === "москва" && (!selected || selected === 44);
-  const choices = capital
-    ? []
-    : (await lookup(city)).filter(
-        (x) =>
-          normalize(x.city) === normalize(city) &&
-          (!selected || x.code === selected),
-      );
-  const code = capital
-    ? 44
-    : choices.length === 1
-      ? choices[0].code
-      : undefined;
-  if (!code) return [];
-  const get = client();
-  const result = new Map<string, Point>();
-  for (let page = 0; page < 20; page++) {
-    const rows = await get(
+  const groups = new Map<number, Group>();
+  const seen = new Set<string>();
+  const size = 500;
+  let expected = 0;
+  for (let page = 0; ; page++) {
+    const { rows, total } = await get(
       "/deliverypoints?" +
         new URLSearchParams({
-          city_code: String(code),
+          country_code: "RU",
           type: "PVZ",
           is_handout: "true",
           page: String(page),
-          size: "500",
+          size: String(size),
         }),
     );
-    if (!Array.isArray(rows)) throw Error();
-    const before = result.size;
+    if (!Array.isArray(rows) || page >= 200) throw Error("Pickup pagination");
+    if (!page) expected = total;
+    const before = seen.size;
     for (const row of rows) {
       const loc = row.location;
+      if (seen.has(row.code)) continue;
+      seen.add(row.code);
+      const code = Number(loc?.city_code);
+      const city = text(loc?.city).trim();
       if (
         row.type !== "PVZ" ||
         row.is_handout === false ||
-        Number(loc?.city_code) !== code ||
+        !city ||
+        !Number.isSafeInteger(code) ||
+        code <= 0 ||
+        (loc.country_code && loc.country_code !== "RU") ||
         !text(row.code) ||
         !text(loc.address) ||
         row.code.length > 80 ||
         row.code.length + loc.address.length > 248 ||
-        !Number.isFinite(loc.latitude) ||
-        !Number.isFinite(loc.longitude)
+        city.length > 80
       )
         continue;
-      result.set(row.code, {
+      let group = groups.get(code);
+      if (!group) {
+        group = {
+          city,
+          code,
+          region: [loc.region, loc.sub_region].filter(Boolean).join(", "),
+          points: [],
+        };
+        groups.set(code, group);
+      }
+      group.points.push({
         code: text(row.code),
         address: text(loc.address).trim(),
-        lat: loc.latitude,
-        lon: loc.longitude,
+        lat: Number(loc.latitude) || 0,
+        lon: Number(loc.longitude) || 0,
         hours: text(row.work_time),
         directions: text(row.address_comment),
         phones: Array.isArray(row.phones)
@@ -173,10 +134,55 @@ async function load(city: string, selected: number) {
           : [],
       });
     }
-    if (rows.length < 500) return [...result.values()];
-    if (before === result.size && before > 0) return [...result.values()];
+
+    if (expected ? seen.size >= expected : rows.length < size) break;
+    if (before === seen.size) throw Error("Incomplete pickup directory");
   }
-  throw Error();
+  if (!groups.size) throw Error("No pickup points");
+  const cities: City[] = [];
+  const data = [...groups.values()].map(({ points, ...city }) => {
+    cities.push(city);
+    return { city: cityKey(city.city, city.code), points };
+  });
+  // Publish the index and all city lists in one atomic statement.
+  const payload = JSON.stringify([
+    ...data,
+    { city: cacheName, points: cities },
+  ]);
+  await sql`insert into shop.pickup_cache(mode,city,checked,points)
+ select ${mode},city,now(),points from jsonb_to_recordset(${payload}::text::jsonb) as batch(city text,points jsonb)
+ on conflict(mode,city) do update set checked=now(),points=excluded.points`;
+  return cities;
+}
+async function refresh(mode: string) {
+  const [saved] = await db()<
+    { points: City[]; fresh: boolean }[]
+  >`select points,checked>now()-interval '12 hours' as fresh from shop.pickup_cache where mode=${mode} and city=${cacheName} and checked>now()-interval '23 hours'`;
+  if (saved) {
+    index = saved.points;
+    if (saved.fresh) return index;
+  }
+  return sync(mode);
+}
+async function directory(mode: string) {
+  if (Date.now() >= expires && !pending) {
+    pending = refresh(mode)
+      .then((rows) => {
+        index = rows;
+        expires = Date.now() + 300000;
+        return rows;
+      })
+      .catch(() => {
+        expires = Date.now() + 30000;
+        return index;
+      })
+      .finally(() => {
+        pending = undefined;
+      });
+  }
+  if (!index.length && pending) await pending;
+  if (!index.length) throw Error("Directory unavailable");
+  return index;
 }
 export async function GET(req: Request) {
   const params = new URL(req.url).searchParams;
@@ -188,7 +194,7 @@ export async function GET(req: Request) {
   const selected = Number(params.get("code"));
   if (!Number.isSafeInteger(selected) || selected < 0)
     return Response.json({ points: [] }, { status: 400 });
-  if (!city || !/^\p{L}[\p{L} .-]{1,79}$/u.test(city))
+  if (!city || !/^\p{L}[\p{L}\d .’'(),/-]{1,79}$/u.test(city))
     return Response.json({ points: [] }, { status: 400 });
   const env = process.env;
   if (
@@ -199,49 +205,36 @@ export async function GET(req: Request) {
   )
     return Response.json({ points: [] }, { status: 503 });
   try {
-    if (Date.now() - windowStart > 60000) {
-      windowStart = Date.now();
-      requests = hints = 0;
-    }
+    const mode = env.CDEK_MODE!;
+    const all = await directory(mode);
+    const q = normalize(city);
+    const matches = all
+      .filter((c) => normalize(c.city).startsWith(q))
+      .sort(
+        (a, b) =>
+          a.city.length - b.city.length || a.city.localeCompare(b.city, "ru"),
+      );
+    const exact = matches.filter(
+      (c) => normalize(c.city) === q && (!selected || c.code === selected),
+    );
     if (suggest)
       return Response.json(
-        { cities: (await lookup(city)).slice(0, 10) },
+        { cities: matches },
         { headers: { "Cache-Control": "public, max-age=300" } },
       );
-    const key = selected ? city + "#" + selected : city;
-    const sql = db();
-    const mode = env.CDEK_MODE!;
-    const [hit] = await sql<
-      { points: Point[]; fresh: boolean }[]
-    >`select points, checked>now()-interval '12 hours' as fresh from shop.pickup_cache where mode=${mode} and city=${key} and checked>now()-interval '24 hours'`;
-    let points = hit?.points;
-    if (!hit?.fresh) {
-      let task = loading.get(key);
-      if (!task) {
-        if (loading.size >= 5 || ++requests > 24)
-          return Response.json({ points: [] }, { status: 429 });
-        task = load(city, selected)
-          .then(async (result) => {
-            if (!result.length) return result;
-            await sql`insert into shop.pickup_cache(mode,city,checked,points) values(${mode},${key},now(),${sql.json(result)})
-            on conflict(mode,city) do update set checked=now(),points=excluded.points`;
-            return result;
-          })
-          .finally(() => loading.delete(key));
-        loading.set(key, task);
-      }
-      points = await task.catch((e) => {
-        if (hit) return hit.points;
-        throw e;
-      });
-    }
+    const choice =
+      exact.length === 1
+        ? exact[0]
+        : q === "москва"
+          ? exact.find((c) => c.code === 44)
+          : undefined;
+    if (!choice)
+      return Response.json({ points: [], cities: selected ? [] : matches });
+    const [row] =
+      await db()`select points from shop.pickup_cache where mode=${mode} and city=${cityKey(choice.city, choice.code)} and checked>now()-interval '24 hours'`;
+    if (!row) throw Error();
     return Response.json(
-      {
-        points,
-        ...(!points.length && !selected
-          ? { cities: (await lookup(city)).slice(0, 10) }
-          : {}),
-      },
+      { points: row.points, city: choice.city, cityCode: choice.code },
       { headers: { "Cache-Control": "no-store" } },
     );
   } catch {

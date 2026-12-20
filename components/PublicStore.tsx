@@ -7,9 +7,11 @@ import { ShopHeader, photo } from "./ShopHeader";
 export async function PublicStore({
   children,
   active,
+  privatePage = false,
   q,
 }: {
   children: React.ReactNode;
+  privatePage?: boolean;
   active?: string;
   q?: string;
 }) {
@@ -29,6 +31,10 @@ export async function PublicStore({
     );
   return (
     <Basket packs={packs}>
+      {!privatePage && <noscript><div>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="https://mc.yandex.ru/watch/115225822" style={{position:"absolute",left:"-9999px"}} alt="" />
+      </div></noscript>}
       <ShopHeader logo={data.banners.header} active={active} q={q} />
       {children}
       <footer className="storeFoot">

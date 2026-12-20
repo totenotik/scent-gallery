@@ -1,10 +1,15 @@
 #!/bin/bash
-# First cabinet release only. Run from a verified Git archive as root on Brenda.
+# Cabinet and Metrika releases only. Run from a verified Git archive as root on Brenda.
 set -Eeuo pipefail
 umask 077
 cd /root/scent-gallery
 old=f4db602b0ff1b939e628f2dad9f9a56fda0c9bd7
 target=${1:?Expected verified merge commit}
+case ${2:-} in
+  --metrika) old=ee27883f2fd5ba137d1057832831656303cfb571 ;;
+  "") ;;
+  *) exit 1 ;;
+esac
 state=/var/lib/scentory-deploy
 app=scentory-app
 image=scent-gallery-scentory-app:latest
@@ -40,6 +45,21 @@ ready() {
 }
 check() {
   ready "$1"
+  if [[ ${2:-} == --metrika ]]; then
+    docker exec -i "$1" node --input-type=module <<'JS'
+const base="http://127.0.0.1:3000/";
+const home=await fetch(base);
+if(!home.headers.get("content-security-policy")?.includes("https://mc.yandex.ru") ||
+   !(await home.text()).includes("watch/115225822"))throw Error("Metrika check failed");
+for(const query of ["q=Мос","city=Москва","city=Пермь"]){
+ const r=await fetch(base+"api/pickup?"+query,{signal:AbortSignal.timeout(180000)});
+ const data=await r.json();
+ const count=query.startsWith("q=")?data.cities?.length:data.points?.length;
+ if(!r.ok||!count)throw Error("Pickup check failed "+query);
+ console.log(query,count);
+}
+JS
+  fi
   git show "$target:ops/check-headers.mjs" | docker exec -i "$1" node --input-type=module
   docker exec -i "$1" node --import ./scripts/database-url.mjs --input-type=module <<'JS'
 import postgres from "postgres";
@@ -94,14 +114,14 @@ site
 /usr/local/sbin/scentory-upload.sh
 git archive "$target" | DOCKER_BUILDKIT=0 docker build --memory 2g --cpu-period 100000 --cpu-quota 140000 -t "$candidate" -
 "${compose[@]}" -f "$backup/new.yml" -f "$backup/check.yml" run -d --no-deps --name "$trial" "$app" >/dev/null
-check "$trial"
+check "$trial" "${2:-}"
 docker container rm -f "$trial" >/dev/null
 verify
 [[ $(docker inspect -f '{{.Image}}' "$app") == "$running" ]]
 printf '%s %s\n' "$old" "$target" >"$state/pending"
 restore=1
 activate "$candidate" "$backup/new.yml"
-check "$app"
+check "$app" "${2:-}"
 curl -fsS --max-time 15 https://scentory.ru/account | grep -F 'Авторизация' >/dev/null
 git merge --ff-only "$target"
 restore=0

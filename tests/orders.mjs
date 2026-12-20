@@ -158,6 +158,16 @@ try {
   }))
     await guest.locator('.shipping [name="' + field + '"]').fill(value);
   await guest.setViewportSize({ width: 390, height: 830 });
+  const city = guest.locator('.shipping [name="city"]');
+  await city.fill("Мос");
+  await guest.locator('[aria-label="Города СДЭК"] button').first().click();
+  await guest.getByText("Найдено пунктов — 501").waitFor();
+  const offices = guest.locator(".pvzResults button");
+  assert.equal(await offices.count(), 501);
+  await offices.last().click();
+  await guest.getByText(/MSK500 · Москва/).waitFor();
+  await city.fill("Пермь");
+  await guest.locator(".shipping [type=search]").waitFor();
   await guest.getByText("Найти ПВЗ", { exact: true }).click();
   const results = guest.locator(".pvzResults button");
   await results.first().waitFor({ timeout: 5000 });
