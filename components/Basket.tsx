@@ -370,9 +370,6 @@ export function Basket({
               }} total={opened ? <AnimatedSum sum={sum} /> : <strong>{rub(sum)}</strong>} opened={opened} />}
           </>
         )}
-        <button className="basketBack" onClick={() => dialog.current?.close()}>
-          Продолжить покупки
-        </button>
       </dialog>
     </Context.Provider>
   );

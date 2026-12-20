@@ -54,6 +54,9 @@ function load(key: string) {
   });
   return request;
 }
+export function prepareMap(key: string) {
+  void load(key).catch(() => { /* The mounted map can retry or use the iframe. */ });
+}
 const coords = (p: Point): Coordinates => [p.lat, p.lon];
 export default function PickupMap({
   points,
@@ -72,6 +75,8 @@ export default function PickupMap({
   const [attempt, retry] = useState(0);
   const [failed, setFailed] = useState(false);
   const [view, setView] = useState<{ map: MapView; y: SDK }>();
+  const selectedAtMount = useRef(selected);
+  const initial = useRef(selected || points.find(p => p.lat && p.lon));
   const onPick = useRef(select);
   useEffect(() => {
     onPick.current = select;
@@ -85,8 +90,8 @@ export default function PickupMap({
       .then((y) => {
         if (disposed) return;
         map = new y.Map(root, {
-          center: [59, 88],
-          zoom: 2,
+          center: initial.current ? coords(initial.current) : [59, 88],
+          zoom: selectedAtMount.current ? 16 : 11,
           controls: ["zoomControl"],
         }, { yandexMapDisablePoiInteractivity: true, suppressMapOpenBlock: true });
         map.behaviors.disable("scrollZoom");
@@ -138,7 +143,7 @@ export default function PickupMap({
           else if (valid.length === 1) map.setCenter(coords(valid[0]), 14);
           else if (bounds)
             map.setBounds(bounds, {
-              checkZoomRange: true,
+              checkZoomRange: false,
               zoomMargin: 32,
             });
         };
@@ -202,10 +207,13 @@ export default function PickupMap({
     );
   }
   return (
+    <>
+    {!view && <small role="status">Загружаем карту ПВЗ… Можно выбрать пункт из списка.</small>}
     <div
       ref={host}
       className="pickupMap"
       aria-label="Яндекс Карта пунктов выдачи СДЭК"
     />
+    </>
   );
 }
