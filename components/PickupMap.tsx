@@ -3,20 +3,24 @@ import { useEffect, useRef, useState } from "react";
 import type { Point } from "./DeliveryFields";
 
 type Coordinates = [number, number];
-type Mark = { events: { add(event: string, handler: () => void): void } };
-type Group = { add(marks: Mark[]): void; getBounds(): Coordinates[] | null };
+type Manager = {
+  objects: {
+    options: { set(options: object): void };
+    events: { add(name: "click", cb: (event: { get(key:string): unknown }) => void): void };
+  };
+  add(collection: object): void;
+};
 type MapView = {
   destroy(): void;
   behaviors: { disable(name: string): void };
-  geoObjects: { add(group: Group): void; removeAll(): void };
+  geoObjects: { add(group: Manager): void; removeAll(): void };
   setCenter(coords: Coordinates, zoom: number): void;
   setBounds(bounds: Coordinates[], options: object): void;
 };
 type SDK = {
   ready(done: () => void): void;
   Map: new (host: HTMLElement, state: object, options?: object) => MapView;
-  Clusterer: new (options: object) => Group;
-  Placemark: new (coords: Coordinates, props: object, options: object) => Mark;
+  ObjectManager: new (options: object) => Manager;
 };
 declare global {
   interface Window {
@@ -27,34 +31,47 @@ let request: Promise<SDK> | undefined;
 function load(key: string) {
   if (request) return request;
   request = new Promise<SDK>((resolve, reject) => {
-    const script = document.createElement("script");
-    const failed = () => {
-      clearTimeout(timer);
-      script.remove();
-      request = undefined;
-      reject(new Error("Map unavailable"));
-    };
+    const base = "https://api-maps.yandex.ru/2.1/";
+    const existing = document.querySelector<HTMLScriptElement>(`script[src^="${base}"]`);
+    const script = existing ?? document.createElement("script");
+    let done = false;
     const timer = setTimeout(failed, 4000);
+    function stop() {
+      done = true;
+      clearTimeout(timer);
+      script.removeEventListener("load", ready);
+      script.removeEventListener("error", failed);
+    }
+    function failed() {
+      if (done) return;
+      stop();
+      if (!existing && !window.ymaps?.ready) script.remove();
+      reject(new Error("Map unavailable"));
+    }
     function ready() {
       const api = window.ymaps;
-      if (!api) return failed();
-      api.ready(() => {
-        clearTimeout(timer);
-        resolve(api);
-      });
+      if (!api?.ready) return failed();
+      try {
+        api.ready(() => {
+          if (done) return;
+          stop();
+          resolve(api);
+        });
+      } catch { failed(); }
     }
-    if (window.ymaps) return ready();
-    script.src =
-      "https://api-maps.yandex.ru/2.1/?lang=ru_RU&csp=true&apikey=" +
-      encodeURIComponent(key);
-    script.async = true;
-    script.onerror = failed;
-    script.onload = ready;
-    document.head.appendChild(script);
+    if (window.ymaps?.ready) return ready();
+    script.addEventListener("load", ready, { once: true });
+    script.addEventListener("error", failed, { once: true });
+    if (!existing) {
+      script.src = base + "?lang=ru_RU&csp=true&apikey=" + encodeURIComponent(key);
+      script.async = true;
+      document.head.appendChild(script);
+    }
   });
+  void request.catch(() => { request = undefined; });
   return request;
 }
-export function prepareMap(key: string) {
+export function warmPickupMap(key: string) {
   void load(key).catch(() => { /* The mounted map can retry or use the iframe. */ });
 }
 const coords = (p: Point): Coordinates => [p.lat, p.lon];
@@ -83,7 +100,7 @@ export default function PickupMap({
   }, [select]);
   useEffect(() => {
     const root = host.current;
-    if (!root || !apiKey) return;
+    if (!root || !apiKey || failed) return;
     let disposed = false,
       map: MapView | undefined;
     load(apiKey)
@@ -104,7 +121,7 @@ export default function PickupMap({
       disposed = true;
       map?.destroy();
     };
-  }, [apiKey, attempt]);
+  }, [apiKey, attempt, failed]);
   const choice = useRef(selected);
   const focus = useRef<((p?: Point) => void) | null>(null);
   useEffect(() => {
@@ -116,33 +133,40 @@ export default function PickupMap({
       (p) => p.lat && p.lon && Math.abs(p.lat) <= 90 && Math.abs(p.lon) <= 180,
     );
     if (!valid.length) return;
+    let disposed = false;
     const frame = requestAnimationFrame(() => {
       try {
-        const group = new y.Clusterer({
-          preset: "islands#blueClusterIcons",
-          groupByCoordinates: false,
+        const manager = new y.ObjectManager({
+          clusterize: true, gridSize: 64, clusterPreset: "islands#blueClusterIcons",
         });
-        group.add(
-          valid.map((p) => {
-            const marker = new y.Placemark(
-              coords(p),
-              { hintContent: p.code.replace(/[^a-z0-9-]/gi, "") },
-              {
-                preset: "islands#blueCircleDotIcon",
-                openBalloonOnClick: false,
-              },
-            );
-            marker.events.add("click", () => onPick.current(p));
-            return marker;
+        manager.objects.options.set({
+          preset: "islands#blueCircleDotIcon", openBalloonOnClick: false,
+        });
+        manager.objects.events.add("click", event => {
+          const point = valid[Number(event.get("objectId")) - 1];
+          if (!disposed && point) onPick.current(point);
+        });
+        const lo = coords(valid[0]), hi = coords(valid[0]);
+        manager.add({
+          type: "FeatureCollection",
+          features: valid.map((point, index) => {
+            const xy = coords(point);
+            for (let j = 0; j < 2; j++) {
+              lo[j] = Math.min(lo[j], xy[j]);
+              hi[j] = Math.max(hi[j], xy[j]);
+            }
+            return {
+              type: "Feature", id: index + 1,
+              geometry: { type: "Point", coordinates: xy },
+              properties: { hintContent: point.code.replace(/[^a-z0-9-]/gi, "") },
+            };
           }),
-        );
-        map.geoObjects.add(group);
-        const bounds = group.getBounds();
+        });
+        map.geoObjects.add(manager);
         focus.current = (p) => {
           if (p?.lat && p.lon) map.setCenter(coords(p), 16);
-          else if (valid.length === 1) map.setCenter(coords(valid[0]), 14);
-          else if (bounds)
-            map.setBounds(bounds, {
+          else if (lo[0] === hi[0] && lo[1] === hi[1]) map.setCenter(coords(valid[0]), 14);
+          else map.setBounds([lo, hi], {
               checkZoomRange: false,
               zoomMargin: 32,
             });
@@ -152,7 +176,7 @@ export default function PickupMap({
         setFailed(true);
       }
     });
-    return () => cancelAnimationFrame(frame);
+    return () => { disposed = true; cancelAnimationFrame(frame); };
   }, [view, points]);
   useEffect(() => {
     choice.current = selected;

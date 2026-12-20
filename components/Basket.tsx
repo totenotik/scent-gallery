@@ -136,10 +136,12 @@ const Context = createContext<{
 const minimumOrder = 120000;
 const rub = (price: number) => (price / 100).toLocaleString("ru-RU") + " ₽";
 export function Basket({
+  mapKey,
   packs,
   children,
 }: {
   packs: Pack[];
+  mapKey?: string;
   children: React.ReactNode;
 }) {
   const [receipt,received]=useState<{number:string;account:boolean}>();
@@ -357,7 +359,7 @@ export function Basket({
                 : "✓ Минимальный заказ набран"}</span>
             </div>
             <p>Заявка без предоплаты. После проверки наличия менеджер уточнит стоимость доставки и способ оплаты.</p>
-            {started && <Checkout eligible={!clearing && sum>=minimumOrder} lines={lines.map(p=>({id:p.id,qty:qty[p.id],price:p.price}))}
+            {started && <Checkout mapKey={mapKey} eligible={!clearing && sum>=minimumOrder} lines={lines.map(p=>({id:p.id,qty:qty[p.id],price:p.price}))}
               done={(number,account)=>{
                 const remaining=counts(snapshot());
                 for(const line of lines){

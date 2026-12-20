@@ -627,7 +627,7 @@ export default async function Cabinet({
                       <div>Пункт выдачи или адрес<span className="profileValue">{user.address || "Не указан"}</span></div>
                     </fieldset>
                   ) : (
-                    <DeliveryFields profile saved={{city:user.city,address:user.address}}/>
+                    <DeliveryFields profile mapKey={process.env.CDEK_ENABLED === "true" ? process.env.YANDEX_MAPS_BROWSER_KEY : undefined} saved={{city:user.city,address:user.address}}/>
                   )}
                 </div>
               </fieldset>

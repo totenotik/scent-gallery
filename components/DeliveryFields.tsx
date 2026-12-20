@@ -19,13 +19,20 @@ export type Point = {
 };
 import { searchForms } from "./layoutSearch";
 type Saved = { city: string; address: string };
+function warmPickupMap(key: string) {
+  void import("./PickupMap").then(module => {
+    if (key) module.warmPickupMap(key);
+  }).catch(() => { /* The list remains usable without the map. */ });
+}
 export function DeliveryFields({
+  mapKey = "",
   opened = true,
   profile = false,
   saved,
   disabled = false,
   clearError,
 }: {
+  mapKey?: string;
   opened?: boolean;
   profile?: boolean;
   saved?: Saved;
@@ -37,7 +44,7 @@ export function DeliveryFields({
   const [cities, setCities] = useState<City[]>([]);
   const [cityCode, setCityCode] = useState(0);
   const [region, setRegion] = useState("");
-  const [key, setKey] = useState("");
+  const [key, setKey] = useState(mapKey);
   const [open, expand] = useState<"city" | "point" | null>(null);
   const [active, highlight] = useState(-1);
   const [manual, setManual] = useState(!!saved?.address);
@@ -60,21 +67,19 @@ export function DeliveryFields({
     if (!opened || disabled) return;
     const controller = new AbortController();
     // Load the small map module in parallel with the directory, before city selection.
-    const mapModule = import("./PickupMap").catch(() => null);
+    warmPickupMap(mapKey);
     fetch("/api/pickup?cities=ru", { signal: controller.signal })
       .then((r) => (r.ok ? r.json() : null))
       .then((v) => {
         if (v?.cities && !controller.signal.aborted) {
           setCities(v.cities);
           setKey(v.mapKey || "");
-          if (v.mapKey) void mapModule.then(m => {
-            if (!controller.signal.aborted) m?.prepareMap(v.mapKey);
-          });
+          if (v.mapKey && !mapKey) warmPickupMap(v.mapKey);
         }
       })
       .catch(() => {});
     return () => controller.abort();
-  }, [opened, disabled]);
+  }, [opened, disabled, mapKey]);
   const pending = useRef<AbortController | null>(null);
   useEffect(
     () => () => {
@@ -213,6 +218,7 @@ export function DeliveryFields({
     pending.current?.abort();
     const controller = new AbortController();
     pending.current = controller;
+    warmPickupMap(key);
     setSearching(true);
     if (!profile) filter("");
 
