@@ -13,14 +13,20 @@ const profile = z.object({
     .trim()
     .min(3)
     .max(150)
-    .regex(/^[\p{L}'’-]+(?:\s+[\p{L}'’-]+)+$/u),
+    .regex(/^\p{L}[\p{L}'’-]*(?:\s+\p{L}[\p{L}'’-]*)+$/u),
   phone: z
     .string()
     .max(24)
+    .regex(/^\+?[\d ()-]+$/)
     .transform((x) => x.replace(/\D/g, "").replace(/^8/, "7"))
     .pipe(z.string().regex(/^7\d{10}$/)),
-  city: z.string().trim().min(2).max(80),
-  address: z.string().trim().min(3).max(250),
+  city: z.string().trim().min(2).max(80).regex(/\p{L}/u),
+  address: z
+    .string()
+    .trim()
+    .min(3)
+    .max(250)
+    .regex(/[\p{L}\d]/u),
 });
 const attempts = new Map<string, number>();
 let expires = 0,
@@ -128,8 +134,20 @@ const request = profile.extend({
 });
 export async function placeOrder(input: unknown) {
   const result = request.safeParse(input);
-  if (!result.success)
-    return { error: "Проверьте контакты, адрес и состав заказа." };
+  if (!result.success) {
+    const field = String(result.error.issues[0]?.path[0]);
+    const messages = new Map([
+      ["name", "Укажите фамилию и имя получателя."],
+      ["phone", "Проверьте номер телефона."],
+      ["email", "Проверьте электронную почту."],
+      ["city", "Укажите город доставки."],
+      ["address", "Выберите ПВЗ или укажите адрес вручную."],
+    ]);
+    return {
+      error:
+        messages.get(field) || "Проверьте контакты, адрес и состав заказа.",
+    };
+  }
   const { id, lines, name, phone, city, address, email: mail } = result.data;
   if (!allow("order:" + mail))
     return { error: "Слишком много попыток. Попробуйте через минуту." };
@@ -172,7 +190,9 @@ export async function placeOrder(input: unknown) {
   const sql = db();
   let pickup = null;
   if (result.data.pointCode) {
-    const key = city.toLowerCase() + (result.data.cityCode ? "#" + result.data.cityCode : "");
+    const key =
+      city.toLowerCase() +
+      (result.data.cityCode ? "#" + result.data.cityCode : "");
     const [match] =
       await sql`select jsonb_build_object('code',p->>'code','lat',p->'lat','lon',p->'lon','checked',checked,'mode',mode) as data
       from shop.pickup_cache cross join lateral jsonb_array_elements(points) p

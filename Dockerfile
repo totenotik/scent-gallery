@@ -4,19 +4,22 @@ FROM node:20-alpine AS base
 FROM base AS deps
 WORKDIR /app
 COPY package.json package-lock.json* ./
-RUN npm ci
+LABEL ru.scentory.stage=ci
+RUN npm ci --no-audit --no-fund && npm cache clean --force
 
 # Сборка проекта
 FROM base AS builder
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
-RUN SCENT_DOCKER_BUILD=1 npm run build
+LABEL ru.scentory.stage=build
+RUN SCENT_DOCKER_BUILD=1 NEXT_TELEMETRY_DISABLED=1 npm run build && rm -rf .next/cache
 
 # Запуск в production
 FROM base AS runner
 WORKDIR /app
-ENV NODE_ENV production
+LABEL ru.scentory.stage=app
+ENV NODE_ENV=production
 
 RUN addgroup --system --gid 1001 nodejs
 RUN adduser --system --uid 1001 nextjs
@@ -32,5 +35,5 @@ RUN chmod 0555 ./scripts && chmod 0444 ./scripts/database-url.mjs && chmod -R a=
 
 USER nextjs
 EXPOSE 3000
-ENV PORT 3000
+ENV PORT=3000
 CMD ["node", "server.js"]

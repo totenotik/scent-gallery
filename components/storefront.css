@@ -630,3 +630,7 @@ body:has(.searchScreen[open]){overflow:hidden}
  .searchBody{padding-top:10px}
  .searchScreen .searchBody form.oilSearch{height:48px;font-size:16px}
 }
+.stickyNav nav .quickOrder{color:#974328;background:#f7e9de;padding:8px 12px;border-radius:10px;font-weight:700}
+@media(min-width:701px) and (max-width:1200px){
+ .stickyNav header nav{gap:8px 12px;flex-wrap:wrap}
+}

@@ -42,6 +42,9 @@ const password = randomUUID(),
   server = startStudio(3195, dir, password);
 const browser = await chromium.launch({ executablePath: "/usr/bin/chromium" });
 const p = await browser.newPage({ viewport: { width: 390, height: 850 } });
+await p.route("https://yandex.ru/**", (r) =>
+  r.fulfill({ contentType: "text/html", body: "fixture" }),
+);
 const root = "http://127.0.0.1:3195",
   mail = randomUUID() + "@example.org";
 const sleep = (ms) => p.waitForTimeout(ms);
@@ -77,9 +80,14 @@ try {
     await fill(key, val);
   await click("Сохранить профиль");
   await p.waitForURL(/saved=1/);
+  await p.locator("#profile-delivery-city").fill("Мос");
+  await p.locator('[aria-label="Города СДЭК"] button').first().click();
+  const map = p.locator(".profileDelivery iframe.pickupMap");
+  await map.waitFor();
+  assert.match(await map.getAttribute("src"), /pt=/);
   await go("/");
   await p.locator(".catalogMenu>summary").click();
-  await p.locator(".mobileCatalog").waitFor();
+  await p.locator(".mobileCatalog").first().waitFor();
   await p.keyboard.press("Escape");
   await p.locator(".searchMenu summary").click();
   await p.locator(".searchMenu input").fill("Ель");
@@ -122,12 +130,15 @@ try {
   await p.locator(".shipping [name=email][readonly]").waitFor();
   assert.equal(await p.locator("[name=address]").inputValue(), "Пункт тест 1");
   await p.locator("[name=consent]").check();
-  await click("Отправить заявку");
+  await click("Оформить заказ");
   await p.getByText(/Заявка №.*принята/).waitFor();
   await go("/account?tab=orders");
   const order = await p.locator(".orderLink").first().getAttribute("href");
   const id = order.split("id=")[1];
   const guest = await browser.newPage();
+  await guest.route("https://yandex.ru/**", (r) =>
+    r.fulfill({ contentType: "text/html", body: "fixture" }),
+  );
   await guest.goto(root + "/admin/users");
   assert.ok(guest.url().endsWith("/admin"));
   await guest.goto(root + "/admin/orders?id=" + id);
@@ -159,10 +170,26 @@ try {
     await guest.locator('.shipping [name="' + field + '"]').fill(value);
   await guest.setViewportSize({ width: 390, height: 830 });
   const city = guest.locator('.shipping [name="city"]');
+  for (const field of ["name", "phone", "email", "city"]) {
+    const input = guest.locator('.shipping [name="' + field + '"]');
+    const original = await input.inputValue();
+    await input.fill("");
+    assert.equal(await input.evaluate((el) => el.checkValidity()), false);
+    await input.fill(original);
+  }
+  await guest.getByText("Ввести адрес вручную", { exact: true }).click();
+  const manual = guest.locator(".shipping [name=address]");
+  for (const value of ["", "   ", "...", "Ленина, 10"]) {
+    await manual.fill(value);
+    assert.equal(
+      await manual.evaluate((el) => el.checkValidity()),
+      value === "Ленина, 10",
+    );
+  }
   await city.fill("М");
   await guest.locator('[aria-label="Города СДЭК"] button').first().waitFor();
   await city.press("Escape");
-  assert.equal(await guest.locator(".pvzResults").count(),0);
+  assert.equal(await guest.locator(".pvzResults").count(), 0);
   await city.fill("Мос");
   await guest.locator('[aria-label="Города СДЭК"] button').first().click();
   await guest.locator("#delivery-point").click();
@@ -171,13 +198,18 @@ try {
   await offices.last().click();
   await guest.getByText(/MSK500 · Москва/).waitFor();
   await city.fill("Пермь");
+  assert.equal(
+    await guest.locator(".shipping [name=pointCode]").inputValue(),
+    "",
+  );
+  assert.equal(await guest.locator(".shipping [name=address]").count(), 0);
   await guest.locator(".shipping [type=search]").waitFor();
   await guest.locator("#delivery-point").click();
   const results = guest.locator(".pvzResults button");
   await results.first().waitFor({ timeout: 5000 });
   assert.equal(await results.count(), 3);
   await guest
-    .locator(".shipping fieldset")
+    .locator(".shipping fieldset:has(#delivery-city)")
     .screenshot({ path: "out/pickup23.png" });
   await guest.locator(".shipping [type=search]").fill("ленина 10");
   assert.equal(await results.count(), 1);

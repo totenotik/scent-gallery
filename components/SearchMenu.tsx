@@ -49,7 +49,7 @@ export function SearchMenu({ initial = "", hits }: { initial?: string; hits?: Hi
             <Link href="/" prefetch={false} onClick={close}>Главная</Link>
             <span> / Поиск</span>
             {open && <BasketButton />}
-            <button type="button" onClick={close} aria-label="Закрыть поиск">
+            <button type="button" onClick={close} title="Закрыть поиск" aria-label="Закрыть поиск">
               <X size={21} />
             </button>
           </div>
@@ -66,7 +66,7 @@ export function SearchMenu({ initial = "", hits }: { initial?: string; hits?: Hi
               }
             }}
           >
-            <button aria-label="Найти">
+            <button title="Найти" aria-label="Найти">
               <Search size={22} />
             </button>
             <input

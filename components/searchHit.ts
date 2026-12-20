@@ -1,5 +1,6 @@
 import { withSeasons } from "./ScentSeasons";
-import { matchesOil } from "@/lib/oil";
+import { similarQuery } from "./similar";
+import { matchesOil, oilText } from "@/lib/oil";
 import { searchForms } from "./layoutSearch";
 import { money, pathOf, type Product } from "@/lib/catalog";
 
@@ -23,7 +24,8 @@ export function searchProducts(products: Product[], query: string) {
     const matches = products.filter(p => matchesOil(p, form));
     if (matches.length) return matches;
   }
-  return [];
+  const near = similarQuery(query);
+  return products.filter(p => near(oilText(p)));
 }
 
 export function groupedHit(p: Product, winter?: string) {

@@ -34,7 +34,7 @@ function load(key: string) {
       request = undefined;
       reject(new Error("Map unavailable"));
     };
-    const timer = setTimeout(failed, 12000);
+    const timer = setTimeout(failed, 9000);
     function ready() {
       const api = window.ymaps;
       if (!api) return failed();
@@ -67,6 +67,7 @@ export default function PickupMap({
   select: (p: Point) => void;
 }) {
   const host = useRef<HTMLDivElement>(null);
+  const [attempt, retry] = useState(0);
   const [failed, setFailed] = useState(false);
   const [view, setView] = useState<{ map: MapView; y: SDK }>();
   const onPick = useRef(select);
@@ -96,7 +97,7 @@ export default function PickupMap({
       disposed = true;
       map?.destroy();
     };
-  }, [apiKey]);
+  }, [apiKey, attempt]);
   const choice = useRef(selected);
   const focus = useRef<((p?: Point) => void) | null>(null);
   useEffect(() => {
@@ -148,10 +149,56 @@ export default function PickupMap({
   }, [view, points]);
   useEffect(() => {
     choice.current = selected;
-    focus.current?.(selected);
+    if (!focus.current) return;
+    const frame = requestAnimationFrame(() => {
+      try { focus.current?.(selected); } catch { setFailed(true); }
+    });
+    return () => cancelAnimationFrame(frame);
   }, [view, points, selected]);
-  if (!apiKey || failed)
-    return <p>Карта недоступна. Выберите пункт из списка.</p>;
+  if (!apiKey || failed) {
+    // The embedded widget does not expose marker clicks to the parent document.
+    const valid = points.filter(
+      (p) => p.lat && p.lon && Math.abs(p.lat) <= 90 && Math.abs(p.lon) <= 180,
+    );
+    if (!valid.length) return null;
+    const pins =
+      selected?.lat && selected.lon ? [selected] : valid.slice(0, 30);
+    const params = new URLSearchParams({
+      l: "map",
+      pt: pins.map((p) => p.lon + "," + p.lat + ",pm2blm").join("~"),
+      ...(pins.length === 1
+        ? { ll: pins[0].lon + "," + pins[0].lat, z: "16" }
+        : {}),
+    });
+    return (
+      <>
+        <iframe
+          className="pickupMap"
+          title="Пункты СДЭК на Яндекс Картах"
+          referrerPolicy="origin"
+          src={"https://yandex.ru/map-widget/v1/?" + params}
+        />
+        <p>
+          Выберите ПВЗ в списке выше.{" "}
+          {!selected &&
+            valid.length > pins.length &&
+            "На обзорной карте показаны первые 30 пунктов."}
+        </p>
+        {apiKey && (
+          <button
+            type="button"
+            onClick={() => {
+              setView(undefined);
+              setFailed(false);
+              retry((n) => n + 1);
+            }}
+          >
+            Повторить загрузку карты с выбором ПВЗ
+          </button>
+        )}
+      </>
+    );
+  }
   return (
     <div
       ref={host}

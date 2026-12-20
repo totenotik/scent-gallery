@@ -94,6 +94,7 @@ export function DeliveryFields({
           (p: Point) => p.code + ", " + p.address === saved.address,
         );
         if (!current || ctrl.signal.aborted || edited.current) return;
+        if (data.mapKey) setKey(data.mapKey);
         list(data.points);
         pick(current);
         setCityCode(data.cityCode);
@@ -299,6 +300,8 @@ export function DeliveryFields({
           name="city"
           autoComplete="off"
           required
+          pattern={String.raw`(?=.*\p{L})\s*\S.*\S\s*`}
+          title="Укажите город доставки"
           minLength={2}
           maxLength={80}
           role="combobox"
@@ -331,6 +334,7 @@ export function DeliveryFields({
           <button
             type="button"
             className="pickupClear"
+            title="Очистить город"
             aria-label="Очистить город"
             onMouseDown={(e) => e.preventDefault()}
             onClick={() => {
@@ -481,6 +485,9 @@ export function DeliveryFields({
             className="ym-disable-keys"
             required
             name="address"
+            minLength={3}
+            pattern={String.raw`(?=.*[\p{L}\d])\s*\S.+\S\s*`}
+            title="Укажите код ПВЗ или адрес с улицей и домом"
             value={address}
             maxLength={250}
             placeholder="Код ПВЗ или улица и дом"
@@ -493,8 +500,9 @@ export function DeliveryFields({
           <small>Адрес проверит менеджер.</small>
         </label>
       )}
-      {opened && !profile && !!key && (
+      {opened && !disabled && (!!key || points.length > 0) && (
         <PickupMap
+          key={key}
           apiKey={key}
           points={points}
           selected={point}

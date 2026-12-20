@@ -14,7 +14,7 @@ export function AccountLink({ mobile = false }: { mobile?: boolean }) {
   return (
     <>
       <Link
-        href="/account"
+        title="Личный кабинет" href="/account"
         prefetch={false}
         aria-busy={busy}
         className={mobile ? "mobileText" : "profileLink"}

@@ -60,6 +60,19 @@ if [[ ${1:-} == --check ]]; then
   exit 0
 fi
 extra=()
+reviewed=
+if [[ $# == 2 && $1 == --disk-release ]]; then
+  [[ $2 == "$target" && $old == 54a908c6ca6659a72e13624ecd2f105c6e98e209 ]] || fail 'Unexpected disk release'
+  current_verified || fail 'Unverified release'
+  for pair in deploy.sh:scentory-deploy scentory-disk.py:scentory-disk; do
+    git show "$target:ops/${pair%:*}" | cmp - "/usr/local/sbin/${pair#*:}" || fail 'Install reviewed tools first'
+  done
+  extra=(':!ops/deploy.sh' ':!ops/install-studio.sh' ':!ops/release-orders.sh' ':!ops/test-deploy.sh'
+         ':!ops/scentory-disk.py' ':!ops/install-disk.sh' ':!ops/test-disk.py'
+         ':!docker-compose.yml' ':!Dockerfile' ':!.dockerignore' ':!lib/oil.ts' ':!next.config.ts' ':!tests/orders.mjs')
+  reviewed=1
+  shift 2
+fi
 if [[ $# == 2 && $1 == --oil-cards ]]; then
   [[ $2 == "$target" ]] || fail 'Unexpected target'
   if [[ $old == 37c60f620f81d4f6e83c8d150d9af6dbf078a196 ]]; then
@@ -85,12 +98,15 @@ if git diff --quiet "$old" "$target" -- . ':(exclude,top,glob)*.md'; then
   exit 0
 fi
 
+guard=/usr/local/sbin/scentory-disk
+"$guard" preflight
 running=$(docker inspect -f '{{.Image}}' "$app")
 probe "$app" && site || fail 'Existing site unhealthy'
 candidate="scentory-candidate:$target"
 trial="scentory-check-${target:0:12}-$$"
 cleanup() {
   local rc=$?
+  if [[ -n ${reviewed:-} ]]; then compose=(docker compose --project-name scent-gallery --env-file .env -f docker-compose.yml); fi
   trap - EXIT INT TERM
   if [[ -f $state/pending && $(git rev-parse HEAD) == "$old" ]]; then
     echo "Rolling back to $old" >&2
@@ -102,6 +118,7 @@ cleanup() {
     fi
     rc=1
   fi
+  if [[ -n ${reviewed:-} ]]; then rm -f "$state/reviewed.yml"; fi
   docker container rm -f "$trial" >/dev/null 2>&1 || true
   docker image rm "$candidate" >/dev/null 2>&1 || true
   if (( rc != 0 )); then echo "$target" > "$state/failed"; fi
@@ -116,9 +133,12 @@ if [[ ${1:-} == --oil-cards ]]; then
   tar -C /var/lib -czf "$snapshot" scentory-studio
   tar -tzf "$snapshot" >/dev/null
   echo "Studio backup $snapshot"
-  git archive "$target" | DOCKER_BUILDKIT=0 docker build --memory 2g --cpu-period 100000 --cpu-quota 140000 -t "$candidate" -
-else
-  git archive "$target" | docker build -t "$candidate" -
+fi
+git archive "$target" | "$guard" candidate "$candidate"
+if [[ -n $reviewed ]]; then
+  git show "$target:docker-compose.yml" > "$state/reviewed.yml"
+  compose=(docker compose --project-directory "$PWD" --project-name scent-gallery --env-file .env -f "$state/reviewed.yml")
+  "${compose[@]}" config --quiet
 fi
 docker run -d --network none --name "$trial" -e HOSTNAME=127.0.0.1 \
   -e DB_USER=test -e DB_PASSWORD=test -e DB_NAME=test "$candidate" \
@@ -138,4 +158,5 @@ if [[ ${1:-} == --oil-cards ]]; then
 fi
 git merge --ff-only "$target"
 rm -f "$state/pending" "$state/failed"
+"$guard" history || echo 'Check rollback inventory before next release' >&2
 echo "Published $target"
