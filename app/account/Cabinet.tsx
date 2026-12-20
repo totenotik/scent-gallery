@@ -382,7 +382,9 @@ export default async function Cabinet({
   return (
     <main className={admin || preview ? "cab staff" : "cab"}>
       <Sidebar
-        staff={admin || preview}
+        staff={admin}
+        canManage={admin || preview || await owner()}
+        preview={preview}
         active={admin ? "inbox" : tab}
         prefix={admin ? undefined : prefix}
       />
@@ -553,36 +555,47 @@ export default async function Cabinet({
           </section>
         )}
         {tab === "profile" && user && (
-          <section className="sheet">
+          <section className="sheet profileSheet">
             <h2>Получатель и доставка</h2>
-            <p>Эти данные подставятся в следующую заявку.</p>
+            <p>{preview ? "Сохранённые данные клиента" : "Эти данные подставятся в следующий заказ."}</p>
             <form action={preview ? undefined : saveProfile}>
-              <fieldset disabled={preview} className="acform">
-                <label>
-                  ФИО получателя
-                  <input
-                    name="name"
-                    required
-                    maxLength={150}
-                    defaultValue={user.name}
-                  />
-                </label>
-                <label>
-                  Электронная почта
-                  <input readOnly value={user.email} />
-                </label>
-                <label>
-                  Телефон
-                  <input
-                    type="tel"
-                    name="phone"
-                    required
-                    placeholder="+7 (___) ___-__-__"
-                    defaultValue={user.phone}
-                  />
-                </label>
+              <fieldset disabled={preview} className="acform profileGrid">
+                <fieldset className="profileContacts">
+                  <legend>Получатель</legend>
+                  <label>
+                    ФИО получателя
+                    <input
+                      name="name"
+                      required
+                      maxLength={150}
+                      defaultValue={user.name}
+                    />
+                  </label>
+                  <label>
+                    Электронная почта
+                    <input readOnly value={user.email} />
+                  </label>
+                  <label>
+                    Телефон
+                    <input
+                      type="tel"
+                      name="phone"
+                      required
+                      placeholder="+7 (___) ___-__-__"
+                      defaultValue={user.phone}
+                    />
+                  </label>
+                </fieldset>
                 <div className="shipping profileDelivery">
-                  <DeliveryFields profile disabled={!!preview} saved={{city:user.city,address:user.address}}/>
+                  {preview ? (
+                    <fieldset>
+                      <legend>Доставка СДЭК</legend>
+                      <div>Город доставки<span className="profileValue">{user.city || "Не указан"}</span></div>
+                      <div>Пункт выдачи или адрес<span className="profileValue">{user.address || "Не указан"}</span></div>
+                    </fieldset>
+                  ) : (
+                    <DeliveryFields profile saved={{city:user.city,address:user.address}}/>
+                  )}
                 </div>
                 {!preview && <button>Сохранить профиль</button>}
               </fieldset>

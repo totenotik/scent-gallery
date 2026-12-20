@@ -58,12 +58,20 @@ export function Checkout({
   return (
     <form
       className="shipping ym-hide-content ym-disable-keys"
-      onChange={() => fail("")}
+      onInvalid={(e) => {
+        if (e.target instanceof HTMLInputElement)
+          e.target.setAttribute("aria-invalid", "true");
+      }}
+      onChange={(e) => {
+        if (e.target instanceof HTMLInputElement)
+          e.target.removeAttribute("aria-invalid");
+        fail("");
+      }}
       onSubmit={async (e) => {
         e.preventDefault();
         if (busy || !eligible) return;
         const form = new FormData(e.currentTarget);
-        if (!form.get("address")) {
+        if (!String(form.get("address") || "").trim()) {
           fail("Выберите пункт из списка или введите адрес вручную.");
           return;
         }
@@ -89,85 +97,95 @@ export function Checkout({
         }
       }}
     >
-      <h3>Получатель</h3>
-      {account ? (
-        <p>Заказ появится в вашем кабинете.</p>
-      ) : (
-        <p>
-          <Link href="/account">Войдите</Link> для сохранения истории заказов
-          или оформите заявку как гость.
-        </p>
-      )}
-      <label>
-        Фамилия, имя и отчество
-        <input
-          className="ym-disable-keys"
-          required
-          autoComplete="name"
-          name="name"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-          maxLength={150}
-          pattern={String.raw`\s*\p{L}[\p{L}'\-]*(?:\s+\p{L}[\p{L}'\-]*){1,}\s*`}
-          title="Введите фамилию и имя, отчество — при наличии"
-          placeholder="Отчество при наличии"
-        />
-      </label>
-      <label>
-        Телефон
-        <input
-          className="ym-disable-keys"
-          type="tel"
-          name="phone"
-          autoComplete="tel"
-          required
-          placeholder="+7 (___) ___-__-__"
-          pattern={String.raw`\+7 \(\d{3}\) \d{3}-\d{2}-\d{2}`}
-          value={phone}
-          onChange={(e) => setPhone(mask(e.target.value))}
-        />
-      </label>
-      <label>
-        Электронная почта
-        <input
-          className="ym-disable-keys"
-          type="email"
-          name="email"
-          key={account}
-          defaultValue={account}
-          readOnly={!!account}
-          autoComplete="email"
-          required
-          maxLength={254}
-          pattern=".+@.+[.].+"
-          placeholder="name@example.ru"
-        />
-      </label>
+      <fieldset>
+        <legend>Получатель</legend>
+        {account ? (
+          <p>Заказ появится в вашем кабинете.</p>
+        ) : (
+          <p>
+            <Link href="/account">Войдите</Link> для сохранения истории заказов
+            или оформите заявку как гость.
+          </p>
+        )}
+        <label>
+          Фамилия, имя и отчество
+          <input
+            className="ym-disable-keys"
+            required
+            autoComplete="name"
+            name="name"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            maxLength={150}
+            pattern={String.raw`\s*\p{L}[\p{L}'’\-]*(?:\s+\p{L}[\p{L}'’\-]*){1,}\s*`}
+            title="Введите фамилию и имя, отчество — при наличии"
+            placeholder="Отчество при наличии"
+          />
+        </label>
+        <label>
+          Телефон
+          <input
+            className="ym-disable-keys"
+            type="tel"
+            title="Укажите номер телефона из 11 цифр с кодом +7"
+            name="phone"
+            autoComplete="tel"
+            required
+            placeholder="+7 (___) ___-__-__"
+            pattern={String.raw`\+7 \(\d{3}\) \d{3}-\d{2}-\d{2}`}
+            value={phone}
+            onChange={(e) => setPhone(mask(e.target.value))}
+          />
+        </label>
+        <label>
+          Электронная почта
+          <input
+            className="ym-disable-keys"
+            type="email"
+            name="email"
+            key={account}
+            defaultValue={account}
+            readOnly={!!account}
+            autoComplete="email"
+            required
+            maxLength={254}
+            pattern=".+@.+[.].+"
+            placeholder="name@example.ru"
+          />
+        </label>
+      </fieldset>
       <DeliveryFields
         opened={opened}
         saved={saved}
         clearError={() => fail("")}
       />
-      <label className="ack">
-        <input type="checkbox" required name="consent" />
-        <span>
-          Я ознакомился с{" "}
-          <a href="/privacy" target="_blank" rel="noreferrer">
-            политикой конфиденциальности
-          </a>
-        </span>
-      </label>
-      <div className="orderAmount">
-        Доставка <span>Уточняется</span>
-      </div>
-      <div className="orderAmount">
-        <strong>Итого за товары</strong>
-        {total}
-      </div>
-      <button type="submit" disabled={!eligible || busy} className="checkOrder">
-        {busy ? "Отправляем…" : "Отправить заявку"}
-      </button>
-      {error && <p role="alert">{error}</p>}
+      <fieldset>
+        <legend>Итого</legend>
+        <label className="ack">
+          <input type="checkbox" required name="consent" />
+          <span>
+            Я ознакомился с{" "}
+            <a href="/privacy" target="_blank" rel="noreferrer">
+              политикой конфиденциальности
+            </a>
+          </span>
+        </label>
+        <div className="orderAmount">
+          Доставка <span>Уточняется</span>
+        </div>
+        <div className="orderAmount">
+          <strong>Итого за товары</strong>
+          {total}
+        </div>
+        <button
+          type="submit"
+          disabled={!eligible || busy}
+          className="checkOrder"
+        >
+          {busy ? "Отправляем…" : "Оформить заказ"}
+        </button>
+        {error && <p role="alert">{error}</p>}
+      </fieldset>
     </form>
   );
 }

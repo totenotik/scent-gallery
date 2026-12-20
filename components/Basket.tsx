@@ -228,14 +228,14 @@ export function Basket({
       if (favorite) setWanted({...wanted,[p.id]:n+delta});
       else change(p.id,delta);
     };
-    return <article className="shopLine" key={p.id}>
+    return <article className="shopLine" key={favorite ? p.product : p.id}>
       <Link className="lineProduct" href={"/oils/"+p.product+"?variant="+p.id}
         onClick={()=>(favorite ? savedDialog : dialog).current?.close()}>
         {p.cover && <Image unoptimized width={68} height={85} src={"/media/"+p.cover+"?w=144"} alt=""/>}
         <b>{p.name}</b>
       </Link>
-      {!favorite && opened ? <AnimatedSum sum={p.price*n} /> : <strong>{rub(p.price*n)}</strong>}
-      <button className="lineRemove" aria-label={"Удалить · "+p.name} onClick={()=>{
+      {favorite || opened ? <AnimatedSum sum={p.price*n} /> : <strong>{rub(p.price*n)}</strong>}
+      <button title="Удалить товар" className="lineRemove" aria-label={"Удалить · "+p.name} onClick={()=>{
         report("");
         if (favorite) { toggle(p); setWanted({...wanted,[p.id]:1}); }
         else change(p.id,0);
@@ -249,11 +249,11 @@ export function Basket({
         </div>
         <div className="lineActions">
           <div className="lineQuantity">
-            <button aria-label="Уменьшить количество" disabled={n<=1} onClick={()=>step(-1)}><Minus/></button>
+            <button title="Уменьшить количество" aria-label="Уменьшить количество" disabled={n<=1} onClick={()=>step(-1)}><Minus/></button>
             <output>{n}</output>
-            <button aria-label="Увеличить количество" disabled={n>=max} onClick={()=>step(1)}><Plus/></button>
+            <button title="Увеличить количество" aria-label="Увеличить количество" disabled={n>=max} onClick={()=>step(1)}><Plus/></button>
           </div>
-          {favorite ? <button className="lineBuy" aria-label="Добавить в корзину" disabled={!max || n+(qty[p.id]||0)>max} onClick={()=>addSaved([p])}><ScentoryBasket/></button>
+          {favorite ? <button className="lineBuy" title="Добавить в корзину" aria-label="Добавить в корзину" disabled={!max || n+(qty[p.id]||0)>max} onClick={()=>addSaved([p])}><ScentoryBasket/></button>
           : <button title="Скопировать ссылку" aria-label="Скопировать ссылку" onClick={()=>copyList([p],qty)}><Copy/></button>}
         </div>
       </div>
@@ -282,9 +282,9 @@ export function Basket({
         {savedOpen && <>
         <div className="basketTop">
           <h2>Избранное</h2>
-          {!!favorites.length && <button aria-label="Поделиться избранным" onClick={()=>copyList(favorites,wanted)}><Share2/></button>}
+          {!!favorites.length && <button title="Поделиться избранным" aria-label="Поделиться избранным" onClick={()=>copyList(favorites,wanted)}><Share2/></button>}
           <div className="basketTools"><CartButton drawer total={total} sum={sum} open={open}/></div>
-          <button aria-label="Закрыть" onClick={()=>savedDialog.current?.close()}><X/></button>
+          <button title="Закрыть" aria-label="Закрыть" onClick={()=>savedDialog.current?.close()}><X/></button>
         </div>
         {feedback && <div role="status" className="drawerMessage">{feedback}</div>}
         {favorites.length ? <>
@@ -299,8 +299,8 @@ export function Basket({
       <dialog ref={dialog} onClose={()=>setOpened(false)} className="storeBasket orderDrawer" aria-label="Корзина">
         <div className="basketTop">
           <h2>Оформление заказа</h2>
-          {!!total && <button aria-label="Поделиться корзиной" onClick={()=>copyList(lines,qty)}><Share2/></button>}
-          <button aria-label="Закрыть" onClick={()=>dialog.current?.close()}><X/></button>
+          {!!total && <button className="shareCart" title="Поделиться корзиной" aria-label="Поделиться корзиной" onClick={()=>copyList(lines,qty)}><Share2/><span>Поделиться корзиной</span></button>}
+          <button title="Закрыть" aria-label="Закрыть" onClick={()=>dialog.current?.close()}><X/></button>
         </div>
         {feedback && <div role="status" className="drawerMessage">{feedback}</div>}
         {receipt?<section className="orderGoal"><h3>Заявка №{receipt.number} принята</h3><p>Менеджер проверит наличие и свяжется с вами. Сейчас оплачивать не нужно.</p>{receipt.account&&<Link href="/account?tab=orders">Мои заказы →</Link>}</section>:!total&&<p>Корзина пока пуста</p>}
@@ -311,7 +311,7 @@ export function Basket({
         {total > 0 && (
           <>
             <h3 aria-live="polite">Итого {opened ? <AnimatedSum sum={sum} /> : rub(sum)}</h3>
-            <div className="orderGoal" data-reached={sum >= minimumOrder}>
+            <div className="orderGoal" data-half={sum >= minimumOrder/2} data-reached={sum >= minimumOrder}>
               <div><span>Минимальный заказ</span><b>{rub(minimumOrder)}</b></div>
               <div className="goalTrack" role="progressbar" aria-label="Минимальный заказ"
                 aria-valuenow={Math.min(sum, minimumOrder) / 100} aria-valuemax={minimumOrder / 100}
@@ -357,7 +357,7 @@ function Toast({notice,dismiss,action}:{notice:Notice;dismiss:()=>void;action:()
     {notice.kind!=="share" && <button aria-label={notice.kind==="cart"?"Открыть корзину":"Открыть избранное"} onClick={()=>{dismiss();action()}}>
       {notice.kind==="cart"?<ScentoryBasket/>:<Heart/>}
     </button>}
-    <button aria-label="Закрыть уведомление" onClick={dismiss}><X size={18}/></button>
+    <button title="Закрыть уведомление" aria-label="Закрыть уведомление" onClick={dismiss}><X size={18}/></button>
   </div>
 }
 
@@ -386,7 +386,7 @@ function CartButton({total,sum,open,drawer}:{total:number;sum:number;open:()=>vo
   return (
       <button
         type="button"
-        className={drawer ? "drawerCart" : "basketIcon"}
+        title="Открыть корзину" className={drawer ? "drawerCart" : "basketIcon"}
         aria-label={"Корзина · " + total + " шт. · " + rub(sum)}
         onClick={open}
       >
@@ -408,7 +408,7 @@ export function BasketButton() {
     <div className="basketTools">
       <button
         type="button"
-        className="savedIcon"
+        title="Избранное" className="savedIcon"
         aria-label={"Избранное · " + cart.favorites.length}
         onClick={cart.showFavorites}
       >
@@ -424,7 +424,15 @@ export function SearchBasket({ id, label }: { id: string; label: string }) {
   const cart = useContext(Context);
   if (!cart) return null;
   const limit = cart.limit(id);
-  const full = (cart.qty[id] || 0) >= limit;
+  const n = cart.qty[id] || 0;
+  if (n) return (
+    <div className="packStepper" role="group" aria-label={"Количество · " + label}>
+      <button title="Уменьшить количество" aria-label="Уменьшить количество" type="button" onClick={()=>cart.change(id,-1)}><Minus size={16}/></button>
+      <output>{n}</output>
+      <button title="Увеличить количество" aria-label="Увеличить количество" type="button" disabled={n>=limit} onClick={()=>cart.add(id)}><Plus size={16}/></button>
+    </div>
+  );
+  const full = !limit;
   const action = !limit ? "Нет в наличии" : full ? "Достигнут лимит" : "В корзину";
   return (
     <button type="button" className="searchBasket" aria-label={action + " · " + label}
@@ -449,9 +457,9 @@ export function AddPack({
     limit = cart.limit(id);
   if (n > 0) return (
     <div className="packStepper" role="group" aria-label={"Количество · " + grams + " г " + (name || "")}>
-      <button type="button" aria-label="Уменьшить количество" onClick={()=>cart.change(id,-1)}><Minus size={16}/></button>
+      <button type="button" title="Уменьшить количество" aria-label="Уменьшить количество" onClick={()=>cart.change(id,-1)}><Minus size={16}/></button>
       <output>{n}</output>
-      <button type="button" aria-label="Увеличить количество" disabled={n>=limit} onClick={()=>cart.add(id)}><Plus size={16}/></button>
+      <button type="button" title="Увеличить количество" aria-label="Увеличить количество" disabled={n>=limit} onClick={()=>cart.add(id)}><Plus size={16}/></button>
     </div>
   );
   const label = limit === 0 ? "Нет в наличии" : "В корзину";
@@ -539,11 +547,11 @@ export function PackActions({ id, grams, price }: { id: string; grams: number; p
       {cart && pack && <div className="packActions">
         <div className="purchaseControls">
           <div className="packStepper" role="group" aria-label="Количество упаковок">
-            <button type="button" aria-label="Уменьшить количество" disabled={amount <= 1} onClick={() => request(amount - 1)}><Minus size={16}/></button>
+            <button type="button" title="Уменьшить количество" aria-label="Уменьшить количество" disabled={amount <= 1} onClick={() => request(amount - 1)}><Minus size={16}/></button>
             <output>{amount}</output>
-            <button type="button" aria-label="Увеличить количество" disabled={amount >= remaining} onClick={() => request(amount + 1)}><Plus size={16}/></button>
+            <button type="button" title="Увеличить количество" aria-label="Увеличить количество" disabled={amount >= remaining} onClick={() => request(amount + 1)}><Plus size={16}/></button>
           </div>
-          <button type="button" className="packBasket" aria-label={label} disabled={!remaining} onClick={() => {
+          <button type="button" title="В корзину" className="packBasket" aria-label={label} disabled={!remaining} onClick={() => {
             cart.add(id, amount);
             request(1);
           }}>

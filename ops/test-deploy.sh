@@ -1,14 +1,25 @@
 #!/bin/bash
 # Real Git, isolated remotes, fake Docker and HTTPS. Never touch production.
 set -euo pipefail
+python3 -I ops/test-disk.py
 tmp=$(mktemp -d)
 trap 'rm -rf -- "$tmp"' EXIT
 export FIXTURE=$tmp
 mkdir "$tmp/bin"
-sed -e 's|^state=.*|state=$FIXTURE/state|' -e 's|^backup=.*|backup=$FIXTURE/bin/backup|' \
+sed -e 's|^guard=.*|guard=$FIXTURE/bin/guard|' -e 's|^state=.*|state=$FIXTURE/state|' -e 's|^backup=.*|backup=$FIXTURE/bin/backup|' \
   ops/deploy.sh > "$tmp/deploy"
 grep -Fxq 'state=$FIXTURE/state' "$tmp/deploy"
 grep -Fxq 'backup=$FIXTURE/bin/backup' "$tmp/deploy"
+cat > "$tmp/bin/guard" <<'GUARD'
+#!/bin/bash
+echo "guard $*" >> "$FIXTURE/calls"
+case "$1" in
+  preflight) [[ ! -f $FIXTURE/full ]] ;;
+  candidate) docker build -t "$2" - ;;
+  history) ;;
+  *) exit 99 ;;
+esac
+GUARD
 cat > "$tmp/bin/docker" <<'MOCK'
 #!/bin/bash
 set -eu
@@ -57,6 +68,11 @@ echo initial > "$tmp/live"
 bash ../deploy
 [[ ! -e $tmp/calls ]]
 git -C ../source branch -f deploy/verified main
+touch "$tmp/full"
+if bash ../deploy; then exit 1; fi
+! grep -q '^build ' "$tmp/calls" || exit 1
+[[ ! -e $tmp/state/failed ]]
+rm "$tmp/full"
 touch "$tmp/bad-trial"
 if bash ../deploy; then exit 1; fi
 [[ $(cat "$tmp/live") == initial && $(git rev-parse HEAD) == "$old" ]]

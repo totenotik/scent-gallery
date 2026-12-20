@@ -392,3 +392,22 @@ body:has(.storeBasket[open]) {
  .savedDrawer .basketTop h2{font-size:15px}
  .savedDrawer .basketTools :is(.basketIcon,.drawerCart){gap:7px;padding:4px}
 }
+
+.orderDrawer .shipping{gap:16px}
+.orderDrawer .shipping fieldset{margin:0;padding:16px;gap:14px;box-shadow:0 3px 12px #30263705}
+.orderDrawer .shipping legend{float:left;width:100%;line-height:1.35;color:var(--plum)}
+.orderDrawer .shipping .orderAmount strong{font-size:17px}
+.storeBasket .basketTop button.shareCart{width:auto;padding:0 12px;gap:7px;border-radius:20px;font-size:13px}
+.orderDrawer .orderGoal{background:white;border:1px solid var(--sand)}
+.orderGoal[data-half=false] .goalTrack>div{background:#c74440}
+.orderGoal[data-half=false]>span{color:#a52c2c}
+.orderGoal[data-half=true][data-reached=false] .goalTrack>div{background:#e5ad1e}
+.orderGoal[data-half=true][data-reached=false]>span{color:#805600}
+@media(max-width:540px){
+ .orderDrawer .shipping fieldset{padding:12px}
+ .orderDrawer:not(.savedDrawer) .basketTop{display:grid;grid-template-columns:1fr auto;gap:5px;padding:10px 0}
+ .orderDrawer .basketTop button.shareCart{grid-column:1;grid-row:2;justify-self:start;padding:0;background:transparent;height:28px;color:#853e27}
+ .orderDrawer .basketTop button.shareCart svg{width:16px}
+ .orderDrawer .basketTop button.shareCart+button{grid-area:1/2/3/3}
+}
+.shipping input:is(:user-invalid,[aria-invalid=true]){outline:2px solid #b83934;scroll-margin-block:110px}

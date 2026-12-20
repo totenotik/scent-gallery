@@ -67,7 +67,7 @@ if git diff --quiet "$base" "$target" -- . ':!docker-compose.yml' ':!ops/install
   candidate=scentory-studio:$base
   echo "Using tested studio image"
 else
-  git archive "$target" | DOCKER_BUILDKIT=0 docker build --memory 2g --cpu-period 100000 --cpu-quota 140000 -t "$candidate" -
+  git archive "$target" | /usr/local/sbin/scentory-disk candidate "$candidate"
 fi
 docker run -d --name "$trial" --network none -e HOSTNAME=127.0.0.1 "$candidate" >/dev/null
 for i in {1..20}; do

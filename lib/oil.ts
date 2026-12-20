@@ -45,7 +45,12 @@ export const normalize = (s: string) =>
 export function matchesOil(p: Product, q: string, admin = false) {
   const needle = normalize(q);
   if (!needle) return true;
-  const corpus = normalize(
+  const corpus = oilText(p, admin);
+  return needle.split(" ").every(part => corpus.includes(part));
+}
+
+export function oilText(p: Product, admin = false) {
+  return normalize(
     [
       p.name,
       p.description,
@@ -64,7 +69,6 @@ export function matchesOil(p: Product, q: string, admin = false) {
         : []),
     ].join(" "),
   );
-  return needle.split(" ").every((part) => corpus.includes(part));
 }
 
 export function hasNote(p: Product, id: string) {

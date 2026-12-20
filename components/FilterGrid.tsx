@@ -2,6 +2,7 @@
 import { useMemo, Children, createContext, useState, type ReactNode } from "react";
 import { Search, Grid2X2, Grid3X3, List, SlidersHorizontal, X } from "lucide-react";
 import { terms, normalize, keys } from "@/lib/oil";
+import { similarQuery } from "./similar";
 import { searchForms } from "./layoutSearch";
 import atlas from "./atlas.json";
 import { tags } from "./CollectionLabels";
@@ -83,9 +84,11 @@ export function CatalogGrid({
     ...fields.flatMap(k => facets[i][k].map(id=>names[k][id])),
   ].join(" "))), [sortRows,facets]);
   const words = normalize(quick).split(" ").filter(Boolean).map(searchForms);
-  const hits = words.length ? new Set(facets.filter((_,i) =>
+  const exact = words.length ? new Set(facets.filter((_,i) =>
     words.every(forms => forms.some(word=>index[i].includes(word)))
   )) : null;
+  const near = similarQuery(quick);
+  const hits = exact?.size === 0 ? new Set(facets.filter((_,i) => near(index[i]))) : exact;
   const active = fields.flatMap((k) => selected[k].map((id) => ({ k, id })));
   function change(next: Row, view = mode) {
     set(next);

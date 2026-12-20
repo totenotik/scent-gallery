@@ -10,7 +10,7 @@ const nextConfig: NextConfig = {
     const policy = (store: boolean) => {
       const scripts = store ? " https://mc.yandex.ru" : "";
       const maps = store
-        ? " https://api-maps.yandex.ru https://*.maps.yandex.ru https://*.maps.yandex.net https://yastatic.net"
+        ? " https://api-maps.yandex.ru https://*.api-maps.yandex.ru https://*.maps.yandex.com https://*.maps.yandex.ru https://*.maps.yandex.net https://yastatic.net"
         : "";
       const metrics = store
         ? scripts + " https://mc.yandex.com https://*.mc.yandex.ru"
@@ -20,7 +20,7 @@ const nextConfig: NextConfig = {
         "script-src 'self' 'unsafe-inline'" + scripts + maps,
         "connect-src 'self'" + metrics + maps,
         "script-src-attr 'none'",
-        "style-src 'self' 'unsafe-inline'",
+        "style-src 'self' 'unsafe-inline'" + maps,
         "img-src 'self' data: blob:" +
           metrics +
           maps +
@@ -29,7 +29,7 @@ const nextConfig: NextConfig = {
         "object-src 'none'",
         "base-uri 'none'",
         "form-action 'self'",
-        store ? "frame-src https://mc.yandex.ru" : "frame-src 'none'",
+        store ? "frame-src https://mc.yandex.ru https://yandex.ru/map-widget/" : "frame-src 'none'",
         "frame-ancestors 'none'",
       ].join("; ");
     };

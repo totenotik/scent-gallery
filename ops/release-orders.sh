@@ -121,7 +121,7 @@ site
 "${compose[@]}" -f "$backup/new.yml" config --quiet
 /usr/local/sbin/scentory-backup.sh
 /usr/local/sbin/scentory-upload.sh
-git archive "$target" | DOCKER_BUILDKIT=0 docker build --memory 2g --cpu-period 100000 --cpu-quota 140000 -t "$candidate" -
+git archive "$target" | /usr/local/sbin/scentory-disk candidate "$candidate"
 "${compose[@]}" -f "$backup/new.yml" -f "$backup/check.yml" run -d --no-deps --name "$trial" "$app" >/dev/null
 check "$trial" "${2:-}"
 docker container rm -f "$trial" >/dev/null

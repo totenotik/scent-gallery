@@ -60,6 +60,7 @@ export default async function Storefront({
         {!!matches.length && (
           <CatalogGrid
             key={JSON.stringify([
+              view,
               params.group,
               params.brand,
               params.family,

@@ -74,6 +74,7 @@ export function ShopHeader({
             </summary>
             <aside>
               <Link className="mobileCatalog" prefetch={false} href="/?catalog=1">Все товары</Link>
+              <Link prefetch={false} className="mobileCatalog" href="/?catalog=1&view=list">Быстрый заказ</Link>
               <details name="catalog-section">
                 <summary>Бренды</summary>
                 <a href="/candlescience">CandleScience</a>
@@ -88,6 +89,7 @@ export function ShopHeader({
               <a href="/paydelivery">Оплата и доставка</a>
             </aside>
           </ShopMenu>
+          <Link prefetch={false} className="quickOrder" href="/?catalog=1&view=list" title="Все товары списком">Быстрый заказ</Link>
           <ShopMenu>
             <summary>Бренды</summary>
             <aside>

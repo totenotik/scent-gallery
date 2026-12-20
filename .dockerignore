@@ -8,3 +8,22 @@ docker-compose.yml
 .studio
 
 out
+**/.git
+**/.env*
+**/node_modules
+**/.next
+**/.studio
+**/*.pem
+**/*.key
+**/*.sqlite*
+**/*.dump
+**/*.log
+**/*.tar*
+**/*.bak
+**/backups
+coverage
+docs
+.github
+.agents
+ops
+tests

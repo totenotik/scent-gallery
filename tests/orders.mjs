@@ -42,6 +42,9 @@ const password = randomUUID(),
   server = startStudio(3195, dir, password);
 const browser = await chromium.launch({ executablePath: "/usr/bin/chromium" });
 const p = await browser.newPage({ viewport: { width: 390, height: 850 } });
+await p.route("https://yandex.ru/**", (r) =>
+  r.fulfill({ contentType: "text/html", body: "fixture" }),
+);
 const root = "http://127.0.0.1:3195",
   mail = randomUUID() + "@example.org";
 const sleep = (ms) => p.waitForTimeout(ms);
@@ -57,6 +60,22 @@ p.setDefaultTimeout(10000);
 p.on("pageerror", (e) => console.log("ERROR", e.message));
 try {
   await sleep(800);
+  const robots = await fetch(root + "/robots.txt");
+  assert.equal(robots.status, 200);
+  assert.match(await robots.text(), /Sitemap: https:\/\/scentory\.ru\/sitemap\.xml/);
+  const file = dir + "/catalog.json";
+  const fixture = JSON.parse(readFileSync(file, "utf8"));
+  for (const visible of [true, false, true]) {
+    fixture.products[0].visible = visible;
+    writeFileSync(file, JSON.stringify(fixture));
+    const sitemap = await fetch(root + "/sitemap.xml");
+    assert.equal(sitemap.status, 200);
+    assert.match(sitemap.headers.get("content-type"), /xml/);
+    const entries = Array.from((await sitemap.text()).matchAll(/<loc>(.*?)<\/loc>/g), m => m[1]);
+    const paths = ["/", "/candlescience", "/bases", "/paydelivery", "/helpreturn", "/privacy"];
+    if (visible) paths.push("/oils/" + product.product_id);
+    assert.deepEqual(entries.sort(), paths.map(path => "https://scentory.ru" + path).sort());
+  }
   await go("/");
   await p.locator("a.mobileText[href='/account']").click();
   await p.locator("dialog.auth[open]").waitFor();
@@ -68,6 +87,14 @@ try {
   await p.locator("[name=privacy]").check();
   await click("Создать аккаунт");
   await p.waitForURL(/tab=profile/);
+  const popup = p.locator(".accountPopup[open]");
+  const mobileAccount = p.locator(".stickyNav .basketTools a.mobileText");
+  await mobileAccount.click();
+  await popup.waitFor();
+  assert.equal(await popup.locator("nav a").count(), 4);
+  assert.equal(await popup.locator(".roleChoice").count(), 0);
+  await p.keyboard.press("Escape");
+  await popup.waitFor({ state: "detached" });
   for (const [key, val] of Object.entries({
     name: "Тестовый Клиент",
     phone: "+79000000000",
@@ -77,9 +104,21 @@ try {
     await fill(key, val);
   await click("Сохранить профиль");
   await p.waitForURL(/saved=1/);
+  await p.setViewportSize({ width: 1440, height: 900 });
+  const left = await p.locator(".profileContacts").boundingBox();
+  const right = await p.locator(".profileDelivery").boundingBox();
+  assert.ok(
+    right.x >= left.x + left.width + 16 && Math.abs(left.y - right.y) < 2,
+  );
+  await p.setViewportSize({ width: 390, height: 850 });
+  await p.locator("#profile-delivery-city").fill("Мос");
+  await p.locator('[aria-label="Города СДЭК"] button').first().click();
+  const map = p.locator(".profileDelivery iframe.pickupMap");
+  await map.waitFor();
+  assert.match(await map.getAttribute("src"), /pt=/);
   await go("/");
   await p.locator(".catalogMenu>summary").click();
-  await p.locator(".mobileCatalog").waitFor();
+  await p.locator(".mobileCatalog").first().waitFor();
   await p.keyboard.press("Escape");
   await p.locator(".searchMenu summary").click();
   await p.locator(".searchMenu input").fill("Ель");
@@ -122,12 +161,15 @@ try {
   await p.locator(".shipping [name=email][readonly]").waitFor();
   assert.equal(await p.locator("[name=address]").inputValue(), "Пункт тест 1");
   await p.locator("[name=consent]").check();
-  await click("Отправить заявку");
+  await click("Оформить заказ");
   await p.getByText(/Заявка №.*принята/).waitFor();
   await go("/account?tab=orders");
   const order = await p.locator(".orderLink").first().getAttribute("href");
   const id = order.split("id=")[1];
   const guest = await browser.newPage();
+  await guest.route("https://yandex.ru/**", (r) =>
+    r.fulfill({ contentType: "text/html", body: "fixture" }),
+  );
   await guest.goto(root + "/admin/users");
   assert.ok(guest.url().endsWith("/admin"));
   await guest.goto(root + "/admin/orders?id=" + id);
@@ -159,10 +201,26 @@ try {
     await guest.locator('.shipping [name="' + field + '"]').fill(value);
   await guest.setViewportSize({ width: 390, height: 830 });
   const city = guest.locator('.shipping [name="city"]');
+  for (const field of ["name", "phone", "email", "city"]) {
+    const input = guest.locator('.shipping [name="' + field + '"]');
+    const original = await input.inputValue();
+    await input.fill("");
+    assert.equal(await input.evaluate((el) => el.checkValidity()), false);
+    await input.fill(original);
+  }
+  await guest.getByText("Ввести адрес вручную", { exact: true }).click();
+  const manual = guest.locator(".shipping [name=address]");
+  for (const value of ["", "   ", "...", "Ленина, 10"]) {
+    await manual.fill(value);
+    assert.equal(
+      await manual.evaluate((el) => el.checkValidity()),
+      value === "Ленина, 10",
+    );
+  }
   await city.fill("М");
   await guest.locator('[aria-label="Города СДЭК"] button').first().waitFor();
   await city.press("Escape");
-  assert.equal(await guest.locator(".pvzResults").count(),0);
+  assert.equal(await guest.locator(".pvzResults").count(), 0);
   await city.fill("Мос");
   await guest.locator('[aria-label="Города СДЭК"] button').first().click();
   await guest.locator("#delivery-point").click();
@@ -171,13 +229,18 @@ try {
   await offices.last().click();
   await guest.getByText(/MSK500 · Москва/).waitFor();
   await city.fill("Пермь");
+  assert.equal(
+    await guest.locator(".shipping [name=pointCode]").inputValue(),
+    "",
+  );
+  assert.equal(await guest.locator(".shipping [name=address]").count(), 0);
   await guest.locator(".shipping [type=search]").waitFor();
   await guest.locator("#delivery-point").click();
   const results = guest.locator(".pvzResults button");
   await results.first().waitFor({ timeout: 5000 });
   assert.equal(await results.count(), 3);
   await guest
-    .locator(".shipping fieldset")
+    .locator(".shipping fieldset:has(#delivery-city)")
     .screenshot({ path: "out/pickup23.png" });
   await guest.locator(".shipping [type=search]").fill("ленина 10");
   assert.equal(await results.count(), 1);
@@ -215,9 +278,21 @@ try {
   await click("Сохранить");
   await p.waitForURL(/saved=1/);
   await go("/admin/users?q=" + encodeURIComponent(mail));
+  await p.setViewportSize({ width: 1440, height: 850 });
+  await p.locator(".staffHeader .profileLink").click();
+  await popup.waitFor();
+  assert.equal(await popup.locator(".roleChoice a").count(), 2);
+  assert.equal(await popup.locator("nav a").count(), 3);
+  await popup.getByTitle("Закрыть").click();
+  await p.setViewportSize({ width: 390, height: 830 });
   assert.equal(await p.locator("th").count(), 6);
   assert.equal(await p.locator("tbody tr").count(), 1);
   assert.ok((await p.locator("tbody").innerText()).includes("Покупатель"));
+  await p.locator(".roleChoice").getByText("Клиент", {exact:true}).click();
+  await p.locator(".preview").waitFor();
+  await p.locator(".roleChoice").getByText("Администратор", {exact:true}).click();
+  await p.locator(".lookup").waitFor();
+  await go("/admin/users?q=" + encodeURIComponent(mail));
   await p.locator("tbody a").click();
   await p.locator(".preview").waitFor();
   await go("/admin/orders?id=" + id);
@@ -226,8 +301,28 @@ try {
   const preview = p.url();
   await guest.goto(preview);
   assert.ok(guest.url().endsWith("/admin"));
-  await p.getByText("Профиль", { exact: true }).click();
+  await p.locator(".staffHeader .profileLink").click();
+  await popup.getByText("Профиль", { exact: true }).click();
+  await popup.waitFor({ state: "detached" });
   assert.ok(await p.locator("[name=name]").isDisabled());
+  assert.equal(await p.locator(".profileGrid button").count(), 0);
+  assert.equal(
+    await p.locator(".profileValue").last().innerText(),
+    "Пункт тест 1",
+  );
+  for (const width of [320, 390, 1024, 1440]) {
+    await p.setViewportSize({ width, height: 850 });
+    const contact = await p.locator(".profileContacts").boundingBox();
+    const delivery = await p.locator(".profileDelivery").boundingBox();
+    if (width >= 1024) assert.ok(Math.abs(contact.y - delivery.y) < 2);
+    else assert.ok(delivery.y >= contact.y + contact.height + 12);
+    assert.ok(
+      await p.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    );
+  }
+  await p.setViewportSize({ width: 390, height: 830 });
   assert.equal(await p.locator(".exit").count(), 0);
   await p.getByText("Моя полка", { exact: true }).first().click();
   await p.locator(".shelf>div").first().waitFor();
