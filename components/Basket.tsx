@@ -142,6 +142,7 @@ export function Basket({
   const [started, start] = useState(false);
   const [opened, setOpened] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
+  const [savedOpen, setSavedOpen] = useState(false);
   const savedDialog = useRef<HTMLDialogElement>(null);
   const saved = savedItems(
     useSyncExternalStore(subscribe, favSnapshot, () => "{}"),
@@ -151,6 +152,7 @@ export function Basket({
   const [feedback, report] = useState("");
   const showFavorites = () => {
     report("");
+    setSavedOpen(true);
     savedDialog.current?.showModal();
   };
   const find = (id: string) => packs.find((p) => p.id === id);
@@ -276,11 +278,12 @@ export function Basket({
           dismiss={()=>setNotices(old=>old.filter(n=>n.seq!==notice.seq))}
           action={notice.kind==="cart"?open:showFavorites}/>)}
       </div>
-      <dialog ref={savedDialog} className="storeBasket orderDrawer savedDrawer" aria-label="Избранное">
+      <dialog ref={savedDialog} onClose={()=>setSavedOpen(false)} className="storeBasket orderDrawer savedDrawer" aria-label="Избранное">
+        {savedOpen && <>
         <div className="basketTop">
           <h2>Избранное</h2>
           {!!favorites.length && <button aria-label="Поделиться избранным" onClick={()=>copyList(favorites,wanted)}><Share2/></button>}
-          <button className="drawerCart" onClick={open}><ScentoryBasket/>{total} · {rub(sum)}</button>
+          <div className="basketTools"><CartButton drawer total={total} sum={sum} open={open}/></div>
           <button aria-label="Закрыть" onClick={()=>savedDialog.current?.close()}><X/></button>
         </div>
         {feedback && <div role="status" className="drawerMessage">{feedback}</div>}
@@ -291,6 +294,7 @@ export function Basket({
             <button onClick={()=>{writeFavorites({});setWanted({});report("");}}>Очистить избранное</button>
           </div>
         </> : <p>Здесь появятся ароматы, которые вы отметите сердечком.</p>}
+        </>}
       </dialog>
       <dialog ref={dialog} onClose={()=>setOpened(false)} className="storeBasket orderDrawer" aria-label="Корзина">
         <div className="basketTop">
@@ -378,6 +382,26 @@ function AnimatedSum({ sum }: { sum: number }) {
   return <strong aria-label={rub(sum)}><bdi aria-hidden="true">{rub(amount)}</bdi></strong>;
 }
 
+function CartButton({total,sum,open,drawer}:{total:number;sum:number;open:()=>void;drawer?:boolean}) {
+  return (
+      <button
+        type="button"
+        className={drawer ? "drawerCart" : "basketIcon"}
+        aria-label={"Корзина · " + total + " шт. · " + rub(sum)}
+        onClick={open}
+      >
+        <span className="toolGlyph">
+          <ScentoryBasket />
+          {total > 0 && <span className="toolCount">{total}</span>}
+        </span>
+        <span className="toolSum">
+          Корзина
+          <AnimatedSum sum={sum} />
+        </span>
+      </button>
+  );
+}
+
 export function BasketButton() {
   const cart = useContext(Context);
   return cart ? (
@@ -391,21 +415,7 @@ export function BasketButton() {
         <Heart /><span className="mobileText">Избранное</span>
         {cart.favorites.length > 0 && <span className="toolCount">{cart.favorites.length}</span>}
       </button>
-      <button
-        type="button"
-        className="basketIcon"
-        aria-label={"Корзина · " + cart.total + " шт. · " + rub(cart.sum)}
-        onClick={cart.open}
-      >
-        <span className="toolGlyph">
-          <ScentoryBasket />
-          {cart.total > 0 && <span className="toolCount">{cart.total}</span>}
-        </span>
-        <span className="toolSum">
-          Корзина
-          <AnimatedSum sum={cart.sum} />
-        </span>
-      </button>
+      <CartButton total={cart.total} sum={cart.sum} open={cart.open}/>
       <AccountLink mobile/>
     </div>
   ) : null;

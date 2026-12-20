@@ -1,3 +1,4 @@
+import { DeliveryFields } from "@/components/DeliveryFields";
 import Sidebar, { tabs } from "./Sidebar";
 import LoginDialog from "./LoginDialog";
 import { StatusFilter } from "./StatusFilter";
@@ -580,14 +581,9 @@ export default async function Cabinet({
                     defaultValue={user.phone}
                   />
                 </label>
-                <label>
-                  Город
-                  <input name="city" required defaultValue={user.city} />
-                </label>
-                <label>
-                  Пункт выдачи СДЭК
-                  <input name="address" required defaultValue={user.address} />
-                </label>
+                <div className="shipping profileDelivery">
+                  <DeliveryFields profile disabled={!!preview} saved={{city:user.city,address:user.address}}/>
+                </div>
                 {!preview && <button>Сохранить профиль</button>}
               </fieldset>
             </form>

@@ -2,7 +2,7 @@ import { PublicStore } from "./PublicStore";
 import { Collections } from "./Collections";
 import { photo } from "./ShopHeader";
 import { CatalogGrid } from "./CatalogCards";
-import { matchesOil } from "@/lib/oil";
+import { searchProducts } from "./searchHit";
 import Link from "next/link";
 import { listing, cards } from "./Listing";
 export type Query = Promise<Record<string, string | string[] | undefined>>;
@@ -18,7 +18,7 @@ export default async function Storefront({
   );
   const params = await query;
   const q = typeof params.q === "string" ? params.q.trim().slice(0, 120) : "";
-  const matches = products.filter((p) => matchesOil(p, q));
+  const matches = searchProducts(products, q);
   const view =
     params.view === "compact" || params.view === "list" ? params.view : "large";
   const filtered = Boolean(

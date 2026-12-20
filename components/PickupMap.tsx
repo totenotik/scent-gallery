@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import type { Point } from "./Checkout";
+import type { Point } from "./DeliveryFields";
 
 type Coordinates = [number, number];
 type Mark = { events: { add(event: string, handler: () => void): void } };
@@ -8,7 +8,7 @@ type Group = { add(marks: Mark[]): void; getBounds(): Coordinates[] | null };
 type MapView = {
   destroy(): void;
   behaviors: { disable(name: string): void };
-  geoObjects: { add(group: Group): void };
+  geoObjects: { add(group: Group): void; removeAll(): void };
   setCenter(coords: Coordinates, zoom: number): void;
   setBounds(bounds: Coordinates[], options: object): void;
 };
@@ -68,12 +68,7 @@ export default function PickupMap({
 }) {
   const host = useRef<HTMLDivElement>(null);
   const [failed, setFailed] = useState(false);
-  const focus = useRef<((p?: Point) => void) | null>(null);
-  const choice = useRef(selected);
-  useEffect(() => {
-    choice.current = selected;
-    focus.current?.(selected);
-  }, [selected]);
+  const [view, setView] = useState<{ map: MapView; y: SDK }>();
   const onPick = useRef(select);
   useEffect(() => {
     onPick.current = select;
@@ -81,69 +76,80 @@ export default function PickupMap({
   useEffect(() => {
     const root = host.current;
     if (!root || !apiKey) return;
+    let disposed = false,
+      map: MapView | undefined;
+    load(apiKey)
+      .then((y) => {
+        if (disposed) return;
+        map = new y.Map(root, {
+          center: [59, 88],
+          zoom: 2,
+          controls: ["zoomControl"],
+        });
+        map.behaviors.disable("scrollZoom");
+        setView({ map, y });
+      })
+      .catch(() => {
+        if (!disposed) setFailed(true);
+      });
+    return () => {
+      disposed = true;
+      map?.destroy();
+    };
+  }, [apiKey]);
+  const choice = useRef(selected);
+  const focus = useRef<((p?: Point) => void) | null>(null);
+  useEffect(() => {
+    if (!view) return;
+    const { map, y } = view;
+    focus.current = null;
+    map.geoObjects.removeAll();
     const valid = points.filter(
       (p) => p.lat && p.lon && Math.abs(p.lat) <= 90 && Math.abs(p.lon) <= 180,
     );
-    let disposed = false,
-      map: MapView | undefined;
-    const io = new IntersectionObserver(
-      (entries) => {
-        if (!entries.some((e) => e.isIntersecting)) return;
-        io.disconnect();
-        load(apiKey)
-          .then((y) => {
-            if (disposed) return;
-            if (!valid.length) throw Error();
-            map = new y.Map(root, {
-              center: coords(valid[0]),
-              zoom: 12,
-              controls: ["zoomControl"],
-            });
-            map.behaviors.disable("scrollZoom");
-            const group = new y.Clusterer({
-              preset: "islands#blueClusterIcons",
-              groupByCoordinates: false,
-            });
-            group.add(
-              valid.map((p) => {
-                const marker = new y.Placemark(
-                  coords(p),
-                  { hintContent: p.code.replace(/[^a-z0-9-]/gi, "") },
-                  {
-                    preset: "islands#blueCircleDotIcon",
-                    openBalloonOnClick: false,
-                  },
-                );
-                marker.events.add("click", () => onPick.current(p));
-                return marker;
-              }),
+    if (!valid.length) return;
+    const frame = requestAnimationFrame(() => {
+      try {
+        const group = new y.Clusterer({
+          preset: "islands#blueClusterIcons",
+          groupByCoordinates: false,
+        });
+        group.add(
+          valid.map((p) => {
+            const marker = new y.Placemark(
+              coords(p),
+              { hintContent: p.code.replace(/[^a-z0-9-]/gi, "") },
+              {
+                preset: "islands#blueCircleDotIcon",
+                openBalloonOnClick: false,
+              },
             );
-            map.geoObjects.add(group);
-            const bounds = group.getBounds();
-            focus.current = (p) => {
-              if (p?.lat && p.lon) map?.setCenter(coords(p), 16);
-              else if (valid.length > 1 && bounds)
-                map?.setBounds(bounds, {
-                  checkZoomRange: true,
-                  zoomMargin: 32,
-                });
-            };
-            focus.current(choice.current);
-          })
-          .catch(() => {
-            if (!disposed) setFailed(true);
-          });
-      },
-      { rootMargin: "180px" },
-    );
-    io.observe(root);
-    return () => {
-      disposed = true;
-      io.disconnect();
-      focus.current = null;
-      map?.destroy();
-    };
-  }, [points, apiKey]);
+            marker.events.add("click", () => onPick.current(p));
+            return marker;
+          }),
+        );
+        map.geoObjects.add(group);
+        const bounds = group.getBounds();
+        focus.current = (p) => {
+          if (p?.lat && p.lon) map.setCenter(coords(p), 16);
+          else if (valid.length === 1) map.setCenter(coords(valid[0]), 14);
+          else if (bounds)
+            map.setBounds(bounds, {
+              checkZoomRange: true,
+              zoomMargin: 32,
+            });
+        };
+        focus.current(choice.current);
+      } catch {
+        setFailed(true);
+      }
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [view, points]);
+  useEffect(() => {
+    choice.current = selected;
+    focus.current?.(selected);
+  }, [view, points, selected]);
   if (!apiKey || failed)
     return <p>Карта недоступна. Выберите пункт из списка.</p>;
   return (
