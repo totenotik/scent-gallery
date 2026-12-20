@@ -775,10 +775,17 @@ body:has(.searchScreen[open]){overflow:hidden}
 [data-view]:not([data-view=list]) .cardPacks .packOptions[data-material] button{
   flex:0 0 var(--pack-width);min-width:32px;max-width:none;padding-inline:1px
 }
-[data-view=compact] .packOptions[data-material]{width:min(100%,256px)}
+[data-view=compact] .cardPacks .packOptions:not([data-material]) button{
+  flex:1 1 0;min-width:36px;min-height:34px;padding-inline:1px;font-size:13px
+}
+[data-view=compact] .packOptions[data-material]{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));min-width:0
+}
+[data-view=compact] .packOptions[data-material]:has(:nth-child(7)){grid-template-columns:repeat(4,minmax(0,1fr))}
+[data-view=compact] .packOptions[data-material]:has(:nth-child(9)){grid-template-columns:repeat(5,minmax(0,1fr))}
 @container (max-width:288px){
   [data-view=compact] .listingCard:has([data-material]) .cardPhoto{grid-row:1/3}
-  [data-view=compact] .packOptions[data-material]{grid-column:1/-1;margin:14px auto 0;justify-content:center}
+  [data-view=compact] .packOptions[data-material]{grid-column:1/-1;margin:14px 0 0;align-self:end}
 }
 @container (max-width:175px){
   [data-view=large] .cardPacks .packOptions[data-material]{column-gap:2px}

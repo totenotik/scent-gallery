@@ -302,7 +302,7 @@ export function DeliveryFields({
       <input type="hidden" name="pointCode" value={point?.code || ""} />
       <legend>Доставка СДЭК</legend>
       {!profile && (
-        <p>Стоимость доставки менеджер уточнит после сборки заказа.</p>
+        <p>Стоимость доставки менеджер уточнит после оформления заказа.</p>
       )}
       <div
         className="pickupField"
