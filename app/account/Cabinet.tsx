@@ -1,17 +1,10 @@
+import Sidebar, { tabs } from "./Sidebar";
 import LoginDialog from "./LoginDialog";
 import { StatusFilter } from "./StatusFilter";
 import { LayoutGrid, List } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import {
-  BookOpen,
-  ClipboardList,
-  LayoutDashboard,
-  LogOut,
-  UserRound,
-  ArrowUpRight,
-  Droplet,
-} from "lucide-react";
+import { ArrowUpRight, Droplet } from "lucide-react";
 import {
   customer,
   db,
@@ -21,13 +14,7 @@ import {
   type Line,
 } from "@/lib/orders";
 import { owner, catalog } from "@/lib/store";
-import {
-  inspectCustomer,
-
-  saveProfile,
-  signOut,
-  changeOrder,
-} from "./actions";
+import { inspectCustomer, saveProfile, changeOrder } from "./actions";
 import "./cabinet.css";
 
 const timeline = {
@@ -40,12 +27,6 @@ const timeline = {
   cancelled: "Отменён",
 };
 const rub = (price: number) => (price / 100).toLocaleString("ru-RU") + " ₽";
-const tabs = [
-  ["overview", "Обзор", LayoutDashboard],
-  ["orders", "Заказы", ClipboardList],
-  ["shelf", "Моя полка", BookOpen],
-  ["profile", "Профиль", UserRound],
-] as const;
 const errors: Record<string, string> = {
   missing: "Клиент с такой почтой не найден.",
   fields: "Проверьте заполнение полей.",
@@ -295,7 +276,9 @@ function RequestCard({
           </label>
           <button>Сохранить</button>
           <div>
-            <button type="button" disabled>Выставить ссылку на оплату</button>
+            <button type="button" disabled>
+              Выставить ссылку на оплату
+            </button>
             <small>Интернет-эквайринг пока не подключён.</small>
           </div>
         </form>
@@ -314,15 +297,18 @@ export default async function Cabinet({
   const q = await params;
   if (admin && !(await owner())) redirect("/admin");
   const preview = admin && typeof q.client === "string" && !!q.client;
-  const user = preview
-    ? (
-        await db()<
-          Customer[]
-        >`select id,email,name,phone,city,address from shop.customers where id::text=${String(q.client)}`
-      )[0]
-    : admin
-      ? undefined
-      : await customer();
+  const demo = preview && q.client === "preview";
+  const user = demo
+    ? { id: "preview", name: "", email: "", phone: "", city: "", address: "" }
+    : preview
+      ? (
+          await db()<
+            Customer[]
+          >`select id,email,name,phone,city,address from shop.customers where id::text=${String(q.client)}`
+        )[0]
+      : admin
+        ? undefined
+        : await customer();
   if (preview && !user) redirect("/admin/orders");
   admin = admin && !preview;
   const prefix = preview
@@ -333,16 +319,26 @@ export default async function Cabinet({
       ? errors[q.error]
       : "";
   const register = q.mode === "register";
-  if (!user && !admin){
-    const logo=catalog().banners.header;
-    return <LoginDialog initial={register} error={error} logo={logo?"/media/"+logo+"?w=540":undefined}/>;
+  if (!user && !admin) {
+    const logo = catalog().banners.header;
+    return (
+      <LoginDialog
+        initial={register}
+        error={error}
+        logo={logo ? "/media/" + logo + "?w=540" : undefined}
+      />
+    );
   }
   const tab = admin
     ? "orders"
     : (tabs.find(([id]) => id === q.tab)?.[0] ?? "overview");
   const base = admin ? "/admin/orders" : prefix + "orders";
   const sql = db();
-  const scope = admin ? sql`true` : sql`customer=${user!.id}`;
+  const scope = admin
+    ? sql`true`
+    : demo
+      ? sql`false`
+      : sql`customer=${user!.id}`;
   const id = typeof q.id === "string" ? q.id : "";
   const list = tab === "orders" && !id && q.view === "list";
   const filters = admin ? { ...stages, tracked: "Создан трек" } : timeline;
@@ -383,50 +379,21 @@ export default async function Cabinet({
     n +
     (list ? "&view=list" : "");
   return (
-    <main className="cab">
-      <aside className="sheet side">
-        <Link className="acbrand" href="/">
-          SCENTORY
-        </Link>
-        <small>{admin ? "Администратор" : "Личный кабинет"}</small>
-        <nav>
-          {admin ? (
-            <>
-              <Link href="/admin">Управление магазином</Link>
-              <Link href="/admin/users" prefetch={false}>Пользователи</Link>
-              <Link href={base} aria-current="page">
-                Заказы
-              </Link>
-            </>
-          ) : (
-            tabs.map(([key, title, Icon]) => (
-              <Link
-                aria-current={tab === key ? "page" : undefined}
-                href={prefix + key}
-                key={key}
-              >
-                <Icon size={17} />
-                {title}
-              </Link>
-            ))
-          )}
-        </nav>
-        {!admin && !preview && (
-          <form action={signOut}>
-            <button className="exit">
-              <LogOut size={15} />
-              Выйти
-            </button>
-          </form>
-        )}
-      </aside>
+    <main className={admin || preview ? "cab staff" : "cab"}>
+      <Sidebar
+        staff={admin || preview}
+        active={admin ? "inbox" : tab}
+        prefix={admin ? undefined : prefix}
+      />
       <section className="acbody">
         {preview && (
           <div className="acrow preview">
             <div>
               <b>Кабинет клиента · Только просмотр</b>
               <small>
-                {user!.name} · {user!.email}
+                {demo
+                  ? "Предпросмотр без данных. Для просмотра покупок выберите клиента в разделе «Пользователи»."
+                  : user!.name + " · " + user!.email}
               </small>
             </div>
             <Link href="/admin/orders">← В кабинет администратора</Link>
@@ -447,7 +414,8 @@ export default async function Cabinet({
             <small>SCENTORY · Личный кабинет</small>
             <h2>
               {user?.name
-                ? user.name.split(/\s+/)[1] + ", рады видеть вас в SCENTORY"
+                ? (user.name.split(/\s+/)[1] || user.name) +
+                  ", рады видеть вас в SCENTORY"
                 : "Добро пожаловать в SCENTORY"}
             </h2>
             <p>Здесь собраны ваши заказы и ароматы из прошлых покупок.</p>

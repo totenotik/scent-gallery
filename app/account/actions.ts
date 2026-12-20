@@ -111,6 +111,7 @@ export async function saveProfile(form: FormData) {
 const request = profile.extend({
   email,
   consent: z.literal("on"),
+  cityCode: z.number().int().nonnegative().default(0),
   pointCode: z.string().max(80).default(""),
   signedIn: z.boolean(),
   id: z.uuid(),
@@ -171,10 +172,11 @@ export async function placeOrder(input: unknown) {
   const sql = db();
   let pickup = null;
   if (result.data.pointCode) {
+    const key = city.toLowerCase() + (result.data.cityCode ? "#" + result.data.cityCode : "");
     const [match] =
       await sql`select jsonb_build_object('code',p->>'code','lat',p->'lat','lon',p->'lon','checked',checked,'mode',mode) as data
       from shop.pickup_cache cross join lateral jsonb_array_elements(points) p
-      where mode=${process.env.CDEK_MODE || ""} and city=${city.toLowerCase()} and checked>now()-interval '24 hours'
+      where mode=${process.env.CDEK_MODE || ""} and city=${key} and checked>now()-interval '24 hours'
       and p->>'code'=${result.data.pointCode} and (p->>'code')||', '||(p->>'address')=${address} limit 1`;
     if (process.env.CDEK_ENABLED !== "true" || !match)
       return { error: "Обновите список ПВЗ и выберите пункт заново." };

@@ -480,3 +480,17 @@ body:has(.cab) {
   cursor: not-allowed;
   margin-bottom: 4px;
 }
+.cab.staff {
+  margin-block: 0;
+  max-width: 1510px;
+}
+.cab .shopGroup {
+  grid-column: 1 / -1;
+  margin: 8px 10px 0;
+  border-top: 1px solid var(--sand);
+  padding-top: 12px;
+}
+.cab nav svg { flex: none; }
+@media (max-width:780px) {
+  .cab .shopGroup ~ a:last-child { grid-column: 1 / -1; }
+}
