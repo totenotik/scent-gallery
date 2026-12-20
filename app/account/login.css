@@ -47,7 +47,8 @@ dialog.scLogin {
 }
 .scLogin .loginBrand {
   margin: 36px auto;
-  width: 205px;
+  width: min(230px, 100%);
+  min-height: 38px;
   text-align: center;
   background: center/contain no-repeat;
   line-height: 38px;

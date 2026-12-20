@@ -3,6 +3,7 @@ import { useState, useRef, useEffect } from "react";
 import { placeOrder } from "@/app/account/actions";
 import Link from "next/link";
 
+type City = { city: string; code: number; region: string };
 type Point = {
   code: string;
   address: string;
@@ -43,6 +44,10 @@ export function Checkout({
 }) {
   const [phone, setPhone] = useState("");
   const [city, setCity] = useState("");
+  const [cities, setCities] = useState<City[]>([]);
+  const [cityCode, setCityCode] = useState(0);
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const edited = useRef(false);
   const [address, setAddress] = useState("");
   const [point, pick] = useState<Point>();
   const [points, list] = useState<Point[]>([]);
@@ -65,6 +70,7 @@ export function Checkout({
         setAccount(user.email);
         setName((old) => old || user.name);
         setPhone((old) => old || mask(user.phone));
+        if (edited.current) return;
         setCity((old) => old || user.city);
         setAddress((old) => old || user.address);
       })
@@ -72,7 +78,51 @@ export function Checkout({
     return () => controller.abort();
   }, [opened]);
   const pending = useRef<AbortController | null>(null);
-  async function search() {
+  useEffect(
+    () => () => {
+      clearTimeout(timer.current);
+      pending.current?.abort();
+    },
+    [],
+  );
+  function cancel() {
+    clearTimeout(timer.current);
+    pending.current?.abort();
+    setCities([]);
+    setSearching(false);
+    message("");
+  }
+  async function suggest(value: string) {
+    if (value.toLowerCase() === "москва") return search("Москва");
+    const controller = new AbortController();
+    pending.current = controller;
+    try {
+      const response = await fetch(
+        "/api/pickup?q=" + encodeURIComponent(value),
+        { signal: controller.signal },
+      );
+      if (!response.ok) throw Error();
+      const { cities }: { cities: City[] } = await response.json();
+      if (controller.signal.aborted) return;
+      const exact = cities.filter(
+        (c) => c.city.toLowerCase() === value.toLowerCase(),
+      );
+      if (exact.length === 1)
+        return search(exact[0].city);
+      setCities(cities);
+      if (!cities.length)
+        message("Уточните название города или нажмите «Найти ПВЗ».");
+    } catch {
+      if (!controller.signal.aborted)
+        message("Подсказки недоступны. Нажмите «Найти ПВЗ».");
+    }
+  }
+  async function search(value = city.trim(), code = cityCode) {
+    clearTimeout(timer.current);
+    setCities([]);
+    setCity(value);
+    setCityCode(code);
+    edited.current = true;
     pending.current?.abort();
     const controller = new AbortController();
     pending.current = controller;
@@ -85,7 +135,9 @@ export function Checkout({
     message("Ищем пункты выдачи…");
     try {
       const response = await fetch(
-        "/api/pickup?city=" + encodeURIComponent(city.trim()),
+        "/api/pickup?city=" +
+          encodeURIComponent(value) +
+          (code ? "&code=" + code : ""),
         { signal: controller.signal },
       );
       if (!response.ok) throw Error();
@@ -93,6 +145,11 @@ export function Checkout({
       if (controller.signal.aborted) return;
 
       list(result.points);
+      if (result.cities?.length) {
+        setCities(result.cities);
+        message("Выберите город и регион из списка.");
+        return;
+      }
       message(
         result.points.length
           ? ""
@@ -140,6 +197,7 @@ export function Checkout({
           requestId.current ||= crypto.randomUUID();
           const response = await placeOrder({
             ...Object.fromEntries(new FormData(e.currentTarget)),
+            cityCode,
             pointCode: point?.code || "",
             lines,
             signedIn: !!account,
@@ -217,7 +275,8 @@ export function Checkout({
             minLength={2}
             maxLength={80}
             pattern={String.raw`\p{L}[\p{L} .\-]{1,79}`}
-            autoComplete="address-level2"
+            autoComplete="off"
+            placeholder="Начните вводить город"
             name="city"
             value={city}
             onKeyDown={(e) => {
@@ -227,9 +286,13 @@ export function Checkout({
               }
             }}
             onChange={(e) => {
-              pending.current?.abort();
-              setSearching(false);
+              edited.current = true;
+              cancel();
+              setCityCode(0);
               setCity(e.target.value);
+              const value = e.target.value.trim();
+              if (value.length >= 2)
+                timer.current = setTimeout(() => void suggest(value), 300);
               list([]);
               pick(undefined);
               setAddress("");
@@ -237,11 +300,25 @@ export function Checkout({
             }}
           />
         </label>
+        {!!cities.length && (
+          <div className="pvzResults" aria-label="Города СДЭК">
+            {cities.map((c) => (
+              <button
+                type="button"
+                key={c.code}
+                onClick={() => void search(c.city, c.code)}
+              >
+                <b>{c.city}</b>
+                {c.region && <small>{c.region}</small>}
+              </button>
+            ))}
+          </div>
+        )}
         <div className="pickupLinks">
           <button
             type="button"
             disabled={searching || city.trim().length < 2}
-            onClick={search}
+            onClick={() => void search()}
           >
             Найти ПВЗ
           </button>
@@ -326,7 +403,11 @@ export function Checkout({
                 maxLength={250}
                 pattern={String.raw`.*\S.*\S.*\S.*`}
                 placeholder="Код ПВЗ или улица и дом"
-                onChange={(e) => setAddress(e.target.value)}
+                onChange={(e) => {
+                  cancel();
+                  edited.current = true;
+                  setAddress(e.target.value);
+                }}
               />
               <small>Адрес проверит менеджер.</small>
             </label>

@@ -1,3 +1,4 @@
+import Sidebar from "../../account/Sidebar";
 import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -53,20 +54,8 @@ export default async function Users({
   const url = (n: number) =>
     "/admin/users?" + new URLSearchParams({ q: query, page: String(n) });
   return (
-    <main className="cab users">
-      <aside className="sheet side">
-        <Link className="acbrand" href="/">
-          SCENTORY
-        </Link>
-        <small>Администратор</small>
-        <nav>
-          <Link href="/admin">Управление магазином</Link>
-          <Link href="/admin/orders">Заказы</Link>
-          <Link aria-current="page" href="/admin/users">
-            Пользователи
-          </Link>
-        </nav>
-      </aside>
+    <main className="cab staff users">
+      <Sidebar staff active="users" />
       <section className="acbody">
         <div className="acrow">
           <h1>Пользователи · {count}</h1>
