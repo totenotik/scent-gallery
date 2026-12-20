@@ -159,7 +159,29 @@ export function Basket({
     savedDialog.current?.showModal();
   };
   const find = (id: string) => packs.find((p) => p.id === id);
-  const qty = counts(useSyncExternalStore(subscribe, snapshot, () => "{}"));
+  const raw = useSyncExternalStore(subscribe, snapshot, () => "{}");
+  const qty = counts(raw);
+  const [pendingClear, scheduleClear] = useState<{raw: string; until: number}>();
+  const [seconds, countdown] = useState(3);
+  const clearing = !!pendingClear && opened && pendingClear.raw === raw;
+  useEffect(() => {
+    if (!pendingClear) return;
+    if (!clearing) {
+      const cancel = setTimeout(() => scheduleClear(undefined), 0);
+      return () => clearTimeout(cancel);
+    }
+    const timer = window.setInterval(() => {
+      const left = Math.ceil((pendingClear.until - Date.now()) / 1000);
+      if (left > 0) return countdown(left);
+      window.clearInterval(timer);
+      if (dialog.current?.open && snapshot() === pendingClear.raw) {
+        writeBasket({});
+        report("");
+      }
+      scheduleClear(undefined);
+    }, 100);
+    return () => window.clearInterval(timer);
+  }, [clearing, pendingClear]);
   const lines = packs.filter((p) => qty[p.id]);
   const total = lines.reduce((s, p) => s + qty[p.id], 0);
   const sum = lines.reduce((s, p) => s + qty[p.id] * p.price, 0);
@@ -302,7 +324,7 @@ export function Basket({
         </> : <p>Здесь появятся ароматы, которые вы отметите сердечком.</p>}
         </>}
       </dialog>
-      <dialog ref={dialog} onClose={()=>setOpened(false)} className="storeBasket orderDrawer" aria-label="Корзина">
+      <dialog ref={dialog} onClose={()=>{scheduleClear(undefined);setOpened(false)}} className="storeBasket orderDrawer" aria-label="Корзина">
         <div className="basketTop">
           <h2>Оформление заказа</h2>
           {!!total && <button className="shareCart" title="Поделиться корзиной" aria-label="Поделиться корзиной" onClick={()=>copyList(lines,qty)}><Share2/></button>}
@@ -312,7 +334,12 @@ export function Basket({
         {receipt?<section className="orderGoal"><h3>Заявка №{receipt.number} принята</h3><p>Менеджер проверит наличие и свяжется с вами. Сейчас оплачивать не нужно.</p>{receipt.account&&<Link href="/account?tab=orders">Мои заказы →</Link>}</section>:!total&&<p>Корзина пока пуста</p>}
         {lines.map(p=>renderLine(p))}
         {!!total && <div className="drawerButtons">
-          <button onClick={()=>{writeBasket({});report("");}}><Trash2/>Очистить корзину</button>
+          {clearing ? <button type="button" className="undoClear" onClick={()=>scheduleClear(undefined)}>
+            <span role="status">Удаление через {seconds} с</span> · <b>Отменить</b>
+          </button> : <button type="button" onClick={()=>{
+            countdown(3);
+            scheduleClear({raw, until:Date.now()+3000});
+          }}><Trash2/>Очистить корзину</button>}
         </div>}
         {total > 0 && (
           <>
@@ -329,7 +356,7 @@ export function Basket({
                 : "✓ Минимальный заказ набран"}</span>
             </div>
             <p>Заявка без предоплаты. После проверки наличия менеджер уточнит стоимость доставки и способ оплаты.</p>
-            {started && <Checkout eligible={sum>=minimumOrder} lines={lines.map(p=>({id:p.id,qty:qty[p.id],price:p.price}))}
+            {started && <Checkout eligible={!clearing && sum>=minimumOrder} lines={lines.map(p=>({id:p.id,qty:qty[p.id],price:p.price}))}
               done={(number,account)=>{
                 const remaining=counts(snapshot());
                 for(const line of lines){
