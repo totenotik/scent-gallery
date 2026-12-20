@@ -20,10 +20,14 @@ git show "$rev:ops/scentory-disk.py" > "$tmp/guard"
 git show "$rev:ops/deploy.sh" > "$tmp/deploy"
 bash -n "$tmp/deploy"
 if ! cmp -s "$tmp/deploy" "$bin/scentory-deploy"; then
-  git show HEAD:ops/deploy.sh | cmp - "$bin/scentory-deploy" || {
+  # The first timer stayed installed on hosts that used one-off release scripts.
+  legacy=829c6e8348e6968a75b1dfec5011473e8c5b375655c9926de8522f2292cb235d
+  actual=$(sha256sum "$bin/scentory-deploy" | cut -d' ' -f1)
+  if [[ $actual != "$legacy" ]] && ! git show HEAD:ops/deploy.sh | cmp -s - "$bin/scentory-deploy"; then
+    echo "SHA256 $actual" >&2
     echo 'Локальная версия службы отличается. Установка остановлена.' >&2
     exit 1
-  }
+  fi
   cp -p "$bin/scentory-deploy" "$state/deploy-before-disk-$(date +%s)"
 fi
 python3 -I "$tmp/guard" audit
