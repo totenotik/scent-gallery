@@ -8,14 +8,14 @@ import { rub, type Weight } from "./OilWeights";
 export function CardPhoto({ id, alt, first }: { id: string; alt: string; first: boolean }) {
   const list = useContext(ListView);
   const url = "/media/" + id + "?w=";
-  const widths = list ? [144, 360] : [360, 540, 720];
+  const widths = list ? [144, 360] : [324, 360, 540, 720];
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img width={640} height={640} alt={alt} decoding="async"
       className="w-full max-w-md mx-auto object-cover rounded-xl mb-5"
       loading={first ? "eager" : "lazy"} fetchPriority={first ? "high" : "auto"}
       sizes={list ? "(max-width: 700px) 50px, 76px" :
-        "(max-width: 700px) 46vw, (max-width: 940px) 30vw, (max-width: 1300px) 23vw, 21vw"}
+        "(max-width: 550px) calc(47vw - 22px), (max-width: 700px) 46vw, (max-width: 940px) 30vw, (max-width: 1300px) 23vw, 21vw"}
       srcSet={widths.map(w => url + w + " " + w + "w").join(", ")}
       src={url + widths[0]} />
   );

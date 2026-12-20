@@ -127,7 +127,7 @@ export default function OilSearch({
         if (e.currentTarget.open) input.current?.focus({ preventScroll: true });
         else reset();
       }}>
-      <summary aria-label="Открыть поиск" title="Поиск по каталогу"><Search /></summary>
+      <summary aria-label="Открыть поиск" title="Поиск по каталогу"><Search /><span className="mobileText">Поиск по каталогу</span></summary>
       {form}
     </details>
   );

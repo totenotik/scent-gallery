@@ -1,0 +1,232 @@
+"use server";
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+import { randomBytes, scrypt, timingSafeEqual } from "node:crypto";
+import { z } from "zod";
+import { db, digest, customer, stages, type Line } from "@/lib/orders";
+import { read, owner } from "@/lib/store";
+
+const email = z.email().max(254).toLowerCase();
+const profile = z.object({
+  name: z
+    .string()
+    .trim()
+    .min(3)
+    .max(150)
+    .regex(/^[\p{L}'’-]+(?:\s+[\p{L}'’-]+)+$/u),
+  phone: z
+    .string()
+    .max(24)
+    .transform((x) => x.replace(/\D/g, "").replace(/^8/, "7"))
+    .pipe(z.string().regex(/^7\d{10}$/)),
+  city: z.string().trim().min(2).max(80),
+  address: z.string().trim().min(3).max(250),
+});
+const attempts = new Map<string, number>();
+let expires = 0,
+  total = 0;
+function allow(key: string) {
+  if (Date.now() > expires) {
+    attempts.clear();
+    total = 0;
+    expires = Date.now() + 60000;
+  }
+  if (++total > 100) return false;
+  const n = attempts.get(key) || 0;
+  attempts.set(key, n + 1);
+  return n < 10;
+}
+function hash(password: string, salt: string) {
+  return new Promise<Buffer>((resolve, reject) =>
+    scrypt(
+      password,
+      salt,
+      64,
+      { N: 32768, r: 8, p: 3, maxmem: 64 * 1024 * 1024 },
+      (error, key) => (error ? reject(error) : resolve(key)),
+    ),
+  );
+}
+export async function authenticate(form: FormData) {
+  const data = z
+    .object({
+      email,
+      password: z.string().min(10).max(128),
+      mode: z.enum(["register", "login"]),
+    })
+    .safeParse(Object.fromEntries(form));
+  if (
+    !data.success ||
+    (data.data.mode === "register" && form.get("privacy") !== "on")
+  )
+    redirect("/account?error=fields");
+  const { email: mail, password, mode } = data.data;
+  if (!allow(mail)) redirect("/account?error=limit");
+  const sql = db();
+  let id: string;
+  if (mode === "register") {
+    const salt = randomBytes(16).toString("hex");
+    const encoded = salt + ":" + (await hash(password, salt)).toString("hex");
+    const [created] =
+      await sql`insert into shop.customers(email,password_hash) values(${mail},${encoded}) on conflict do nothing returning id`;
+    if (!created) redirect("/account?error=exists");
+    id = created.id;
+  } else {
+    const [row] =
+      await sql`select id,password_hash from shop.customers where email=${mail}`;
+    const [salt, key] = (row?.password_hash || "missing:").split(":");
+    const check = await hash(password, salt);
+    if (!row || !timingSafeEqual(check, Buffer.from(key, "hex")))
+      redirect("/account?error=credentials");
+    id = row.id;
+  }
+  const token = randomBytes(32).toString("hex");
+  await sql`delete from shop.sessions where expires<=now()`;
+  await sql`insert into shop.sessions(token,customer,expires) values(${digest(token)},${id},now()+interval '14 days')`;
+  (await cookies()).set("sc_customer", token, {
+    httpOnly: true,
+    secure: process.env.SCENT_STUDIO_SECURE === "1",
+    sameSite: "lax",
+    path: "/",
+    maxAge: 1209600,
+  });
+  redirect(mode === "register" ? "/account?tab=profile" : "/account");
+}
+export async function signOut() {
+  const jar = await cookies(),
+    token = jar.get("sc_customer")?.value;
+  if (token) await db()`delete from shop.sessions where token=${digest(token)}`;
+  jar.delete("sc_customer");
+  redirect("/account");
+}
+export async function saveProfile(form: FormData) {
+  const user = await customer();
+  if (!user) redirect("/account");
+  const result = profile.safeParse(Object.fromEntries(form));
+  if (!result.success) redirect("/account?tab=profile&error=fields");
+  const { name, phone, city, address } = result.data;
+  await db()`update shop.customers set name=${name},phone=${phone},city=${city},address=${address} where id=${user.id}`;
+  redirect("/account?tab=profile&saved=1");
+}
+const request = profile.extend({
+  email,
+  consent: z.literal("on"),
+  pointCode: z.string().max(80).default(""),
+  signedIn: z.boolean(),
+  id: z.uuid(),
+  lines: z
+    .array(
+      z.object({
+        id: z.uuid(),
+        qty: z.int().min(1).max(9999),
+        price: z.int().positive(),
+      }),
+    )
+    .min(1)
+    .max(200),
+});
+export async function placeOrder(input: unknown) {
+  const result = request.safeParse(input);
+  if (!result.success)
+    return { error: "Проверьте контакты, адрес и состав заказа." };
+  const { id, lines, name, phone, city, address, email: mail } = result.data;
+  if (!allow("order:" + mail))
+    return { error: "Слишком много попыток. Попробуйте через минуту." };
+  const user = await customer();
+  if (result.data.signedIn !== !!user || (user && user.email !== mail))
+    return { error: "Обновите страницу для проверки аккаунта." };
+  const products = read().products.filter((p) => p.visible);
+  const items: Line[] = [];
+  let subtotal = 0;
+  for (const line of lines) {
+    const p = products.find((x) =>
+      x.variants.some((v) => v.variant_id === line.id),
+    );
+    const v = p?.variants.find((x) => x.variant_id === line.id);
+    if (
+      !p ||
+      !v ||
+      v.price !== line.price ||
+      line.qty > (v.stock ?? 9999) ||
+      items.some((x) => x.variant_id === line.id)
+    )
+      return {
+        error:
+          "Цена или наличие изменились. Обновите каталог и проверьте корзину.",
+      };
+    subtotal += v.price * line.qty;
+    items.push({
+      product_id: p.product_id,
+      variant_id: v.variant_id,
+      name: p.name,
+      sku: v.sku,
+      cover: p.cover,
+      mg: v.mg,
+      price: v.price,
+      qty: line.qty,
+    });
+  }
+  if (subtotal < 120000 || !Number.isSafeInteger(subtotal))
+    return { error: "Минимальная сумма заказа — 1 200 ₽." };
+  const sql = db();
+  let pickup = null;
+  if (result.data.pointCode) {
+    const [match] =
+      await sql`select jsonb_build_object('code',p->>'code','lat',p->'lat','lon',p->'lon','checked',checked,'mode',mode) as data
+      from shop.pickup_cache cross join lateral jsonb_array_elements(points) p
+      where mode=${process.env.CDEK_MODE || ""} and city=${city.toLowerCase()} and checked>now()-interval '24 hours'
+      and p->>'code'=${result.data.pointCode} and (p->>'code')||', '||(p->>'address')=${address} limit 1`;
+    if (process.env.CDEK_ENABLED !== "true" || !match)
+      return { error: "Обновите список ПВЗ и выберите пункт заново." };
+    pickup = sql.json(match.data);
+  }
+
+  const [order] =
+    await sql`insert into shop.orders(id,customer,email,name,phone,city,address,items,subtotal,pickup)
+ values(${id},${user?.id ?? null},${mail},${name},${phone},${city},${address},${sql.json(items)},${subtotal},${pickup})
+ on conflict do nothing returning number`;
+  if (order) return { number: String(order.number), account: !!user };
+  const [previous] =
+    await sql`select number from shop.orders where id=${id} and email=${mail}
+ and customer is not distinct from ${user?.id ?? null} and items=${sql.json(items)} and phone=${phone} and name=${name} and city=${city} and address=${address}`;
+  return previous
+    ? { number: String(previous.number), account: !!user }
+    : { error: "Заявка уже изменена. Проверьте заказы." };
+}
+export async function changeOrder(form: FormData) {
+  if (!(await owner())) redirect("/admin");
+  const valid = z
+    .object({
+      id: z.uuid(),
+      version: z.coerce.number().int().nonnegative(),
+      status: z.enum(stagesKeys()),
+      tracking: z.string().trim().max(80),
+      delivery: z.string().regex(/^(?:\d{1,7}(?:[.,]\d{1,2})?)?$/),
+      paid: z.literal("on").optional(),
+    })
+    .safeParse(Object.fromEntries(form));
+  if (!valid.success) redirect("/admin/orders?error=fields");
+  const { id, version, status, tracking, delivery, paid } = valid.data;
+  const cost = delivery
+    ? Math.round(Number(delivery.replace(",", ".")) * 100)
+    : null;
+  const updated =
+    await db()`update shop.orders set status=${status},tracking=${tracking},delivery=${cost},paid=${!!paid},version=version+1 where id=${id} and version=${version}`;
+  redirect(
+    "/admin/orders?id=" + id + (updated.count ? "&saved=1" : "&error=conflict"),
+  );
+}
+function stagesKeys() {
+  return Object.keys(stages) as (keyof typeof stages)[];
+}
+
+export async function inspectCustomer(form: FormData) {
+  if (!(await owner())) redirect("/admin");
+  const parsed = email.safeParse(form.get("email"));
+  if (!parsed.success) redirect("/admin/orders?error=fields");
+  const [row] =
+    await db()`select id from shop.customers where email=${parsed.data}`;
+  redirect(
+    row ? "/admin/orders?client=" + row.id : "/admin/orders?error=missing",
+  );
+}

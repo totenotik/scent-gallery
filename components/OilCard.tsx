@@ -13,8 +13,6 @@ import { cover } from "./Listing";
 import OilWeights from "./OilWeights";
 import { type Product } from "@/lib/catalog";
 import { keys, levels, terms, applications, files, range } from "@/lib/oil";
-import "@fontsource/manrope/500.css";
-import "@fontsource/manrope/700.css";
 import "./oil.css";
 export function OilCard({
   p,
@@ -47,8 +45,8 @@ export function OilCard({
             {" "}
             / <Link href="/candlescience">CandleScience</Link>
           </>
-        )}{" "}
-        / <span aria-current="page">{p.name || "Без названия"}</span>
+        )}
+        <span className="currentOil"> / <span aria-current="page">{p.name || "Без названия"}</span></span>
       </nav>
       <div className="intro">
         <div className="oilPhoto">

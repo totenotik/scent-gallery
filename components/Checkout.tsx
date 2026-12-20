@@ -1,6 +1,8 @@
 "use client";
-import { useState, useRef } from "react";
-import { PickupMap } from "./PickupMap";
+import { useState, useRef, useEffect } from "react";
+import { placeOrder } from "@/app/account/actions";
+import Link from "next/link";
+
 type Point = {
   code: string;
   address: string;
@@ -26,20 +28,58 @@ function mask(value: string) {
     (d.length > 8 ? "-" + d.slice(8) : "")
   );
 }
-export function Checkout({ total, opened }: { total: React.ReactNode; opened: boolean }) {
+export function Checkout({
+  total,
+  opened,
+  lines,
+  done,
+  eligible,
+}: {
+  total: React.ReactNode;
+  opened: boolean;
+  lines: { id: string; qty: number; price: number }[];
+  done: (number: string, account: boolean) => void;
+  eligible: boolean;
+}) {
   const [phone, setPhone] = useState("");
   const [city, setCity] = useState("");
   const [address, setAddress] = useState("");
   const [point, pick] = useState<Point>();
   const [points, list] = useState<Point[]>([]);
-  const [mapKey, key] = useState("");
+  const [query, filter] = useState("");
+  const [limit, show] = useState(6);
+  const [searching, setSearching] = useState(false);
   const [status, message] = useState("");
-  const [checked, validate] = useState(false);
+  const [error, fail] = useState("");
+  const [busy, send] = useState(false);
+  const requestId = useRef("");
+  const [account, setAccount] = useState("");
+  const [name, setName] = useState("");
+  useEffect(() => {
+    if (!opened) return;
+    const controller = new AbortController();
+    fetch("/api/profile", { signal: controller.signal, cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((user) => {
+        if (!user || controller.signal.aborted) return;
+        setAccount(user.email);
+        setName((old) => old || user.name);
+        setPhone((old) => old || mask(user.phone));
+        setCity((old) => old || user.city);
+        setAddress((old) => old || user.address);
+      })
+      .catch(() => {});
+    return () => controller.abort();
+  }, [opened]);
   const pending = useRef<AbortController | null>(null);
   async function search() {
     pending.current?.abort();
     const controller = new AbortController();
     pending.current = controller;
+    setSearching(true);
+    filter("");
+    show(6);
+    setAddress("");
     list([]);
     pick(undefined);
     message("Ищем пункты выдачи…");
@@ -51,7 +91,7 @@ export function Checkout({ total, opened }: { total: React.ReactNode; opened: bo
       if (!response.ok) throw Error();
       const result = await response.json();
       if (controller.signal.aborted) return;
-      key(result.mapKey);
+
       list(result.points);
       message(
         result.points.length
@@ -63,33 +103,76 @@ export function Checkout({ total, opened }: { total: React.ReactNode; opened: bo
         message(
           "Список ПВЗ недоступен. Найдите пункт на карте и введите адрес вручную.",
         );
+    } finally {
+      if (!controller.signal.aborted) setSearching(false);
     }
   }
   function select(p: Point) {
     pick(p);
     setAddress(p.code + ", " + p.address);
-    validate(false);
+    fail("");
   }
-  const options = points.filter((p) =>
-    (p.code + " " + p.address)
+  const normalize = (v: string) =>
+    v
       .toLowerCase()
-      .includes(address.trim().toLowerCase()),
-  );
+      .replaceAll("ё", "е")
+      .replace(/[^а-яa-z0-9]+/g, " ");
+  const tokens = normalize(query).trim().split(" ");
+  const options = points.filter((p) => {
+    const value = normalize(p.code + " " + p.address);
+    return tokens.every((t) => value.includes(t));
+  });
+  const choosing = !!points.length && !point;
   return (
     <form
       className="shipping"
-      onChange={() => validate(false)}
-      onSubmit={(e) => {
+      onChange={() => fail("")}
+      onSubmit={async (e) => {
         e.preventDefault();
-        validate(true);
+        if (busy || !eligible || searching) return;
+        if (choosing) {
+          fail("Выберите пункт из списка или введите адрес вручную.");
+          return;
+        }
+        send(true);
+        fail("");
+        try {
+          requestId.current ||= crypto.randomUUID();
+          const response = await placeOrder({
+            ...Object.fromEntries(new FormData(e.currentTarget)),
+            pointCode: point?.code || "",
+            lines,
+            signedIn: !!account,
+            id: requestId.current,
+          });
+          if (response.error) fail(response.error);
+          else if (response.number) done(response.number, !!response.account);
+        } catch {
+          fail(
+            "Не удалось подтвердить отправку. Повторите попытку, корзина сохранена.",
+          );
+        } finally {
+          send(false);
+        }
       }}
     >
       <h3>Получатель</h3>
+      {account ? (
+        <p>Заказ появится в вашем кабинете.</p>
+      ) : (
+        <p>
+          <Link href="/account">Войдите</Link> для сохранения истории заказов
+          или оформите заявку как гость.
+        </p>
+      )}
       <label>
         Фамилия, имя и отчество
         <input
           required
           autoComplete="name"
+          name="name"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
           maxLength={150}
           pattern={String.raw`\s*\p{L}[\p{L}'\-]*(?:\s+\p{L}[\p{L}'\-]*){1,}\s*`}
           title="Введите фамилию и имя, отчество — при наличии"
@@ -100,6 +183,7 @@ export function Checkout({ total, opened }: { total: React.ReactNode; opened: bo
         Телефон
         <input
           type="tel"
+          name="phone"
           autoComplete="tel"
           required
           placeholder="+7 (___) ___-__-__"
@@ -112,6 +196,10 @@ export function Checkout({ total, opened }: { total: React.ReactNode; opened: bo
         Электронная почта
         <input
           type="email"
+          name="email"
+          key={account}
+          defaultValue={account}
+          readOnly={!!account}
           autoComplete="email"
           required
           maxLength={254}
@@ -130,9 +218,17 @@ export function Checkout({ total, opened }: { total: React.ReactNode; opened: bo
             maxLength={80}
             pattern={String.raw`\p{L}[\p{L} .\-]{1,79}`}
             autoComplete="address-level2"
+            name="city"
             value={city}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                if (e.currentTarget.reportValidity()) void search();
+              }
+            }}
             onChange={(e) => {
               pending.current?.abort();
+              setSearching(false);
               setCity(e.target.value);
               list([]);
               pick(undefined);
@@ -144,53 +240,97 @@ export function Checkout({ total, opened }: { total: React.ReactNode; opened: bo
         <div className="pickupLinks">
           <button
             type="button"
-            disabled={city.trim().length < 2}
+            disabled={searching || city.trim().length < 2}
             onClick={search}
           >
             Найти ПВЗ
           </button>
           <a
             href={
-              "https://yandex.ru/maps/?text=" +
-              encodeURIComponent(
-                "СДЭК пункт выдачи " +
-                  city.trim() +
-                  (point ? " " + point.address : ""),
-              )
+              point
+                ? "https://yandex.ru/maps/?z=17&pt=" +
+                  point.lon +
+                  "," +
+                  point.lat
+                : "https://yandex.ru/maps/?text=" +
+                  encodeURIComponent("СДЭК пункт выдачи " + city.trim())
             }
             rel="noreferrer"
             target="_blank"
           >
-            Открыть Яндекс Карты ↗
+            Открыть Яндекс Карты
           </a>
         </div>
         <p role="status">{status}</p>
-        <label>
-          Пункт выдачи СДЭК
-          <input
-            required
-            value={address}
-            maxLength={350}
-            pattern={String.raw`.*\S.*\S.*\S.*`}
-            placeholder="Код ПВЗ или улица и дом"
-            onChange={(e) => {
-              setAddress(e.target.value);
-              pick(undefined);
-            }}
-          />
-        </label>
-        {!point && !!points.length && (
-          <div className="pvzResults">
-            {options.map((p) => (
-              <button type="button" key={p.code} onClick={() => select(p)}>
-                {p.code} · {p.address}
+        {choosing ? (
+          <>
+            <label>
+              Улица, дом или код ПВЗ
+              <input
+                type="search"
+                autoComplete="off"
+                placeholder="Например, Ленина 10"
+                value={query}
+                onChange={(e) => {
+                  filter(e.target.value);
+                  show(6);
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") e.preventDefault();
+                }}
+              />
+            </label>
+            <p aria-live="polite">
+              {options.length
+                ? "Найдено пунктов — " + options.length
+                : "Нет совпадений. Попробуйте другую улицу или код."}
+            </p>
+            <div className="pvzResults" key={query}>
+              {options.slice(0, limit).map((p) => (
+                <button type="button" key={p.code} onClick={() => select(p)}>
+                  <b>{p.address}</b>
+                  <small>
+                    {p.code} {p.hours && " · " + p.hours}
+                  </small>
+                </button>
+              ))}
+              {limit < options.length && (
+                <button type="button" onClick={() => show((n) => n + 10)}>
+                  Показать ещё
+                </button>
+              )}
+            </div>
+            <div className="pickupLinks">
+              <button
+                type="button"
+                onClick={() => {
+                  list([]);
+                  setAddress("");
+                  fail("");
+                }}
+              >
+                Ввести адрес вручную
               </button>
-            ))}
-            {!options.length && "Нет совпадений. Адрес проверит менеджер."}
-          </div>
-        )}
-        {opened && mapKey && !!points.length && (
-          <PickupMap points={points} select={select} mapKey={mapKey} />
+            </div>
+          </>
+        ) : point ? (
+          <input type="hidden" name="address" value={address} />
+        ) : (
+          !searching && (
+            <label>
+              Пункт выдачи СДЭК вручную
+              <input
+                required
+                name="address"
+                value={address}
+                maxLength={250}
+                pattern={String.raw`.*\S.*\S.*\S.*`}
+                placeholder="Код ПВЗ или улица и дом"
+                onChange={(e) => setAddress(e.target.value)}
+              />
+              <small>Адрес проверит менеджер.</small>
+            </label>
+          )
         )}
         {point && (
           <div className="pickupInfo">
@@ -207,7 +347,7 @@ export function Checkout({ total, opened }: { total: React.ReactNode; opened: bo
               onClick={() => {
                 pick(undefined);
                 setAddress("");
-                validate(false);
+                fail("");
               }}
             >
               Изменить
@@ -216,7 +356,7 @@ export function Checkout({ total, opened }: { total: React.ReactNode; opened: bo
         )}
       </fieldset>
       <label className="ack">
-        <input type="checkbox" required />
+        <input type="checkbox" required name="consent" />
         <span>
           Я ознакомился с{" "}
           <a href="/privacy" target="_blank" rel="noreferrer">
@@ -231,10 +371,14 @@ export function Checkout({ total, opened }: { total: React.ReactNode; opened: bo
         <strong>Итого за товары</strong>
         {total}
       </div>
-      <button type="submit" className="checkOrder">
-        Проверить данные
+      <button
+        type="submit"
+        disabled={!eligible || busy || searching}
+        className="checkOrder"
+      >
+        {busy ? "Отправляем…" : "Отправить заявку"}
       </button>
-      {checked && <p role="status">Поля заполнены. Заказ не отправлен.</p>}
+      {error && <p role="alert">{error}</p>}
     </form>
   );
 }

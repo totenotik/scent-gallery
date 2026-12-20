@@ -1,4 +1,5 @@
 "use client";
+import {AccountLink} from "./AccountLink";
 import {
   createContext,
   useContext,
@@ -10,7 +11,11 @@ import {
 import { Heart, Share2, Plus, Minus, X, Copy, Trash2 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { Checkout } from "./Checkout";
+import dynamic from "next/dynamic";
+const Checkout = dynamic(() => import("./Checkout").then(module => module.Checkout), {
+  ssr: false,
+  loading: () => <p role="status">Загружаем форму…</p>
+});
 
 function ScentoryBasket({ size = 24 }: { size?: number }) {
   return (
@@ -133,6 +138,8 @@ export function Basket({
   packs: Pack[];
   children: React.ReactNode;
 }) {
+  const [receipt,received]=useState<{number:string;account:boolean}>();
+  const [started, start] = useState(false);
   const [opened, setOpened] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const savedDialog = useRef<HTMLDialogElement>(null);
@@ -162,9 +169,11 @@ export function Basket({
     setNotices(old => [...old.filter(n=>n.pack.id!==item.pack.id || n.kind!==item.kind), {...item,seq}].slice(-4));
   }
   const open = () => {
+    received(undefined);
     setNotices([]);
     report("");
     savedDialog.current?.close();
+    start(true);
     setOpened(true);
     dialog.current?.showModal();
   };
@@ -290,7 +299,7 @@ export function Basket({
           <button aria-label="Закрыть" onClick={()=>dialog.current?.close()}><X/></button>
         </div>
         {feedback && <div role="status" className="drawerMessage">{feedback}</div>}
-        {!total && <p>Корзина пока пуста</p>}
+        {receipt?<section className="orderGoal"><h3>Заявка №{receipt.number} принята</h3><p>Менеджер проверит наличие и свяжется с вами. Сейчас оплачивать не нужно.</p>{receipt.account&&<Link href="/account?tab=orders">Мои заказы →</Link>}</section>:!total&&<p>Корзина пока пуста</p>}
         {lines.map(p=>renderLine(p))}
         {!!total && <div className="drawerButtons">
           <button onClick={()=>{writeBasket({});report("");}}><Trash2/>Очистить корзину</button>
@@ -309,11 +318,19 @@ export function Basket({
                 ? <>Осталось добрать <b>{rub(minimumOrder - sum)}</b></>
                 : "✓ Минимальный заказ набран"}</span>
             </div>
-            <p>
-              Оформление на сайте пока недоступно. Уточнить наличие можно по
-              телефону <a href="tel:+79091019706">+7 (909) 101-97-06</a>.
-            </p>
-            <Checkout total={opened ? <AnimatedSum sum={sum} /> : <strong>{rub(sum)}</strong>} opened={opened} />
+            <p>Заявка без предоплаты. После проверки наличия менеджер уточнит стоимость доставки и способ оплаты.</p>
+            {started && <Checkout eligible={sum>=minimumOrder} lines={lines.map(p=>({id:p.id,qty:qty[p.id],price:p.price}))}
+              done={(number,account)=>{
+                const remaining=counts(snapshot());
+                for(const line of lines){
+                  const n=(remaining[line.id]||0)-qty[line.id];
+                  if(n>0)remaining[line.id]=n;
+                  else delete remaining[line.id];
+                }
+                received({number,account});
+                writeBasket(remaining);
+                dialog.current?.scrollTo(0,0);
+              }} total={opened ? <AnimatedSum sum={sum} /> : <strong>{rub(sum)}</strong>} opened={opened} />}
           </>
         )}
         <button className="basketBack" onClick={() => dialog.current?.close()}>
@@ -371,7 +388,7 @@ export function BasketButton() {
         aria-label={"Избранное · " + cart.favorites.length}
         onClick={cart.showFavorites}
       >
-        <Heart />
+        <Heart /><span className="mobileText">Избранное</span>
         {cart.favorites.length > 0 && <span className="toolCount">{cart.favorites.length}</span>}
       </button>
       <button
@@ -389,6 +406,7 @@ export function BasketButton() {
           <AnimatedSum sum={cart.sum} />
         </span>
       </button>
+      <AccountLink mobile/>
     </div>
   ) : null;
 }
@@ -515,7 +533,7 @@ export function PackActions({ id, grams, price }: { id: string; grams: number; p
             <output>{amount}</output>
             <button type="button" aria-label="Увеличить количество" disabled={amount >= remaining} onClick={() => request(amount + 1)}><Plus size={16}/></button>
           </div>
-          <button type="button" className="packBasket" disabled={!remaining} onClick={() => {
+          <button type="button" className="packBasket" aria-label={label} disabled={!remaining} onClick={() => {
             cart.add(id, amount);
             request(1);
           }}>

@@ -338,3 +338,9 @@
 .oil nav .catalogBack::after { content: ""; position: absolute; inset: -7px -2px; }
 .oil nav .catalogBack:hover { background: #f7eee7; text-decoration: none; }
 .oil nav a:is(:hover, :focus-visible) { color: var(--terracotta); }
+@media(max-width:740px){
+ .oil{padding-top:16px}
+ .oil nav{font-size:clamp(11px,3.2vw,13px);margin-bottom:16px;white-space:nowrap}
+ .oil nav .catalogBack{margin-right:6px;padding:3px 6px;font-size:inherit;gap:3px}
+ .oil nav .currentOil{display:none}
+}

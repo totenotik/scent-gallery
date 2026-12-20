@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { bases, basesSection, withBases } from "@/components/Bases";
 import { useState, useRef } from "react";
 import Image from "next/image";
@@ -215,7 +216,7 @@ export default function Studio({
                 {t}
               </button>
             ))}
-          </nav>
+          <Link href="/admin/orders" prefetch={false}>Заказы</Link><Link href="/admin/users" prefetch={false}>Пользователи</Link></nav>
           <a href="/" target="_blank">
             Витрина <ArrowUpRight />
           </a>

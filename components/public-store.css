@@ -268,7 +268,9 @@ body:has(.storeBasket[open]) {
 .shipping .pickupLinks{font-size:14px}
 .storeBasket .shipping button:not(.basketBack){width:auto;height:auto;min-height:40px;padding:8px 14px;border-radius:10px;background:var(--plum);color:white}
 .storeBasket .shipping .pvzResults button{display:block;color:var(--plum);text-align:left;background:var(--warm);width:100%;margin-bottom:4px}
-.pvzResults{max-height:180px;overflow:auto}
+.pvzResults{max-height:265px;overflow:auto;overscroll-behavior:contain}
+.pvzResults small{display:block;color:#69468a;margin-top:3px}
+.storeBasket .shipping .pvzResults button:is(:hover,:focus-visible){background:#eee8f5}
 .pickupInfo{display:grid;gap:6px}
 .footWord img {width:156px;height:auto;max-width:100%;display:block;background:var(--warm);padding:7px 10px;border-radius:6px}
 .footWord:has(img)::after {display:none}
@@ -328,19 +330,6 @@ body:has(.storeBasket[open]) {
 .cardTotal .packStepper button,.purchaseControls .packStepper button:not(.packBasket){color:#914329;background:white;border-radius:8px}
 .packStepper button:enabled:hover{background:#ecd9cc}
 .packPanel{container-type:inline-size}
-@container(max-width:385px){
- .packActions{width:100%;gap:5px}
- .purchaseControls{gap:5px;flex:auto}
- .purchaseControls .packStepper{width:98px;gap:0;padding:2px}
- .purchaseControls .packStepper button:not(.packBasket){width:29px}
- .purchaseControls .packBasket{flex:auto;font-size:14px;padding:0 8px;gap:5px}
- .purchaseControls .packBasket svg{display:none}
- .packActions>button:not(.packBasket){width:38px}
-}
-@container(max-width:302px){
- .purchaseControls{flex-basis:100%}
- .packActions{justify-content:flex-end}
-}
 .orderGoal{margin-top:12px;padding:12px 14px;background:var(--warm);border-radius:12px;font-size:14px;font-variant-numeric:tabular-nums}
 .orderGoal>div:first-child{display:flex;justify-content:space-between;gap:4px;flex-wrap:wrap}
 .orderGoal b{white-space:nowrap}
@@ -350,3 +339,30 @@ body:has(.storeBasket[open]) {
 .orderGoal[data-reached=true]>span{color:#25664c}
 .orderGoal[data-reached=true] .goalTrack>div{background:#318160}
 @media(prefers-reduced-motion:no-preference){.goalTrack>div{transition:transform .28s ease-out,background-color .2s}}
+@container(max-width:490px){
+ .packPanel .packCheckout{gap:4px;align-items:center;margin-top:12px}
+ .oil .packCheckout .packPrice{margin:0;font-size:11px;line-height:1.35}
+ .oil .packCheckout .packPrice strong{font-size:18px;white-space:nowrap;letter-spacing:-.03em}
+ .packCheckout .packActions{width:auto;margin:0;gap:4px}
+ .packActions .purchaseControls{gap:4px;flex:0 0 auto}
+ .packActions .purchaseControls .packStepper{width:82px;height:36px;gap:0;padding:1px;min-height:36px}
+ .packActions .purchaseControls .packStepper button:not(.packBasket){width:26px;height:30px}
+ .packActions .purchaseControls .packBasket{font-size:12px;padding:0 8px;min-width:34px;height:36px;border-radius:9px;justify-content:center}
+ .purchaseControls .packBasket svg{display:none}
+ .packCheckout .packActions>button:not(.packBasket){width:34px;height:36px;border-radius:9px}
+ .packActions>button svg{width:17px}
+}
+@container(max-width:304px){
+ .packActions .purchaseControls .packBasket b{display:none}
+ .packActions .purchaseControls .packBasket svg{display:block;width:18px}
+ .packActions .purchaseControls .packBasket{padding:0 6px}
+ .oil .packCheckout .packPrice strong{font-size:16px}
+}
+
+@container(max-width:285px){
+ .oil .packCheckout .packPrice strong{font-size:15px}
+ .packCheckout .packActions,.packActions .purchaseControls{gap:3px}
+ .packActions .purchaseControls .packStepper{width:74px}
+ .packActions .purchaseControls .packStepper button:not(.packBasket){width:23px}
+ .packCheckout .packActions>button:not(.packBasket){width:32px}
+}

@@ -1,0 +1,631 @@
+import LoginDialog from "./LoginDialog";
+import { StatusFilter } from "./StatusFilter";
+import { LayoutGrid, List } from "lucide-react";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import {
+  BookOpen,
+  ClipboardList,
+  LayoutDashboard,
+  LogOut,
+  UserRound,
+  ArrowUpRight,
+  Droplet,
+} from "lucide-react";
+import {
+  customer,
+  db,
+  stages,
+  type Customer,
+  type Order,
+  type Line,
+} from "@/lib/orders";
+import { owner, catalog } from "@/lib/store";
+import {
+  inspectCustomer,
+
+  saveProfile,
+  signOut,
+  changeOrder,
+} from "./actions";
+import "./cabinet.css";
+
+const timeline = {
+  new: "Заказ оформлен",
+  packing: "Собираем",
+  tracked: "Создан трек",
+  shipped: "Заказ в пути",
+  ready: "Готов к выдаче",
+  done: "Завершён",
+  cancelled: "Отменён",
+};
+const rub = (price: number) => (price / 100).toLocaleString("ru-RU") + " ₽";
+const tabs = [
+  ["overview", "Обзор", LayoutDashboard],
+  ["orders", "Заказы", ClipboardList],
+  ["shelf", "Моя полка", BookOpen],
+  ["profile", "Профиль", UserRound],
+] as const;
+const errors: Record<string, string> = {
+  missing: "Клиент с такой почтой не найден.",
+  fields: "Проверьте заполнение полей.",
+  limit: "Слишком много попыток. Повторите через минуту.",
+  exists: "Этот адрес уже занят. Войдите в аккаунт.",
+  credentials: "Неверный email или пароль.",
+  conflict: "Заявку уже обновили. Проверьте новые данные.",
+};
+function Photo({ line }: { line: Line }) {
+  const p = catalog().products.find(
+    (x) => x.visible && x.product_id === line.product_id,
+  );
+  return p?.cover ? (
+    <Link
+      href={"/oils/" + line.product_id + "?variant=" + line.variant_id}
+      aria-label={line.name}
+    >
+      <span
+        className="thumb"
+        style={{ backgroundImage: "url(/media/" + p.cover + "?w=144)" }}
+      />
+    </Link>
+  ) : (
+    <Droplet />
+  );
+}
+function RequestCard({
+  order: o,
+  admin,
+  base,
+  detail = false,
+}: {
+  order: Order;
+  admin: boolean;
+  base: string;
+  detail?: boolean;
+}) {
+  const url = base + (admin ? "?" : "&") + "id=" + o.id;
+  const current =
+    o.tracking && ["new", "confirmed", "packing"].includes(o.status)
+      ? "tracked"
+      : o.status === "confirmed"
+        ? "new"
+        : o.status;
+  const stage = Object.keys(timeline).indexOf(current);
+  return (
+    <article className="sheet orderCard">
+      <div className="acrow cardTop">
+        <div>
+          <Link className="orderLink" href={url}>
+            Заказ №{o.number} <ArrowUpRight size={16} />
+          </Link>
+          <small>
+            {o.created.toLocaleString("ru-RU", {
+              dateStyle: "medium",
+              timeStyle: "short",
+              timeZone: "Europe/Moscow",
+            })}{" "}
+            мск
+          </small>
+        </div>
+        <div className="photos">
+          {o.items.slice(0, 3).map((i) => (
+            <Photo key={i.variant_id} line={i} />
+          ))}
+          {o.items.length > 3 && "+" + (o.items.length - 3)}
+        </div>
+        <div>
+          <strong>{rub(Number(o.subtotal) + (o.delivery ?? 0))}</strong>
+          <small className="pill" data-state={o.paid ? "paid" : "unpaid"}>
+            {o.paid ? "Оплачен" : "Не оплачен"}
+          </small>
+        </div>
+      </div>
+      {admin && (
+        <p>
+          {o.name} · {o.phone} · {o.city}
+          {o.customer && (
+            <Link
+              className="inspect"
+              prefetch={false}
+              href={"/admin/orders?client=" + o.customer}
+            >
+              Посмотреть глазами клиента →
+            </Link>
+          )}
+        </p>
+      )}
+      <div className="acrow">
+        <b className="pill" data-state={current}>
+          {current === "tracked" || !admin
+            ? timeline[current]
+            : stages[o.status]}
+        </b>
+        {o.tracking &&
+          (/^\d+$/.test(o.tracking) ? (
+            <a
+              href={"https://www.cdek.ru/ru/tracking?order_id=" + o.tracking}
+              target="_blank"
+              rel="noreferrer"
+            >
+              СДЭК · {o.tracking}
+            </a>
+          ) : (
+            <span>СДЭК · {o.tracking}</span>
+          ))}
+      </div>
+      <details open={detail}>
+        <summary>
+          <span>Показать товары</span>
+          <span>Свернуть товары</span> · {o.items.length}
+        </summary>
+        {o.items.map((i) => (
+          <div className="acline" key={i.variant_id}>
+            <Photo line={i} />
+            <div>
+              {i.name}
+              <small>
+                {i.sku} · {i.mg / 1000} г · {i.qty} × {rub(i.price)}
+              </small>
+            </div>
+            <b>{rub(i.qty * i.price)}</b>
+          </div>
+        ))}
+        {detail && (
+          <>
+            {" "}
+            <div className="receipt">
+              <div className="acrow">
+                Товары<b>{rub(Number(o.subtotal))}</b>
+              </div>
+              <div className="acrow">
+                Доставка
+                <b>{o.delivery === null ? "Уточняется" : rub(o.delivery)}</b>
+              </div>
+              <div className="acrow">
+                <b>
+                  {o.delivery === null
+                    ? "Итого без доставки"
+                    : "Итого за заказ"}
+                </b>
+                <strong>{rub(Number(o.subtotal) + (o.delivery ?? 0))}</strong>
+              </div>
+            </div>
+            <div className="acrow settlement">
+              <b>Оплата заказа</b>
+              <span className="pill" data-state={o.paid ? "paid" : "unpaid"}>
+                {o.paid ? "Заказ оплачен" : "Не оплачен"}
+              </span>
+            </div>
+            <section className="receipt">
+              <strong>Доставка СДЭК</strong>
+              <div>
+                <small>Получатель</small>
+                {o.name} · {o.phone} · {o.email}
+              </div>
+              <div>
+                <small>Город</small>
+                {o.city}
+              </div>
+              <div>
+                <small>Пункт выдачи</small>
+                {o.address}
+                {!o.pickup && !o.tracking && (
+                  <small>Адрес требует проверки менеджером</small>
+                )}
+                {o.pickup?.mode === "test" && <small>Тестовый ПВЗ</small>}
+              </div>
+              {o.tracking && (
+                <div className="acrow">
+                  <b>Отправление №{o.tracking}</b>
+                  {/^\d+$/.test(o.tracking) && (
+                    <a
+                      target="_blank"
+                      rel="noreferrer"
+                      href={
+                        "https://www.cdek.ru/ru/tracking?order_id=" + o.tracking
+                      }
+                    >
+                      Отследить на сайте СДЭК ↗
+                    </a>
+                  )}
+                </div>
+              )}
+            </section>
+          </>
+        )}{" "}
+      </details>
+      {o.status !== "cancelled" && (
+        <ol className="stages">
+          {Object.entries(timeline)
+            .slice(0, -1)
+            .map(([k, v], i) => (
+              <li
+                key={k}
+                className={i <= stage ? "reached" : ""}
+                aria-current={i === stage ? "step" : undefined}
+              >
+                {v}
+              </li>
+            ))}
+        </ol>
+      )}
+
+      {admin && detail && (
+        <form action={changeOrder} className="acform">
+          <input type="hidden" name="id" value={o.id} />
+          <input type="hidden" name="version" value={o.version} />
+          <label>
+            Статус
+            <select name="status" defaultValue={o.status}>
+              {Object.entries(stages).map(([k, v]) => (
+                <option key={k} value={k}>
+                  {v}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Доставка, ₽
+            <input
+              name="delivery"
+              type="number"
+              step="0.01"
+              min="0"
+              max="9999999"
+              defaultValue={o.delivery === null ? "" : o.delivery / 100}
+            />
+          </label>
+          <label>
+            Трек СДЭК
+            {o.shipment && (
+              <small>
+                SCENTORY-{o.number} ·{" "}
+                {o.shipment === "registered"
+                  ? "Трек получен"
+                  : o.shipment === "review" || o.shipment === "posting"
+                    ? "Сверьте накладную в СДЭК"
+                    : "Ожидаем трек"}
+              </small>
+            )}
+            <input name="tracking" maxLength={80} defaultValue={o.tracking} />
+          </label>
+          <label className="paid">
+            <input type="checkbox" name="paid" defaultChecked={o.paid} /> Оплата
+            получена
+          </label>
+          <button>Сохранить</button>
+          <div>
+            <button type="button" disabled>Выставить ссылку на оплату</button>
+            <small>Интернет-эквайринг пока не подключён.</small>
+          </div>
+        </form>
+      )}
+    </article>
+  );
+}
+export type Query = Promise<Record<string, string | string[] | undefined>>;
+export default async function Cabinet({
+  params,
+  admin = false,
+}: {
+  params: Query;
+  admin?: boolean;
+}) {
+  const q = await params;
+  if (admin && !(await owner())) redirect("/admin");
+  const preview = admin && typeof q.client === "string" && !!q.client;
+  const user = preview
+    ? (
+        await db()<
+          Customer[]
+        >`select id,email,name,phone,city,address from shop.customers where id::text=${String(q.client)}`
+      )[0]
+    : admin
+      ? undefined
+      : await customer();
+  if (preview && !user) redirect("/admin/orders");
+  admin = admin && !preview;
+  const prefix = preview
+    ? "/admin/orders?client=" + user!.id + "&tab="
+    : "/account?tab=";
+  const error =
+    typeof q.error === "string" && Object.hasOwn(errors, q.error)
+      ? errors[q.error]
+      : "";
+  const register = q.mode === "register";
+  if (!user && !admin){
+    const logo=catalog().banners.header;
+    return <LoginDialog initial={register} error={error} logo={logo?"/media/"+logo+"?w=540":undefined}/>;
+  }
+  const tab = admin
+    ? "orders"
+    : (tabs.find(([id]) => id === q.tab)?.[0] ?? "overview");
+  const base = admin ? "/admin/orders" : prefix + "orders";
+  const sql = db();
+  const scope = admin ? sql`true` : sql`customer=${user!.id}`;
+  const id = typeof q.id === "string" ? q.id : "";
+  const list = tab === "orders" && !id && q.view === "list";
+  const filters = admin ? { ...stages, tracked: "Создан трек" } : timeline;
+  const status =
+    typeof q.status === "string" && Object.hasOwn(filters, q.status)
+      ? q.status
+      : "";
+  const page = Math.min(100000, Math.max(1, Math.floor(Number(q.page) || 1)));
+  const filterStatus = sql`case when tracking<>'' and status in ('new','confirmed','packing') then 'tracked' when status='confirmed' and ${!admin} then 'new' else status end`;
+  const orders =
+    tab === "orders" || tab === "overview"
+      ? await sql<
+          Order[]
+        >`select *, (select state from shop.shipments where order_id=orders.id) as shipment from shop.orders where ${scope}
+ ${id && tab === "orders" ? sql`and id::text=${id}` : sql``}
+ ${status && tab === "orders" ? sql`and ${filterStatus}=${status}` : sql``}
+ order by number desc limit ${tab === "overview" ? 2 : 21} offset ${tab === "orders" ? (page - 1) * 20 : 0}`
+      : [];
+  const [stats] =
+    tab === "overview" || admin
+      ? await sql`select count(*) as total,count(*) filter(where status='new') as fresh,count(*) filter(where status not in ('done','cancelled')) as active from shop.orders where ${scope}`
+      : [];
+  const shelf =
+    tab === "shelf" || tab === "overview"
+      ? await sql<
+          { item: Line }[]
+        >`select distinct on (item->>'product_id') item from shop.orders cross join lateral jsonb_array_elements(items) item where ${scope} and paid and status!='cancelled' order by item->>'product_id',number desc`
+      : [];
+  const caption = admin
+    ? "Заявки и заказы"
+    : tabs.find(([key]) => key === tab)?.[1];
+  const pageUrl = (n: number) =>
+    base +
+    (admin ? "?" : "&") +
+    "status=" +
+    status +
+    "&page=" +
+    n +
+    (list ? "&view=list" : "");
+  return (
+    <main className="cab">
+      <aside className="sheet side">
+        <Link className="acbrand" href="/">
+          SCENTORY
+        </Link>
+        <small>{admin ? "Администратор" : "Личный кабинет"}</small>
+        <nav>
+          {admin ? (
+            <>
+              <Link href="/admin">Управление магазином</Link>
+              <Link href="/admin/users" prefetch={false}>Пользователи</Link>
+              <Link href={base} aria-current="page">
+                Заказы
+              </Link>
+            </>
+          ) : (
+            tabs.map(([key, title, Icon]) => (
+              <Link
+                aria-current={tab === key ? "page" : undefined}
+                href={prefix + key}
+                key={key}
+              >
+                <Icon size={17} />
+                {title}
+              </Link>
+            ))
+          )}
+        </nav>
+        {!admin && !preview && (
+          <form action={signOut}>
+            <button className="exit">
+              <LogOut size={15} />
+              Выйти
+            </button>
+          </form>
+        )}
+      </aside>
+      <section className="acbody">
+        {preview && (
+          <div className="acrow preview">
+            <div>
+              <b>Кабинет клиента · Только просмотр</b>
+              <small>
+                {user!.name} · {user!.email}
+              </small>
+            </div>
+            <Link href="/admin/orders">← В кабинет администратора</Link>
+          </div>
+        )}
+        <div className="acrow">
+          <Link href="/">← В магазин</Link>
+          <small>{user?.email}</small>
+        </div>
+        <div className="acrow">
+          <h1>{caption}</h1>
+          {id && <Link href={base}>Все заказы</Link>}
+        </div>
+        {error && <p role="alert">{error}</p>}
+        {q.saved && <p role="status">Изменения сохранены</p>}
+        {tab === "overview" && (
+          <section className="welcome sheet">
+            <small>SCENTORY · Личный кабинет</small>
+            <h2>
+              {user?.name
+                ? user.name.split(/\s+/)[1] + ", рады видеть вас в SCENTORY"
+                : "Добро пожаловать в SCENTORY"}
+            </h2>
+            <p>Здесь собраны ваши заказы и ароматы из прошлых покупок.</p>
+            <Droplet size={100} strokeWidth={0.75} aria-hidden />
+            <Link href="/?catalog=1">Открыть каталог →</Link>
+          </section>
+        )}
+        {admin && !id && (
+          <form className="sheet lookup" action={inspectCustomer}>
+            <label>
+              Кабинет клиента
+              <input
+                type="email"
+                name="email"
+                required
+                autoComplete="off"
+                placeholder="Почта клиента"
+              />
+            </label>
+            <button>Открыть для просмотра</button>
+          </form>
+        )}
+        {stats && (
+          <div className="stats">
+            <Link href={base}>
+              Всего заказов<b>{stats.total}</b>
+            </Link>
+            <Link href={base}>
+              В работе<b>{stats.active}</b>
+            </Link>
+            {admin ? (
+              <Link href="/admin/orders?status=new">
+                Новые заявки<b>{stats.fresh}</b>
+              </Link>
+            ) : (
+              <Link href={prefix + "shelf"}>
+                На полке<b>{shelf.length}</b>
+              </Link>
+            )}
+          </div>
+        )}
+        {tab === "overview" && (
+          <div className="acrow">
+            <h2>Последние заказы</h2>
+            <Link href={base}>Все заказы →</Link>
+          </div>
+        )}
+        {tab === "orders" && !id && (
+          <div className="acrow history">
+            <h2>История заказов</h2>
+            <div className="acrow">
+              <div className="viewSwitch">
+                <Link
+                  aria-current={!list ? "page" : undefined}
+                  href={pageUrl(page).replace("&view=list", "")}
+                >
+                  <LayoutGrid size={16} />
+                  Карточки
+                </Link>
+                <Link
+                  aria-current={list ? "page" : undefined}
+                  href={pageUrl(page).replace("&view=list", "") + "&view=list"}
+                >
+                  <List size={16} />
+                  Список
+                </Link>
+              </div>
+              <form className="acfilter">
+                {preview && (
+                  <input type="hidden" name="client" value={user!.id} />
+                )}
+                {!admin && <input type="hidden" name="tab" value="orders" />}
+                {list && <input type="hidden" name="view" value="list" />}
+                <StatusFilter key={status} value={status} options={filters} />
+                <noscript>
+                  <button>Показать</button>
+                </noscript>
+              </form>
+            </div>
+          </div>
+        )}
+        {(tab === "orders" || tab === "overview") && !orders.length && (
+          <div className="sheet">
+            {id
+              ? "Заказ не найден"
+              : status
+                ? "Нет заказов с этим статусом"
+                : "Здесь появятся новые заявки."}
+          </div>
+        )}
+        {!!orders.length && (
+          <div
+            className={
+              tab === "overview" ? "recent" : list ? "orderList" : "acbody"
+            }
+          >
+            {orders.slice(0, 20).map((o) => (
+              <RequestCard
+                key={o.id + o.version}
+                base={base}
+                order={o}
+                admin={admin}
+                detail={!!id}
+              />
+            ))}
+          </div>
+        )}
+        {tab === "orders" && !id && (
+          <div className="acrow">
+            {page > 1 && <Link href={pageUrl(page - 1)}>← Назад</Link>}
+            {orders.length > 20 && (
+              <Link href={pageUrl(page + 1)}>Далее →</Link>
+            )}
+          </div>
+        )}
+        {(tab === "shelf" || tab === "overview") && (
+          <section className="sheet">
+            <h2>Моя полка</h2>
+            <p>Ароматы из оплаченных заказов</p>
+            {shelf.length ? (
+              <div className="shelf">
+                {shelf
+                  .slice(0, tab === "overview" ? 4 : undefined)
+                  .map(({ item }) => (
+                    <div key={item.product_id}>
+                      <Photo line={item} />
+                      {item.name}
+                    </div>
+                  ))}
+              </div>
+            ) : (
+              <Link href="/?catalog=1">Выбрать ароматы →</Link>
+            )}
+          </section>
+        )}
+        {tab === "profile" && user && (
+          <section className="sheet">
+            <h2>Получатель и доставка</h2>
+            <p>Эти данные подставятся в следующую заявку.</p>
+            <form action={preview ? undefined : saveProfile}>
+              <fieldset disabled={preview} className="acform">
+                <label>
+                  ФИО получателя
+                  <input
+                    name="name"
+                    required
+                    maxLength={150}
+                    defaultValue={user.name}
+                  />
+                </label>
+                <label>
+                  Электронная почта
+                  <input readOnly value={user.email} />
+                </label>
+                <label>
+                  Телефон
+                  <input
+                    type="tel"
+                    name="phone"
+                    required
+                    placeholder="+7 (___) ___-__-__"
+                    defaultValue={user.phone}
+                  />
+                </label>
+                <label>
+                  Город
+                  <input name="city" required defaultValue={user.city} />
+                </label>
+                <label>
+                  Пункт выдачи СДЭК
+                  <input name="address" required defaultValue={user.address} />
+                </label>
+                {!preview && <button>Сохранить профиль</button>}
+              </fieldset>
+            </form>
+          </section>
+        )}
+      </section>
+    </main>
+  );
+}
