@@ -1,5 +1,6 @@
 import { InfoPage } from "@/components/InfoPage";
 export const metadata = {
+  robots: { index: false, follow: true },
   title: "Условия возврата | SCENTORY",
   description:
     "Как сообщить о браке, оформить возврат товара и получить деньги за заказ.",
