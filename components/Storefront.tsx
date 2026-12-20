@@ -75,6 +75,10 @@ export default async function Storefront({
             ])}
             collectionTiles={brand && !q && !params.note && <Collections />}
             brandLogo={brand && photo(banners.logo, page.name)}
+            categoryArt={{
+              oils: products.find(p => p.cover && !p.sections.includes("bases-additives"))?.cover,
+              bases: products.find(p => p.cover && p.sections.includes("bases-additives"))?.cover,
+            }}
             initial={view}
             params={params}
             sortRows={matches.map(p=>({

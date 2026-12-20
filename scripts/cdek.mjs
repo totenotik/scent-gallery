@@ -22,7 +22,8 @@ export function cheapest(rows) {
       (a, b) => a.delivery_sum - b.delivery_sum || a.period_max - b.period_max,
     )[0];
 }
-export async function sync(sql, env, request) {
+/** @param {{id:string, version:number, action:"create"|"refresh"} | null} [single] */
+export async function sync(sql, env, request, single = null) {
   const mode = env.CDEK_MODE;
   if (
     env.CDEK_ENABLED !== "true" ||
@@ -36,14 +37,19 @@ export async function sync(sql, env, request) {
     env.CDEK_CREATE_ENABLED === "true" &&
     /(Z|[+-]\d\d:\d\d)$/.test(from) &&
     Number.isFinite(Date.parse(from));
+  // An owner action can only read or create one shipment, never drain the queue.
   const pending =
-    await sql`select s.*,o.pickup from shop.shipments s join shop.orders o on o.id=s.order_id where s.mode=${mode} and s.state='pending' and o.tracking='' order by s.updated limit 30`;
-  const eligible = sql`o.paid and o.delivery is not null and o.status in ('new','confirmed','packing') and o.tracking='' and o.pickup->>'mode'=${mode}
+    await sql`select s.*,o.pickup from shop.shipments s join shop.orders o on o.id=s.order_id where ${single ? sql`s.order_id=${single.id}` : sql`true`} and s.mode=${mode} and s.state='pending' and o.tracking='' order by s.updated limit 30`;
+  const permission = single
+    ? sql`o.id=${single.id} and o.version=${single.version}`
+    : sql`o.paid and o.delivery is not null
  and not exists(select 1 from jsonb_array_elements(o.items) item where (item->>'ml')::numeric>0)
  and coalesce((select sum((item->>'mg')::numeric * (item->>'qty')::numeric) from jsonb_array_elements(o.items) item),0)<=1000000
- and not exists(select 1 from shop.shipments s where s.order_id=o.id)
  and exists(select 1 from shop.payment_events e where e.order_id=o.id and not e.revoked and e.currency='RUB' and e.amount=o.subtotal+o.delivery and e.confirmed_at>=o.created and e.confirmed_at<=now() and e.confirmed_at>=${create ? new Date(from) : new Date()})`;
-  const orders = create
+  const eligible = sql`${permission} and o.status in ('new','confirmed','packing') and o.tracking='' and o.pickup->>'mode'=${mode}
+ and coalesce(o.pickup->>'code','')<>''
+ and not exists(select 1 from shop.shipments s where s.order_id=o.id)`;
+  const orders = (single ? single.action === "create" : create)
     ? await sql`select * from shop.orders o where ${eligible} order by o.created limit 30`
     : [];
   if (!orders.length && !pending.length) return;
@@ -55,6 +61,7 @@ export async function sync(sql, env, request) {
       method: body ? "POST" : "GET",
       signal: AbortSignal.timeout(14000),
       redirect: "error",
+      cache: "no-store",
       headers: token
         ? {
             Authorization: "Bearer " + token,
@@ -162,7 +169,7 @@ export async function sync(sql, env, request) {
         tariff_code: best.tariff_code,
         shipment_point: origin[0].code,
         delivery_point: o.pickup.code,
-        recipient: { name: o.name, phones: [{ number: "+" + o.phone }] },
+        recipient: { name: o.name, email: o.email, phones: [{ number: "+" + o.phone }] },
         delivery_recipient_cost: { value: 0 },
         packages: [
           {
@@ -174,7 +181,7 @@ export async function sync(sql, env, request) {
                 ware_key: "100",
                 amount: 1,
                 cost: 100,
-                weight: 1000,
+                weight: pack.weight,
                 payment: { value: 0 },
               },
             ],

@@ -1,3 +1,4 @@
+let shipment, checks = 0;
 // Loaded only by the isolated checkout test server.
 const realFetch = globalThis.fetch;
 globalThis.fetch = async (input, opts) => {
@@ -6,6 +7,21 @@ globalThis.fetch = async (input, opts) => {
   if (u.hostname !== "api.edu.cdek.ru") throw Error("Live API prohibited");
   if (u.pathname === "/v2/oauth/token")
     return Response.json({ access_token: "fixture" });
+  if (u.pathname === "/v2/location/cities")
+    return Response.json([{country_code:"RU", city:"Пермь", code:123}]);
+  if (u.pathname === "/v2/deliverypoints" && u.searchParams.has("is_reception"))
+    return Response.json([{type:"PVZ", code:"ORIGIN", is_reception:true, location:{city_code:123,address:"Солдатова, 29/2"}}]);
+  if (u.pathname === "/v2/deliverypoints" && u.searchParams.get("code")==="TEST1")
+    return Response.json([{type:"PVZ", code:"TEST1", is_handout:true, location:{city_code:123,city:"Пермь",address:"Ленина, 10"}}]);
+  if (u.pathname === "/v2/calculator/tarifflist")
+    return Response.json({tariff_codes:[{delivery_mode:4,tariff_code:136,delivery_sum:250}]});
+  if (u.pathname === "/v2/orders" && !shipment) {
+    const data=JSON.parse(opts.body);
+    shipment={uuid:crypto.randomUUID(),delivery_point:data.delivery_point,number:data.number};
+    return Response.json({entity:shipment});
+  }
+  if (shipment && u.pathname === "/v2/orders/"+shipment.uuid)
+    return Response.json({entity:{...shipment,cdek_number:checks++ ? "123456789" : undefined}});
   if (
     u.pathname !== "/v2/deliverypoints" ||
     u.searchParams.get("country_code") !== "RU"
