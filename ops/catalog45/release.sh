@@ -15,7 +15,7 @@ for file in import.py products.json seo.json; do
   git show "$rev:ops/catalog45/$file" > "$tmp/$file"
 done
 git show "$rev:lib/bases-page.json" > "$tmp/bases-page.json"
-curl -fsSL --retry 2 --max-time 60 https://github.com/totenotik/scent-gallery/releases/download/bases-images-v1/bases-images.zip -o "$tmp/photos.zip"
+git show "$rev:ops/catalog45/bases-images.zip" > "$tmp/photos.zip"
 echo "e791da69e7b87edc77897894e028ce396d2248d7f2897c7c0806dd640777346d  $tmp/photos.zip" | sha256sum -c -
 python3 -I -m zipfile -e "$tmp/photos.zip" "$tmp"
 mkdir "$tmp/check"

@@ -305,7 +305,7 @@ export function Basket({
       <dialog ref={dialog} onClose={()=>setOpened(false)} className="storeBasket orderDrawer" aria-label="Корзина">
         <div className="basketTop">
           <h2>Оформление заказа</h2>
-          {!!total && <button className="shareCart" title="Поделиться корзиной" aria-label="Поделиться корзиной" onClick={()=>copyList(lines,qty)}><Share2/><span>Поделиться корзиной</span></button>}
+          {!!total && <button className="shareCart" title="Поделиться корзиной" aria-label="Поделиться корзиной" onClick={()=>copyList(lines,qty)}><Share2/></button>}
           <button title="Закрыть" aria-label="Закрыть" onClick={()=>dialog.current?.close()}><X/></button>
         </div>
         {feedback && <div role="status" className="drawerMessage">{feedback}</div>}

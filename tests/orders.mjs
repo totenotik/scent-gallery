@@ -139,6 +139,8 @@ try {
   await p.keyboard.press("Escape");
   await p.locator(".searchMenu summary").click();
   await p.locator(".searchMenu input").fill("Ель");
+  await p.waitForFunction(()=>document.querySelectorAll(".searchHit").length===1);
+  assert.match(await p.locator(".searchHit").innerText(),/Blue Spruce/);
   await p.locator(".suggest a").first().click();
   await p.locator(".weights").waitFor();
   await p.locator(".weights button").last().click();
@@ -176,6 +178,10 @@ try {
   await p.locator(".packBasket").click();
   await p.locator(".basketIcon").click();
   await p.locator(".shipping [name=email][readonly]").waitFor();
+  const share = p.getByRole("button",{name:"Поделиться корзиной"});
+  assert.equal(await share.innerText(),"");
+  await share.hover();
+  await p.locator(".iconHint:popover-open").filter({hasText:"Поделиться корзиной"}).waitFor();
   await p.waitForFunction(()=>document.querySelector('.shipping [name=city]')?.value==="Пермь");
   for (const [field, expected] of Object.entries({
     name:"Тестовый Клиент", phone:"+7 (900) 000-00-00", email:mail, city:"Пермь", address:"Пункт тест 1",
@@ -276,6 +282,7 @@ try {
   await acknowledgement.uncheck();
   assert.equal(await acknowledgement.evaluate(el => el.checkValidity()), false);
   await acknowledgement.check();
+  assert.equal(await guest.locator(".checkOrder").evaluate(el=>getComputedStyle(el).backgroundColor), "rgb(105, 70, 138)");
   await guest
     .locator(".shipping [name=address]")
     .evaluate((el) => (el.value = "TEST1, другой адрес"));
