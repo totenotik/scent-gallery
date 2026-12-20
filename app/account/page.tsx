@@ -6,7 +6,7 @@ export const metadata = {
 };
 export default function Page({ searchParams }: { searchParams: Query }) {
   return (
-    <PublicStore>
+    <PublicStore privatePage>
       <Cabinet params={searchParams} />
     </PublicStore>
   );

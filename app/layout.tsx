@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+import Metrika from "@/components/Metrika";
 import type { Metadata } from "next";
 import "@fontsource/manrope/500.css";
 import "@fontsource/manrope/600.css";
@@ -10,11 +12,13 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html
-      lang="ru"
-      className="h-full antialiased"
-    >
-      <body className="min-h-full flex flex-col">{children}</body>
+    <html lang="ru" className="h-full antialiased">
+      <body className="min-h-full flex flex-col">
+        {children}
+        <Suspense fallback={null}>
+          <Metrika />
+        </Suspense>
+      </body>
     </html>
   );
 }

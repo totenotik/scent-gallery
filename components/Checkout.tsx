@@ -52,7 +52,7 @@ export function Checkout({
   const [point, pick] = useState<Point>();
   const [points, list] = useState<Point[]>([]);
   const [query, filter] = useState("");
-  const [limit, show] = useState(6);
+
   const [searching, setSearching] = useState(false);
   const [status, message] = useState("");
   const [error, fail] = useState("");
@@ -93,7 +93,7 @@ export function Checkout({
     message("");
   }
   async function suggest(value: string) {
-    if (value.toLowerCase() === "москва") return search("Москва");
+    if (value.toLowerCase() === "москва") return search("Москва", 0);
     const controller = new AbortController();
     pending.current = controller;
     try {
@@ -107,8 +107,7 @@ export function Checkout({
       const exact = cities.filter(
         (c) => c.city.toLowerCase() === value.toLowerCase(),
       );
-      if (exact.length === 1)
-        return search(exact[0].city);
+      if (exact.length === 1) return search(exact[0].city, exact[0].code);
       setCities(cities);
       if (!cities.length)
         message("Уточните название города или нажмите «Найти ПВЗ».");
@@ -128,7 +127,7 @@ export function Checkout({
     pending.current = controller;
     setSearching(true);
     filter("");
-    show(6);
+
     setAddress("");
     list([]);
     pick(undefined);
@@ -144,6 +143,10 @@ export function Checkout({
       const result = await response.json();
       if (controller.signal.aborted) return;
 
+      if (result.cityCode) {
+        setCityCode(result.cityCode);
+        setCity(result.city);
+      }
       list(result.points);
       if (result.cities?.length) {
         setCities(result.cities);
@@ -182,7 +185,7 @@ export function Checkout({
   const choosing = !!points.length && !point;
   return (
     <form
-      className="shipping"
+      className="shipping ym-hide-content ym-disable-keys"
       onChange={() => fail("")}
       onSubmit={async (e) => {
         e.preventDefault();
@@ -226,6 +229,7 @@ export function Checkout({
       <label>
         Фамилия, имя и отчество
         <input
+          className="ym-disable-keys"
           required
           autoComplete="name"
           name="name"
@@ -240,6 +244,7 @@ export function Checkout({
       <label>
         Телефон
         <input
+          className="ym-disable-keys"
           type="tel"
           name="phone"
           autoComplete="tel"
@@ -253,6 +258,7 @@ export function Checkout({
       <label>
         Электронная почта
         <input
+          className="ym-disable-keys"
           type="email"
           name="email"
           key={account}
@@ -271,10 +277,11 @@ export function Checkout({
         <label>
           Город доставки
           <input
+            className="ym-disable-keys"
             required
             minLength={2}
             maxLength={80}
-            pattern={String.raw`\p{L}[\p{L} .\-]{1,79}`}
+            pattern={String.raw`\p{L}[\p{L}\d .’'\(\),\/\-]{1,79}`}
             autoComplete="off"
             placeholder="Начните вводить город"
             name="city"
@@ -324,7 +331,7 @@ export function Checkout({
           </button>
           <a
             href={
-              point
+              point && point.lat && point.lon
                 ? "https://yandex.ru/maps/?z=17&pt=" +
                   point.lon +
                   "," +
@@ -344,13 +351,13 @@ export function Checkout({
             <label>
               Улица, дом или код ПВЗ
               <input
+                className="ym-disable-keys"
                 type="search"
                 autoComplete="off"
                 placeholder="Например, Ленина 10"
                 value={query}
                 onChange={(e) => {
                   filter(e.target.value);
-                  show(6);
                 }}
                 onKeyDown={(e) => {
                   if (e.key === "Enter") e.preventDefault();
@@ -363,7 +370,7 @@ export function Checkout({
                 : "Нет совпадений. Попробуйте другую улицу или код."}
             </p>
             <div className="pvzResults" key={query}>
-              {options.slice(0, limit).map((p) => (
+              {options.map((p) => (
                 <button type="button" key={p.code} onClick={() => select(p)}>
                   <b>{p.address}</b>
                   <small>
@@ -371,11 +378,6 @@ export function Checkout({
                   </small>
                 </button>
               ))}
-              {limit < options.length && (
-                <button type="button" onClick={() => show((n) => n + 10)}>
-                  Показать ещё
-                </button>
-              )}
             </div>
             <div className="pickupLinks">
               <button
@@ -397,6 +399,7 @@ export function Checkout({
             <label>
               Пункт выдачи СДЭК вручную
               <input
+                className="ym-disable-keys"
                 required
                 name="address"
                 value={address}
