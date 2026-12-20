@@ -45,7 +45,16 @@ const thumbnails = new Map([
   [tags.autumn, "autumn-mini"],
 ]);
 function Art({ field, id }: { field: Field; id: string }) {
-  if (field === "category") return <i aria-hidden className={id === "bases" ? "basesArt" : "oilsArt"} />;
+  if (field === "category") return (
+    <svg aria-hidden className="categoryIcon" viewBox="0 0 24 24" fill="none"
+      stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round">
+      {id === "bases" ? (
+        <path d="M10 10 5 2m7 8V1m2 9 5-8M9 10h6v3l3 2v5a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2v-5l3-2zM6 17h12" />
+      ) : (
+        <path d="M4 8h9l3-3h4v15a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM5 8V5h5v3m2 0V3h8v2M12 11c-1 1.5-3 3.5-3 5a3 3 0 0 0 6 0c0-1.5-2-3.5-3-5Z" />
+      )}
+    </svg>
+  );
   if (field === "purpose") return <i className="basesArt" aria-hidden />;
   if (field === "brand") return <i className="brandInitial" aria-hidden>Cs</i>;
   if (field === "group") {
@@ -319,7 +328,7 @@ export function CatalogGrid({
                     <label>
                       <input type="checkbox" checked={!active.length && !quick.trim() && !params.q}
                         onChange={showAll} />
-                      <i className="allArt" aria-hidden />
+                      <Grid2X2 className="categoryIcon" aria-hidden strokeWidth={1.65} />
                       Все товары
                       <small>{params.q ? "" : facets.length}</small>
                     </label>
@@ -366,7 +375,7 @@ export function CatalogGrid({
         <div className="grid">
           {visible.length ? (
             <ListView.Provider value={mode === "list"}>
-              <TraitFilters.Provider value={materials || mode !== "large" ? {selected, flip} : null}>{visible}</TraitFilters.Provider>
+              <TraitFilters.Provider value={mode !== "large" ? {selected, flip} : null}>{visible}</TraitFilters.Provider>
             </ListView.Provider>
           ) : (
             <div className="noResults">
