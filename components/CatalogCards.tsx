@@ -2,7 +2,7 @@
 import { packLabel, unitPrice } from "./packLabel";
 import { PackSelect } from "./PackSelect";
 
-import { PriceBounds } from "./PriceRange";
+
 import { purposes } from "./Bases";
 import { terms } from "@/lib/oil";
 import { ListView, TraitFilters } from "./FilterGrid";
@@ -27,6 +27,7 @@ export function CardPhoto({ id, alt, first }: { id: string; alt: string; first: 
 }
 
 type CardProps = {
+  material: boolean;
   path: string;
   name: string;
   photo: ReactNode;
@@ -34,16 +35,14 @@ type CardProps = {
   children: ReactNode;
 };
 
-export function CatalogCard({ path, name, photo, rows: variants, children }: CardProps) {
-  const bounds = useContext(PriceBounds);
-  const rows = bounds ? variants.filter(v=>v.stock!==0 && v.price>=bounds[0] && v.price<=bounds[1]) : variants;
+export function CatalogCard({ path, name, photo, rows, material, children }: CardProps) {
   const list = useContext(ListView);
   const [picked, pick] = useState<string>();
   const current =
     rows.find((v) => v.variant_id === picked) ??
     rows.find((v) => v.stock !== 0) ??
     rows[0];
-  const href = picked || bounds ? path + "?variant=" + current.variant_id : path;
+  const href = picked ? path + "?variant=" + current.variant_id : path;
   return (
     <article className="listingCard">
       {!list && <Favorite id={current.variant_id} cover />}
@@ -55,11 +54,11 @@ export function CatalogCard({ path, name, photo, rows: variants, children }: Car
       {children}
       <div className="cardPacks">
         <div
-          className="packOptions"
+          className="packOptions" data-material={material || undefined}
           role="group"
           aria-label={"Фасовки — " + name}
         >
-          {variants.length > 5 ? <PackSelect rows={rows} value={current.variant_id} label={"Фасовка и цена · " + name}
+          {!material && rows.length > 5 ? <PackSelect rows={rows} value={current.variant_id} label={"Фасовка и цена · " + name}
             identify={v => v.variant_id} onPick={v => pick(v.variant_id)} /> : rows.map((v) => (
             <button
               type="button"
@@ -107,6 +106,7 @@ export function TraitTabs({
   facet: string[];
 }) {
   const filters = useContext(TraitFilters);
+  const list = useContext(ListView);
   const [expanded, setExpanded] = useState(false);
   if (!filters) return null;
   if (purpose.length) return (
@@ -118,7 +118,7 @@ export function TraitTabs({
       ))}
     </div>
   );
-  if (!family.length && !facet.length) return null;
+  if (list || (!family.length && !facet.length)) return null;
   const tags = [
     ...family.slice(0, 2).map(id => ({kind:"family" as const, id})),
     ...facet.map(id => ({kind:"facet" as const, id})),

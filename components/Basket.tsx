@@ -46,6 +46,7 @@ type Pack = {
   id: string;
   name: string;
   product: string;
+  material?: boolean;
   cover: string;
   price: number;
   mg: number;
@@ -269,7 +270,7 @@ export function Basket({
       }}><X/></button>
       <div className="lineOptions">
         <div className="lineWeights" role="group" aria-label={"Фасовка · "+p.name}>
-          {options.length > 5 ? <PackSelect rows={options} value={p.id} identify={v=>v.id}
+          {!p.material && options.length > 5 ? <PackSelect rows={options} value={p.id} identify={v=>v.id}
             label={"Фасовка и цена · "+p.name} disabled={blocked} onPick={v=>switchPack(p,v,favorite)} /> : options.map(v=>
             <button key={v.id} aria-pressed={p.id===v.id}
               disabled={blocked(v)}

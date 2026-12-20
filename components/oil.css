@@ -344,3 +344,6 @@
  .oil nav .catalogBack{margin-right:6px;padding:3px 6px;font-size:inherit;gap:3px}
  .oil nav .currentOil{display:none}
 }
+.oil .packPanel .weights[data-material]{display:flex;flex-wrap:wrap;gap:6px}
+.oil .packPanel .weights[data-material] button{min-height:34px;padding:5px 9px;border-radius:8px}
+.oil .weights[data-material] button b{font-size:12px}

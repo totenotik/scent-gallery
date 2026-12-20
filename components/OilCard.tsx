@@ -57,7 +57,7 @@ export function OilCard({
         </div>
         <div>
           <h1>{p.name || "Без названия"}</h1>
-          <OilWeights variant={variant} key={p.product_id + (variant ?? "")} rows={p.variants.map(({variant_id, mg, ml, price, stock}) =>
+          <OilWeights material={p.sections.includes("bases-additives")} variant={variant} key={p.product_id + (variant ?? "")} rows={p.variants.map(({variant_id, mg, ml, price, stock}) =>
             ({variant_id, mg, ml, price, stock}))} />
           {!!(p.family?.length || p.facet?.length) ? (
             <details className="oilTraits">
