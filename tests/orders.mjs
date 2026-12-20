@@ -63,6 +63,15 @@ try {
   const robots = await fetch(root + "/robots.txt");
   assert.equal(robots.status, 200);
   assert.match(await robots.text(), /Sitemap: https:\/\/scentory\.ru\/sitemap\.xml/);
+  for (const path of ["/paydelivery", "/helpreturn", "/privacy"]) {
+    const page = await fetch(root + path, { redirect: "error" });
+    assert.equal(page.status, 200);
+    assert.match(await page.text(), /<meta name="robots" content="noindex, follow"/);
+  }
+  const verification = await fetch(root + "/yandex_86e189d20a39bd7d.html", { redirect: "error" });
+  assert.equal(verification.status, 200);
+  assert.match(verification.headers.get("content-type"), /text\/html/);
+  assert.match(await verification.text(), /Verification: 86e189d20a39bd7d/);
   const file = dir + "/catalog.json";
   const fixture = JSON.parse(readFileSync(file, "utf8"));
   for (const visible of [true, false, true]) {
@@ -72,7 +81,7 @@ try {
     assert.equal(sitemap.status, 200);
     assert.match(sitemap.headers.get("content-type"), /xml/);
     const entries = Array.from((await sitemap.text()).matchAll(/<loc>(.*?)<\/loc>/g), m => m[1]);
-    const paths = ["/", "/candlescience", "/bases", "/paydelivery", "/helpreturn", "/privacy"];
+    const paths = ["/", "/candlescience", "/bases"];
     if (visible) paths.push("/oils/" + product.product_id);
     assert.deepEqual(entries.sort(), paths.map(path => "https://scentory.ru" + path).sort());
   }
