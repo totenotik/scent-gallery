@@ -21,7 +21,7 @@ let calls = 0,
   number,
   body,
   timeout = false;
-const uuid = randomUUID();
+let uuid;
 async function mock(url, options) {
   const path = new URL(url).pathname.replace("/v2", "");
   if (path === "/oauth/token") return Response.json({ access_token: "test" });
@@ -51,6 +51,7 @@ async function mock(url, options) {
       })),
     });
   if (path === "/orders") {
+    uuid = randomUUID();
     calls++;
     body = JSON.parse(options.body);
     number = body.number;
@@ -67,6 +68,28 @@ try {
   await sql
     .begin(async (t) => {
       t.begin = (fn) => t.savepoint(fn);
+      const manual = {...env, CDEK_CREATE_ENABLED:"false", CDEK_AUTO_FROM:""};
+      for (const item of [{mg:0,ml:100,qty:1},{mg:600000,qty:2}, {mg:10000,qty:1}]) {
+        const id = randomUUID(), n = calls;
+        await t`insert into shop.orders(id,email,name,phone,city,address,items,subtotal,pickup) values(${id},'test@example.org','Тест Тест','79000000000','Москва','DEST, Тест',${t.json([item])},120000,'{"mode":"test","code":"DEST"}')`;
+        const input = {id, version:0, action:"create"};
+        await sync(t, manual, mock);
+        await sync(t, manual, mock, {...input, version:1});
+        await sync(t, manual, mock, {...input, action:"refresh"});
+        assert.equal(calls,n);
+        await sync(t, manual, mock, input);
+        assert.equal(calls,n+1);
+        assert.equal(body.delivery_point,"DEST");
+        assert.deepEqual(body.recipient,{name:"Тест Тест",email:"test@example.org",phones:[{number:"+79000000000"}]});
+        assert.equal(body.tariff_code,2);
+        assert.equal(body.packages[0].weight,1000);
+        await sync(t, manual, mock, {...input,action:"refresh"});
+        await sync(t, manual, mock, input);
+        assert.equal(calls,n+1);
+        const [row]=await t`select paid,tracking from shop.orders where id=${id}`;
+        assert.equal(row.paid,false);
+        assert.equal(row.tracking,"1234567");
+      }
       for (const fail of [false, true]) {
         timeout = fail;
         const id = randomUUID();

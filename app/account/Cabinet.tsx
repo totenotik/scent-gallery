@@ -16,7 +16,7 @@ import {
   type Line,
 } from "@/lib/orders";
 import { owner, catalog } from "@/lib/store";
-import { inspectCustomer, saveProfile, changeOrder } from "./actions";
+import { inspectCustomer, saveProfile, changeOrder, registerShipment } from "./actions";
 import "./cabinet.css";
 
 const timeline = {
@@ -30,6 +30,7 @@ const timeline = {
 };
 const rub = (price: number) => (price / 100).toLocaleString("ru-RU") + " ₽";
 const errors: Record<string, string> = {
+  shipment: "Не удалось подтвердить трек. Проверьте ПВЗ и статус накладной в СДЭК.",
   missing: "Клиент с такой почтой не найден.",
   fields: "Проверьте заполнение полей.",
   limit: "Слишком много попыток. Повторите через минуту.",
@@ -136,8 +137,6 @@ function RequestCard({
             <span>СДЭК · {o.tracking}</span>
           ))}
       </div>
-      {admin && !o.tracking && (o.items.some(i => i.ml) || o.items.reduce((sum,i)=>sum+i.mg*i.qty,0)>1_000_000) &&
-        <p>СДЭК · проверьте вес и габариты, оформите отправление вручную.</p>}
       <details open={detail}>
         <summary>
           <span>Показать товары</span>
@@ -235,6 +234,17 @@ function RequestCard({
         </ol>
       )}
 
+      {admin && detail && !o.tracking && o.pickup && !["cancelled","done"].includes(o.status) &&
+        (o.shipment === "pending" || (!o.shipment && ["new","confirmed","packing"].includes(o.status))) && (
+        <form action={registerShipment} className="acform shipmentAction">
+          <input type="hidden" name="id" value={o.id} />
+          <input type="hidden" name="version" value={o.version} />
+          <input type="hidden" name="action" value={o.shipment ? "refresh" : "create"} />
+          <small>{o.shipment ? "СДЭК обрабатывает накладную. Можно проверить номер ещё раз." :
+            "СДЭК · 1 кг, 18 × 17 × 16 см, объявленная стоимость 100 ₽. Минимальный тариф между ПВЗ. Перед сдачей уточните вес и габариты в СДЭК."}</small>
+          <button>{o.shipment ? "Проверить трек" : "Создать трек"}</button>
+        </form>
+      )}
       {admin && detail && (
         <form action={changeOrder} className="acform">
           <input type="hidden" name="id" value={o.id} />

@@ -252,3 +252,30 @@ export async function inspectCustomer(form: FormData) {
     row ? "/admin/orders?client=" + row.id : "/admin/orders?error=missing",
   );
 }
+
+// Manual registration is independent of payment and scoped to the displayed order.
+export async function registerShipment(form: FormData) {
+  if (!(await owner())) redirect("/admin");
+  const parsed = z.object({
+    id: z.uuid(),
+    version: z.coerce.number().int().nonnegative(),
+    action: z.enum(["create", "refresh"]),
+  }).safeParse(Object.fromEntries(form));
+  if (!parsed.success) redirect("/admin/orders?error=fields");
+  const input = parsed.data;
+  const sql = db();
+  const url = "/admin/orders?id=" + input.id;
+  let ok = false;
+  try {
+    const { sync } = await import("@/scripts/cdek.mjs");
+    await sync(sql, process.env, fetch, input);
+    const [shipment] = await sql`select state from shop.shipments where order_id=${input.id}`;
+    if (input.action === "create" && shipment?.state === "pending") {
+      await sync(sql, process.env, fetch, {...input, action: "refresh"});
+    }
+    ok = ["pending", "registered"].includes(shipment?.state);
+  } catch {
+    // Never expose carrier data or credentials in the redirect.
+  }
+  redirect(url + (ok ? "" : "&error=shipment"));
+}

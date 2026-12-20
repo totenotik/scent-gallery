@@ -61,6 +61,12 @@ if [[ ${1:-} == --check ]]; then
 fi
 extra=()
 reviewed=
+if [[ $# == 2 && $1 == --cdek-button ]]; then
+  [[ $2 == "$target" && $old == e5e365752e7f81e189996794db2100f38843714f ]] || fail 'Unexpected shipment release'
+  current_verified || fail 'Unverified shipment release'
+  extra=(':!scripts/cdek.mjs' ':!tests/shipment.mjs' ':!tests/orders.mjs' ':!tests/pickup-fixture.mjs' ':!ops/deploy.sh')
+  shift 2
+fi
 if [[ $# == 2 && $1 == --bases ]]; then
   [[ $2 == "$target" && $old == 68f9db81f05df7cc63f052aef2a99191095791a4 ]] || fail 'Unexpected catalog release'
   current_verified || fail 'Unverified catalog release'

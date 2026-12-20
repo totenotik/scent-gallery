@@ -312,6 +312,14 @@ try {
   await fill("password", password);
   await click("Войти");
   await p.locator('[href="/admin/orders"]').waitFor();
+  await go("/admin/orders");
+  await p.locator(".orderLink").first().click();
+  await click("Создать трек");
+  await click("Проверить трек");
+  await p.getByText(/SCENTORY-.*Трек получен/).waitFor();
+  assert.equal(await p.locator("input[name=tracking]").inputValue(),"123456789");
+  assert.equal(await p.locator("input[name=paid]").isChecked(),false);
+  assert.equal(await p.locator(".shipmentAction").count(),0);
   await go("/admin/orders?id=" + id);
   assert.ok(
     await p
