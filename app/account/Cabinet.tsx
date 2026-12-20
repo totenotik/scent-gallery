@@ -1,4 +1,7 @@
 import { packLabel } from "@/components/packLabel";
+import Avatar from "./Avatar";
+import { readFile } from "node:fs/promises";
+import { join } from "node:path";
 import { DeliveryFields } from "@/components/DeliveryFields";
 import Sidebar, { tabs } from "./Sidebar";
 import LoginDialog from "./LoginDialog";
@@ -15,7 +18,7 @@ import {
   type Order,
   type Line,
 } from "@/lib/orders";
-import { owner, catalog } from "@/lib/store";
+import { owner, catalog, dir } from "@/lib/store";
 import { inspectCustomer, saveProfile, changeOrder, registerShipment } from "./actions";
 import "./cabinet.css";
 
@@ -346,6 +349,11 @@ export default async function Cabinet({
   const tab = admin
     ? "orders"
     : (tabs.find(([id]) => id === q.tab)?.[0] ?? "overview");
+  const editing = !preview && (q.edit === "1" || q.error === "fields");
+  const photo = tab === "profile" && user && !preview
+    ? readFile(join(dir, "avatars", user.id + ".webp"), "base64")
+        .then(data => "data:image/webp;base64," + data, () => "")
+    : "";
   const base = admin ? "/admin/orders" : prefix + "orders";
   const sql = db();
   const scope = admin
@@ -417,7 +425,7 @@ export default async function Cabinet({
         )}
         <div className="acrow">
           <Link href="/">← В магазин</Link>
-          <small>{user?.email}</small>
+          {(tab !== "profile" || preview) && <small>{user?.email}</small>}
         </div>
         <div className="acrow">
           <h1>{caption}</h1>
@@ -569,11 +577,13 @@ export default async function Cabinet({
         )}
         {tab === "profile" && user && (
           <section className="sheet profileSheet">
+            {!preview && <Avatar key={user.id} initial={await photo} name={user.name} email={user.email}/>}
             <h2>Получатель и доставка</h2>
             <p>{preview ? "Сохранённые данные клиента" : "Эти данные подставятся в следующий заказ."}</p>
-            <form action={preview ? undefined : saveProfile}>
+            <form action={editing ? saveProfile : "/account"} key={editing ? "edit" : "view"}>
               <fieldset disabled={preview} className="acform profileGrid">
-                <fieldset className="profileContacts">
+                <div className="profileLeft">
+                <fieldset disabled={!editing} className="profileContacts">
                   <legend>Получатель</legend>
                   <label>
                     ФИО получателя
@@ -599,8 +609,18 @@ export default async function Cabinet({
                     />
                   </label>
                 </fieldset>
+                {!preview && <div className="profileButtons">
+                  {editing ? <>
+                    <button type="submit">Сохранить</button>
+                    <Link href="/account?tab=profile" className="secondary">Отмена</Link>
+                  </> : <>
+                    <input type="hidden" name="tab" value="profile"/>
+                    <button name="edit" value="1" type="submit">Изменить данные профиля</button>
+                  </>}
+                </div>}
+                </div>
                 <div className="shipping profileDelivery">
-                  {preview ? (
+                  {!editing ? (
                     <fieldset>
                       <legend>Доставка СДЭК</legend>
                       <div>Город доставки<span className="profileValue">{user.city || "Не указан"}</span></div>
@@ -610,7 +630,6 @@ export default async function Cabinet({
                     <DeliveryFields profile saved={{city:user.city,address:user.address}}/>
                   )}
                 </div>
-                {!preview && <button>Сохранить профиль</button>}
               </fieldset>
             </form>
           </section>
