@@ -1,4 +1,5 @@
 "use client";
+import {AccountLink} from "./AccountLink";
 import {
   createContext,
   useContext,
@@ -7,7 +8,7 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
-import { UserRound, Heart, Share2, Plus, Minus, X, Copy, Trash2 } from "lucide-react";
+import { Heart, Share2, Plus, Minus, X, Copy, Trash2 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import dynamic from "next/dynamic";
@@ -405,7 +406,7 @@ export function BasketButton() {
           <AnimatedSum sum={cart.sum} />
         </span>
       </button>
-      <Link href="/account" prefetch={false} className="mobileText"><UserRound/>Кабинет</Link>
+      <AccountLink mobile/>
     </div>
   ) : null;
 }

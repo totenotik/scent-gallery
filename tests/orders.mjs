@@ -57,6 +57,11 @@ p.setDefaultTimeout(10000);
 p.on("pageerror", (e) => console.log("ERROR", e.message));
 try {
   await sleep(800);
+  await go("/");
+  await p.locator("a.mobileText[href='/account']").click();
+  await p.locator("dialog.auth[open]").waitFor();
+  await p.keyboard.press("Escape");
+  await p.locator("dialog.auth").waitFor({ state: "hidden" });
   await go("/account?mode=register");
   await fill("email", mail);
   await fill("password", password);
@@ -123,6 +128,8 @@ try {
   const order = await p.locator(".orderLink").first().getAttribute("href");
   const id = order.split("id=")[1];
   const guest = await browser.newPage();
+  await guest.goto(root + "/admin/users");
+  assert.ok(guest.url().endsWith("/admin"));
   await guest.goto(root + "/admin/orders?id=" + id);
   assert.ok(guest.url().endsWith("/admin"));
   await guest.goto(root + order);
@@ -131,7 +138,7 @@ try {
   await guest.locator("[name=email]").fill(randomUUID() + "@example.org");
   await guest.locator("[name=password]").fill(randomUUID());
   await guest.locator("[name=privacy]").check();
-  await guest.locator(".auth button").click();
+  await guest.locator('.auth button[type="submit"]').click();
   await guest.waitForURL(/tab=profile/);
   await guest.goto(root + order);
   await guest.getByText("Заказ не найден").waitFor();
@@ -182,13 +189,24 @@ try {
   await click("Войти");
   await p.locator('[href="/admin/orders"]').waitFor();
   await go("/admin/orders?id=" + id);
-  assert.ok(await p.getByRole("button", {name:"Выставить ссылку на оплату"}).isDisabled());
+  assert.ok(
+    await p
+      .getByRole("button", { name: "Выставить ссылку на оплату" })
+      .isDisabled(),
+  );
   await p.locator("[name=status]").selectOption("shipped");
   await fill("delivery", "300");
   await fill("tracking", "TEST123");
   await p.locator("[name=paid]").check();
   await click("Сохранить");
   await p.waitForURL(/saved=1/);
+  await go("/admin/users?q=" + encodeURIComponent(mail));
+  assert.equal(await p.locator("th").count(), 6);
+  assert.equal(await p.locator("tbody tr").count(), 1);
+  assert.ok((await p.locator("tbody").innerText()).includes("Покупатель"));
+  await p.locator("tbody a").click();
+  await p.locator(".preview").waitFor();
+  await go("/admin/orders?id=" + id);
   await p.locator(".inspect").click();
   await p.locator(".preview").waitFor();
   const preview = p.url();

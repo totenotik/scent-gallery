@@ -1,3 +1,4 @@
+import {AccountLink} from "./AccountLink";
 import { ShopMenu } from "./ShopMenu";
 import { bases } from "./Bases";
 import { BasketButton } from "./Basket";
@@ -5,7 +6,7 @@ import OilSearch from "./OilSearch";
 import { catalog } from "@/lib/store";
 import { searchHit } from "@/components/searchHit";
 import Link from "next/link";
-import { Menu,UserRound } from "lucide-react";
+import { Menu } from "lucide-react";
 import "./storefront.css";
 import Image from "next/image";
 export function photo(id: string | undefined, alt: string, priority = false, banner = false) {
@@ -110,7 +111,7 @@ export function ShopHeader({
           </Link>
         </nav>
         <OilSearch key={q} initial={q} suggestions={suggestions} />
-        <Link className="profileLink" href="/account" prefetch={false} aria-label="Личный кабинет"><UserRound/></Link>
+        <AccountLink/>
         <BasketButton />
       </header>
     </div>

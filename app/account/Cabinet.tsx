@@ -1,3 +1,4 @@
+import LoginDialog from "./LoginDialog";
 import { StatusFilter } from "./StatusFilter";
 import { LayoutGrid, List } from "lucide-react";
 import Link from "next/link";
@@ -22,7 +23,7 @@ import {
 import { owner, catalog } from "@/lib/store";
 import {
   inspectCustomer,
-  authenticate,
+
   saveProfile,
   signOut,
   changeOrder,
@@ -332,68 +333,10 @@ export default async function Cabinet({
       ? errors[q.error]
       : "";
   const register = q.mode === "register";
-  if (!user && !admin)
-    return (
-      <main className="cab auth">
-        <section className="sheet">
-          <Link className="acbrand" href="/">
-            SCENTORY
-          </Link>
-          <h1>{register ? "Регистрация" : "Личный кабинет"}</h1>
-          <p>
-            {register
-              ? "Создайте аккаунт, чтобы сохранять заказы и адрес доставки."
-              : "Войдите, чтобы увидеть свои заказы и полку."}
-          </p>
-          <form action={authenticate}>
-            <input
-              type="hidden"
-              name="mode"
-              value={register ? "register" : "login"}
-            />
-            <label>
-              Электронная почта
-              <input
-                type="email"
-                name="email"
-                required
-                autoComplete="email"
-                maxLength={254}
-              />
-            </label>
-            <label>
-              Пароль
-              <input
-                type="password"
-                placeholder="Не менее 10 символов"
-                name="password"
-                minLength={10}
-                maxLength={128}
-                required
-                autoComplete={register ? "new-password" : "current-password"}
-              />
-            </label>
-            {register && (
-              <label className="paid">
-                <input type="checkbox" name="privacy" required />
-                <span>
-                  Я ознакомился с{" "}
-                  <Link href="/privacy" target="_blank">
-                    политикой конфиденциальности
-                  </Link>
-                </span>
-              </label>
-            )}
-            {error && <p role="alert">{error}</p>}
-            <button>{register ? "Создать аккаунт" : "Войти"}</button>
-          </form>
-          <Link href={register ? "/account" : "/account?mode=register"}>
-            {register ? "Уже есть аккаунт · Войти" : "Создать аккаунт"}
-          </Link>
-          <Link href="/">← В магазин</Link>
-        </section>
-      </main>
-    );
+  if (!user && !admin){
+    const logo=catalog().banners.header;
+    return <LoginDialog initial={register} error={error} logo={logo?"/media/"+logo+"?w=540":undefined}/>;
+  }
   const tab = admin
     ? "orders"
     : (tabs.find(([id]) => id === q.tab)?.[0] ?? "overview");
@@ -450,6 +393,7 @@ export default async function Cabinet({
           {admin ? (
             <>
               <Link href="/admin">Управление магазином</Link>
+              <Link href="/admin/users" prefetch={false}>Пользователи</Link>
               <Link href={base} aria-current="page">
                 Заказы
               </Link>
