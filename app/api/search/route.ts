@@ -1,11 +1,22 @@
 import { read } from "@/lib/store";
-import { searchHit, searchProducts } from "@/components/searchHit";
+import { groupedHit, searchHit, searchProducts } from "@/components/searchHit";
+import { winterId } from "@/components/ScentSeasons";
+
 export function GET(req: Request) {
-  const q = new URL(req.url).searchParams.get("q")?.trim().slice(0, 120);
-  const items = q
-    ? searchProducts(read().products.filter((p) => p.visible), q)
-        .slice(0, 6)
-        .map(searchHit)
-    : [];
+  const params = new URL(req.url).searchParams;
+  const q = params.get("q")?.trim().slice(0, 120) || "";
+  const full = params.get("full") === "1";
+  const { products, sections } = read();
+  const matches =
+    q || full
+      ? searchProducts(
+          products.filter((p) => p.visible),
+          q,
+        )
+      : [];
+  const winter = winterId(sections);
+  const items = full
+    ? matches.map((p) => groupedHit(p, winter))
+    : matches.slice(0, 6).map(searchHit);
   return Response.json(items, { headers: { "Cache-Control": "no-store" } });
 }

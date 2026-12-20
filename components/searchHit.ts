@@ -1,3 +1,4 @@
+import { withSeasons } from "./ScentSeasons";
 import { matchesOil } from "@/lib/oil";
 import { searchForms } from "./layoutSearch";
 import { money, pathOf, type Product } from "@/lib/catalog";
@@ -8,6 +9,7 @@ export function searchHit(p: Product) {
     .reduce((a, b) => b.price < a.price ? b : a);
   return {
     name: p.name,
+    cover: p.cover || undefined,
     path: pathOf(p),
     price: money(pack.price),
     id: pack.variant_id,
@@ -22,4 +24,11 @@ export function searchProducts(products: Product[], query: string) {
     if (matches.length) return matches;
   }
   return [];
+}
+
+export function groupedHit(p: Product, winter?: string) {
+  return {
+    ...searchHit(p),
+    groups: [...p.sections, ...(withSeasons(p, winter).season || [])],
+  };
 }

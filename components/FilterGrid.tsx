@@ -1,7 +1,8 @@
 "use client";
-import { Children, createContext, useState, type ReactNode } from "react";
-import { Grid2X2, Grid3X3, List, SlidersHorizontal, X } from "lucide-react";
+import { useMemo, Children, createContext, useState, type ReactNode } from "react";
+import { Search, Grid2X2, Grid3X3, List, SlidersHorizontal, X } from "lucide-react";
 import { terms, normalize, keys } from "@/lib/oil";
+import { searchForms } from "./layoutSearch";
 import atlas from "./atlas.json";
 import { tags } from "./CollectionLabels";
 export const ListView = createContext(false);
@@ -76,6 +77,15 @@ export function CatalogGrid({
   const [open, toggle] = useState(false);
   const [sidebar, showSidebar] = useState(true);
   const [search, find] = useState<Partial<Record<Field, string>>>({});
+  const [quick, typeQuick] = useState("");
+  const index = useMemo(() => sortRows.map((row,i) => normalize([
+    row.name,
+    ...fields.flatMap(k => facets[i][k].map(id=>names[k][id])),
+  ].join(" "))), [sortRows,facets]);
+  const words = normalize(quick).split(" ").filter(Boolean).map(searchForms);
+  const hits = words.length ? new Set(facets.filter((_,i) =>
+    words.every(forms => forms.some(word=>index[i].includes(word)))
+  )) : null;
   const active = fields.flatMap((k) => selected[k].map((id) => ({ k, id })));
   function change(next: Row, view = mode) {
     set(next);
@@ -101,7 +111,7 @@ export function CatalogGrid({
     });
   }
   const match = (row: Row, skip?: Field) =>
-    fields.every(
+    (!hits || hits.has(row)) && fields.every(
       (k) =>
         k === skip ||
         !selected[k].length ||
@@ -122,6 +132,7 @@ export function CatalogGrid({
   const reset = () => {
     change(parse({}));
     find({});
+    typeQuick("");
   };
   return (
     <div className="catalogArea" data-view={mode}>
@@ -137,6 +148,12 @@ export function CatalogGrid({
       ) : collectionTiles}
       <div className="filterBar">
         {brandLogo && <h1 className="filterBrand">{brandLogo}</h1>}
+        <label className="quickFind">
+          <Search size={18} aria-hidden />
+          <input type="search" aria-label="Быстрый поиск в каталоге"
+            placeholder="Название, нота или оттенок" autoComplete="off" maxLength={120}
+            value={quick} onChange={event=>typeQuick(event.target.value)} />
+        </label>
         <button
           className="filterTrigger"
           aria-expanded={open}
@@ -215,7 +232,7 @@ export function CatalogGrid({
             if (!ids.length) return null;
             const query = normalize(search[k] || "");
             const options = query
-              ? ids.filter(id => normalize(names[k][id]).includes(query))
+              ? ids.filter(id => searchForms(query).some(form=>normalize(names[k][id]).includes(form)))
               : ids;
             return (
               <details key={k} open>

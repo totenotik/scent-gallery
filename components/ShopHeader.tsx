@@ -1,10 +1,11 @@
+import { catalog } from "@/lib/store";
+import { groupedHit } from "./searchHit";
+import { winterId } from "./ScentSeasons";
 import {AccountLink} from "./AccountLink";
 import { ShopMenu } from "./ShopMenu";
 import { bases } from "./Bases";
 import { BasketButton } from "./Basket";
-import OilSearch from "./OilSearch";
-import { catalog } from "@/lib/store";
-import { searchHit } from "@/components/searchHit";
+import { SearchMenu } from "./SearchMenu";
 import Link from "next/link";
 import { Menu } from "lucide-react";
 import "./storefront.css";
@@ -56,7 +57,10 @@ export function ShopHeader({
   q?: string;
   active?: string;
 }) {
-  const suggestions = catalog().products.filter(p => p.visible).slice(0, 6).map(searchHit);
+  const { products, sections } = catalog();
+  const winter = winterId(sections);
+  const visible = products.filter(p => p.visible);
+  const hits = visible.length <= 24 ? visible.map(p => groupedHit(p, winter)) : undefined;
   return (
     <div className="shop stickyNav">
       <header>
@@ -103,14 +107,8 @@ export function ShopHeader({
           <Link href={bases.path} className={active === bases.id ? "current" : undefined}>
             {bases.name}
           </Link>
-          <Link
-            className={active === "delivery" ? "current" : undefined}
-            href="/paydelivery"
-          >
-            Оплата и доставка
-          </Link>
         </nav>
-        <OilSearch key={q} initial={q} suggestions={suggestions} />
+        <SearchMenu key={q} initial={q} hits={hits} />
         <AccountLink/>
         <BasketButton />
       </header>
