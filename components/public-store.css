@@ -441,3 +441,12 @@ body:has(.storeBasket[open]) {
 .storeBasket .shipping button.checkOrder:not(.basketBack){background:#69468a;color:white}
 .storeBasket .shipping button.checkOrder:enabled:hover{background:#593776}
 .storeBasket .shipping button.checkOrder:focus-visible{outline:2px solid #69468a;outline-offset:3px}
+
+@media (prefers-reduced-motion: no-preference) {
+  .toolCount { animation: countChange 240ms ease-out }
+  @keyframes countChange {
+    from { transform: translateY(2px) scale(.86); opacity:.72 }
+    60% { transform: scale(1.06) }
+    to { transform: none; opacity:1 }
+  }
+}

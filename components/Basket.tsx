@@ -425,7 +425,7 @@ function CartButton({total,sum,open,drawer}:{total:number;sum:number;open:()=>vo
       >
         <span className="toolGlyph">
           <ScentoryBasket />
-          {total > 0 && <span className="toolCount">{total}</span>}
+          {total > 0 && <span key={total} className="toolCount">{total}</span>}
         </span>
         <span className="toolSum">
           Корзина
@@ -446,7 +446,7 @@ export function BasketButton() {
         onClick={cart.showFavorites}
       >
         <Heart /><span className="mobileText">Избранное</span>
-        {cart.favorites.length > 0 && <span className="toolCount">{cart.favorites.length}</span>}
+        {cart.favorites.length > 0 && <span key={cart.favorites.length} className="toolCount">{cart.favorites.length}</span>}
       </button>
       <CartButton total={cart.total} sum={cart.sum} open={cart.open}/>
       <AccountLink mobile/>
