@@ -37,7 +37,7 @@ const thumbnails = new Map([
   [tags.autumn, "autumn-mini"],
 ]);
 function Art({ field, id }: { field: Field; id: string }) {
-  if (field === "category") return <Art field="note" id={id === "bases" ? "n007" : "n022"} />;
+  if (field === "category") return <i aria-hidden className={id === "bases" ? "basesArt" : "oilsArt"} />;
   if (field === "brand") return <i className="brandInitial" aria-hidden>Cs</i>;
   if (field === "group") {
     const thumb = thumbnails.get(tags[id]);
@@ -70,7 +70,6 @@ export function CatalogGrid({
   initial,
   params,
   facets,
-  categoryArt,
   sortRows,
   brandLogo,
   collectionTiles,
@@ -79,7 +78,6 @@ export function CatalogGrid({
   initial: string;
   params: Record<string, string | string[] | undefined>;
   facets: Row[];
-  categoryArt?: Record<string, string | null | undefined>;
   brandLogo?: ReactNode;
   collectionTiles?: ReactNode;
   sortRows: {name:string;price:number;skus:string[]}[];
@@ -285,9 +283,7 @@ export function CatalogGrid({
                           disabled={!checked && !counts.get(id)}
                           onChange={() => flip(k, id)}
                         />
-                        {k === "category" && categoryArt?.[id] ?
-                          <i aria-hidden style={{background: "center / cover url(/media/" + categoryArt[id] + "?w=144)"}} /> :
-                          <Art field={k} id={id} />}
+                        <Art field={k} id={id} />
                         {names[k][id]}
                         <small>{counts.get(id) || 0}</small>
                       </label>
