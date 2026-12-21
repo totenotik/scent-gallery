@@ -212,7 +212,7 @@ export function Checkout({
         </label>
         <section className="redeem">
           <strong>Сэ́нтрики · ≈{earned} за заказ</strong>
-          {account?<><small>{account} · Доступно {balance} S</small>
+          {account?<><small>{account} · Доступно <span className="rewardAmount">{balance}<span role="img" aria-label="сэ́нтриков" /></span></small>
           {(limit>0 || stale || spent>0) && <>
             <label>Списать от 0 до {limit} S
               <input type="number" step="1" min="0" max={limit} value={draft} onChange={e=>setDraft(e.target.value)}/>

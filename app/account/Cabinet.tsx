@@ -1,3 +1,4 @@
+import Messages, { Failures } from "./_max/Messages";
 import Notifications from "./_max/Notifications";
 import {Wallet} from "./_points/Wallet";
 import type {Reward} from "@/components/points";
@@ -545,6 +546,8 @@ export default async function Cabinet({
                 : "Здесь появятся новые заявки."}
           </div>
         )}
+        {admin && !id && <Failures/>}
+        {tab==="orders" && id && orders[0] && <Messages id={orders[0].id} admin={!!admin}/> }
         {!!orders.length && (
           <div
             className={
