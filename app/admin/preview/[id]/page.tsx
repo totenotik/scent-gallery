@@ -1,6 +1,7 @@
 import { withSeasons, winterId } from "@/components/ScentSeasons";
 import { notFound } from "next/navigation";
-import { owner, read } from "@/lib/store";
+import { read } from "@/lib/store";
+import { owner } from "@/app/access";
 import { OilCard } from "@/components/OilCard";
 export const metadata = { robots: { index: false, follow: false } };
 export default async function Preview({

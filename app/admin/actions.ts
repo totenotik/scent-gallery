@@ -10,7 +10,8 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import sharp from "sharp";
 import { schema, type Catalog } from "@/lib/catalog";
-import { dir, enabled, owner, same, secret, sign, commit } from "@/lib/store";
+import { dir, enabled, same, secret, sign, commit } from "@/lib/store";
+import { owner } from "@/app/access";
 let failures = 0,
   resetAt = 0;
 export async function login(form: FormData) {
@@ -34,7 +35,9 @@ export async function login(form: FormData) {
   redirect("/admin");
 }
 export async function logout() {
-  (await cookies()).delete("scent_owner");
+  const jar = await cookies();
+  jar.delete("scent_owner");
+  jar.delete("sc_staff");
   redirect("/admin");
 }
 export async function save(

@@ -30,6 +30,7 @@ const management = [
 export default function Sidebar({
   active,
   staff = false,
+  adminEmail,
   prefix = "/admin/orders?client=preview&tab=",
   canManage = staff,
   popup = false,
@@ -38,6 +39,7 @@ export default function Sidebar({
 }: {
   active: string;
   staff?: boolean;
+  adminEmail?: string;
   canManage?: boolean;
   prefix?: string;
   popup?: boolean;
@@ -57,7 +59,7 @@ export default function Sidebar({
         </Link>
       )}
       {!popup && (
-        <small>{canManage ? "Кабинет владельца" : "Личный кабинет"}</small>
+        <small>{adminEmail ? <>Администратор<br />{adminEmail}</> : canManage ? "Кабинет владельца" : "Личный кабинет"}</small>
       )}
       {canManage && (
         <div className="roleChoice" aria-label="Режим кабинета" role="group">
