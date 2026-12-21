@@ -38,3 +38,6 @@ for bad in (None,123,"2026-02-31","неизвестно"):
     assert "можно проверить по треку" in m["compose"](ready,dict(keep_free_until=bad)).get_body(("plain",)).get_content()
 assert "Скидка и бонусы" not in m["compose"](dict(ready,subtotal=200000)).get_body(("plain",)).get_content()
 print("EMAIL totals and storage OK")
+for event in ("payment","ready","paid_track"):
+    content=m["compose"](dict(order,event=event,paid=event!="payment",status="ready" if event=="ready" else "packing")).get_body(("html",)).get_content()
+    assert content.index("background:#69468a") < content.index("background:#ad4e30") < content.index("Открыть заказ в кабинете")

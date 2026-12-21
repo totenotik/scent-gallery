@@ -55,9 +55,10 @@ def compose(o,carrier=None):
     def line(value):
         plain.append(value)
         html.append('<p style="padding:8px 12px;background:#f7f4f8;border-radius:9px;font-size:14px">'+escape(value)+'</p>')
-    def button(label,url):
+    def button(label,url,*,account=False):
+        color="#ad4e30" if account else "#69468a"
         plain.append(label+" "+url)
-        html.append(f'<p><a style="display:inline-block;background:#69468a;border-radius:8px;padding:9px 14px;font-size:14px;line-height:20px;text-decoration:none;color:white;font-weight:bold" href="{escape(url)}">{label}</a></p>')
+        html.append(f'<p><a style="display:inline-block;background:{color};border-radius:8px;padding:9px 14px;font-size:14px;line-height:20px;text-decoration:none;color:white;font-weight:bold" href="{escape(url)}">{label}</a></p>')
     if kind=="bonus_credit":
         line(f"+{int(o['points'])} сэ́нтриков · срок действия до {o['expires']}")
         line("Можно оплатить до 30% стоимости товаров. После списания — от 1 200 ₽ без доставки.")
@@ -116,7 +117,7 @@ def compose(o,carrier=None):
             plain.append(credit+" S")
             html.append(f'<p style="font-size:14px;margin:12px 0;color:#583771"><b>{credit}</b>&nbsp;{badge}</p>')
         if o.get("customer"):
-            button("Открыть заказ в кабинете",SITE+"/account?tab=orders&id="+str(UUID(o["id"])))
+            button("Открыть заказ в кабинете",SITE+"/account?tab=orders&id="+str(UUID(o["id"])),account=True)
         if kind=="invoice":
             pdf=base64.b64decode(o["pdf"])
             if not pdf.startswith(b"%PDF-") or len(pdf)>5242880:
