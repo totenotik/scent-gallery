@@ -12,9 +12,10 @@ import { join } from "node:path";
 import { type Catalog, initial, schema, seo, pathOf } from "./catalog";
 export const dir = process.env.SCENT_STUDIO_DIR || ".studio";
 const file = join(dir, "catalog.json");
-// Apply the two catalog retirements on existing installations and older backups.
+// Apply the three catalog retirements on existing installations and older backups.
 // The next atomic catalog save persists the same view. New IDs are unaffected.
 const discontinued = new Set([
+  "d4a8a144-2f70-5707-9ff2-ad82ec156d04", // SC-MMB-20000ML
   "72871050-ada6-580c-8a84-43c47237e973", // SC-MMB-100000ML
   "77e932a7-7bf1-5b42-ad42-fddbc8f37760", // SC-ISO-10000G
 ]);
