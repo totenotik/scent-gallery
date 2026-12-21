@@ -3,6 +3,7 @@ import { useMemo, Children, createContext, useState, type ReactNode } from "reac
 import { useRouter, useSearchParams } from "next/navigation";
 import { Search, Grid2X2, Grid3X3, List, SlidersHorizontal, X } from "lucide-react";
 import { terms, normalize, keys } from "@/lib/oil";
+import { traitSearch } from "./traitSearch";
 import { exactRows } from "./exactSearch";
 import { SearchClear } from "./SearchClear";
 import { similarQuery } from "./similar";
@@ -14,6 +15,7 @@ export const ListView = createContext(false);
 type Trait = "family" | "facet" | "purpose";
 export const TraitFilters = createContext<{
   selected: Record<Trait, string[]>;
+  highlighted: (label: string) => boolean;
   flip: (field: Trait, id: string) => void;
 } | null>(null);
 const titles = {
@@ -116,14 +118,19 @@ export function CatalogGrid({
     row.name, row.keywords, ...row.skus,
     ...fields.flatMap(k => facets[i][k].map(id=>names[k][id])),
   ].join(" "))), [sortRows,facets]);
-  const words = normalize(quick).split(" ").filter(Boolean).map(searchForms);
+  const traits = traitSearch(quick);
+  const preset = typeof params.q === "string" ? traitSearch(params.q) : undefined;
+  const highlighted = (label: string) => !!(traits?.highlights(label) || preset?.highlights(label));
+  const words = traits ? [] : normalize(quick).split(" ").filter(Boolean).map(searchForms);
   const direct = words.length ? exactRows(sortRows, quick, row => row.skus) : undefined;
   const preferred = new Set(direct);
   const exact = direct ? new Set(facets.filter((_, i) => preferred.has(sortRows[i]))) : words.length ? new Set(facets.filter((_,i) =>
     words.every(forms => forms.some(word=>index[i].includes(word)))
   )) : null;
   const near = similarQuery(quick);
-  const hits = exact?.size === 0 ? new Set(facets.filter((_,i) => near(index[i]))) : exact;
+  const hits = traits
+    ? new Set(facets.filter(row => traits.matches(row.family, row.facet, row.purpose)))
+    : exact?.size === 0 ? new Set(facets.filter((_,i) => near(index[i]))) : exact;
   const active = fields.filter(k => !materials || k !== "purpose").flatMap((k) => selected[k].map((id) => ({ k, id })));
   function change(next: Row, view = mode) {
     set(next);
@@ -377,7 +384,7 @@ export function CatalogGrid({
         <div className="grid">
           {visible.length ? (
             <ListView.Provider value={mode === "list"}>
-              <TraitFilters.Provider value={mode !== "large" ? {selected, flip} : null}>{visible}</TraitFilters.Provider>
+              <TraitFilters.Provider value={mode !== "large" ? {selected, flip, highlighted} : null}>{visible}</TraitFilters.Provider>
             </ListView.Provider>
           ) : (
             <div className="noResults">

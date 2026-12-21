@@ -1,3 +1,4 @@
+import { SupportEmail } from "@/components/SupportEmail";
 import { InfoPage } from "@/components/InfoPage";
 import content from "./content.json";
 export const metadata = {
@@ -8,10 +9,10 @@ export const metadata = {
 };
 function links(text: string) {
   return text
-    .split(/(https:\/\/scentory\.ru\/(?:privacy)?|souwers\.ru@yandex\.ru)/g)
+    .split(/(https:\/\/scentory\.ru\/(?:privacy)?|\{supportEmail\})/g)
     .map((part, i) =>
-      i % 2 ? (
-        <a key={i} href={part.includes("@") ? "mailto:" + part : part}>
+      part === "{supportEmail}" ? <SupportEmail key={i} /> : i % 2 ? (
+        <a key={i} href={part}>
           {part}
         </a>
       ) : (

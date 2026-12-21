@@ -1,3 +1,4 @@
+import { SupportEmail } from "@/components/SupportEmail";
 import Link from "next/link";
 import { catalog } from "@/lib/store";
 import { Basket } from "./Basket";
@@ -62,7 +63,7 @@ export async function PublicStore({
                 +7 (909) 101-97-06
               </a>
               <p>WhatsApp · Telegram · MAX</p>
-              <a href="mailto:souwers.ru@yandex.ru">souwers.ru@yandex.ru</a>
+              <SupportEmail />
             </div>
           </div>
           <div className="footFine">

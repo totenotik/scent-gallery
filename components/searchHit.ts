@@ -1,3 +1,5 @@
+import { productPurposes } from "./Bases";
+import { traitSearch } from "./traitSearch";
 import { exactRows } from "./exactSearch";
 import { packLabel } from "@/components/packLabel";
 import { withSeasons } from "./ScentSeasons";
@@ -22,6 +24,9 @@ export function searchHit(p: Product) {
 
 export function searchProducts(products: Product[], query: string) {
   if (!query) return products;
+  const traits = traitSearch(query);
+  if (traits) return products.filter(p =>
+    traits.matches(p.family ?? [], p.facet ?? [], productPurposes(p.product_id)));
   const exact = exactRows(products, query, p => p.variants.map(v => v.sku));
   if (exact) return exact;
   for (const form of searchForms(query)) {

@@ -303,7 +303,7 @@
 .traitValues button[data-kind=facet]{background:#fbe9e0;color:#87391e}
 .traitValues button.traitMore{background:#f1eef5;color:#65447c}
 .traitValues button:hover{filter:brightness(.95)}
-.traitValues button[aria-pressed=true]{background:var(--plum);color:white}
+.traitValues button[aria-pressed=true],.traitValues button[data-match]{background:var(--plum);color:white}
 [data-view=list] .grid { container: product-list / inline-size; grid-template-columns: minmax(0, 1fr); gap: 10px; }
 [data-view=list] .listingCard { padding: 8px 10px; border-radius: 12px; }
 [data-view=list] .listingCard,
