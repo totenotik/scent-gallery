@@ -31,9 +31,12 @@ TITLES={
  "cancelled":("Заказ отменён","Если остались вопросы, ответьте на это письмо и укажите номер заказа."),
  "bonus_credit":("Сэ́нтрики доступны","Баллы за покупку уже можно использовать. 1 сэ́нтрик = 1 ₽."),
  "test":("Почта подключена","Тестовое письмо SCENTORY. Заказы и баланс не изменились.")}
-def compose(o):
+def compose(o,carrier=None):
     kind=o["event"]
     title,lead=TITLES[kind]
+    until=common["storage_date"](carrier) if kind=="ready" else ""
+    if until:
+        lead="Заберите посылку в пункте выдачи СДЭК."
     n=int(o.get("number",0))
     sub=f"Заказ №{n}" if n else "Уведомления"
     msg=EmailMessage()
@@ -51,10 +54,11 @@ def compose(o):
     <h1 style="font-size:25px;line-height:1.2">{title}</h1><p>{lead}</p>''']
     def line(value):
         plain.append(value)
-        html.append('<p style="padding:12px;background:#f7f4f8;border-radius:10px">'+escape(value)+'</p>')
-    def button(label,url):
+        html.append('<p style="padding:8px 12px;background:#f7f4f8;border-radius:9px;font-size:14px">'+escape(value)+'</p>')
+    def button(label,url,*,account=False):
+        color="#ad4e30" if account else "#69468a"
         plain.append(label+" "+url)
-        html.append(f'<p><a style="display:inline-block;background:#69468a;border-radius:10px;padding:12px 20px;text-decoration:none;color:white;font-weight:bold" href="{escape(url)}">{label}</a></p>')
+        html.append(f'<p><a style="display:inline-block;background:{color};border-radius:8px;padding:9px 14px;font-size:14px;line-height:20px;text-decoration:none;color:white;font-weight:bold" href="{escape(url)}">{label}</a></p>')
     if kind=="bonus_credit":
         line(f"+{int(o['points'])} сэ́нтриков · срок действия до {o['expires']}")
         line("Можно оплатить до 30% стоимости товаров. После списания — от 1 200 ₽ без доставки.")
@@ -64,6 +68,8 @@ def compose(o):
             track=o["track"]
             if not re.fullmatch("[0-9]+",track):
                 raise ValueError()
+            if until:
+                line("Бесплатное хранение до "+until)
             line("Трек СДЭК · "+track)
             button("Отследить посылку","https://www.cdek.ru/ru/tracking?order_id="+track)
             line("Пункт выдачи · "+o["city"]+", "+o["address"])
@@ -74,32 +80,51 @@ def compose(o):
                 if not common["payment"](o,""):
                     raise ValueError()
                 button("Оплатить заказ",o["bank"]["url"])
-        html.append('<h2 style="font-size:18px">Состав заказа</h2><table style="width:100%;font-size:14px" cellpadding="6">')
+        html.append('<h2 style="font-size:18px">Состав заказа</h2><table style="width:100%;font-size:14px;border-collapse:collapse" cellpadding="0">')
         def item(name,value):
             plain.append(name+" · "+value)
-            html.append(f'<tr><td style="border-bottom:1px solid #eee">{escape(name)}</td><td align="right" style="white-space:nowrap">{escape(value)}</td></tr>')
+            html.append(f'<tr><td style="padding:6px 10px 6px 0;overflow-wrap:anywhere">{escape(name)}</td><td align="right" style="white-space:nowrap;padding:6px 0">{escape(value)}</td></tr>')
         gross=0
         for i in o["items"]:
             v=int(i["price"])*int(i["qty"])
             gross+=v
             item(f"{i['name']} · {pack(i)} × {i['qty']} шт.",money(v))
-        item("Товары",money(gross))
-        item("Скидка и сэ́нтрики","−"+money(gross-int(o["subtotal"])))
-        item("Доставка",money(o["delivery"]) if o["delivery"] is not None else "Уточняется")
-        item("Оплачено" if o["paid"] and kind!="cancelled" else "Итого",money(total))
+        html.append('</table>')
+        badge=('<span style="display:inline-block;width:18px;height:18px;line-height:18px;'
+               'text-align:center;vertical-align:middle;border-radius:50%;background:#302637;'
+               'color:#ffda8b;font-size:13px;font-weight:bold;font-style:italic">S</span>')
+        html.append('<table cellpadding="0" cellspacing="0" style="width:100%;margin:16px 0 12px;'
+                    'border:1px solid #e8e1eb;border-radius:12px;background:#faf9fb;font-size:14px">')
+        def summary(label,value,*,symbol=False,final=False):
+            plain.append(label+(" S" if symbol else "")+" · "+value)
+            style="padding:8px 12px"
+            if final:
+                style+=";background:#eee8f5;color:#482f61;font-size:16px;font-weight:bold"
+            left=";border-radius:0 0 0 11px" if final else ""
+            right=";border-radius:0 0 11px 0" if final else ""
+            html.append(f'<tr><td style="{style}{left}">{label}{"&nbsp;"+badge if symbol else ""}</td>'
+                        f'<td align="right" style="{style}{right};white-space:nowrap">{escape(value)}</td></tr>')
+        summary("Товары",money(gross))
+        discount=gross-int(o["subtotal"])
+        if discount>0:
+            summary("Скидка и бонусы","−"+money(discount),symbol=True)
+        summary("Доставка",money(o["delivery"]) if o["delivery"] is not None else "Уточняется")
+        summary("Оплачено" if o["paid"] and kind!="cancelled" else "Итого",money(total),final=True)
         html.append("</table>")
         earned=(o.get("reward") or {}).get("earned")
         if earned and kind!="cancelled":
-            line(f"Сэ́нтрики за заказ · ≈{int(earned)}. Станут доступны через 14 дней после завершения оплаченного заказа.")
+            credit=f"Начислим за заказ {int(earned)}"
+            plain.append(credit+" S")
+            html.append(f'<p style="font-size:14px;margin:12px 0;color:#583771"><b>{credit}</b>&nbsp;{badge}</p>')
         if o.get("customer"):
-            button("Открыть заказ",SITE+"/account?tab=orders&id="+str(UUID(o["id"])))
+            button("Открыть заказ в кабинете",SITE+"/account?tab=orders&id="+str(UUID(o["id"])),account=True)
         if kind=="invoice":
             pdf=base64.b64decode(o["pdf"])
             if not pdf.startswith(b"%PDF-") or len(pdf)>5242880:
                 raise ValueError()
     if o.get("customer"):
         link=SITE+"/account?tab=profile#notifications"
-        html.append(f'<a href="{link}" style="color:#69468a">Настройки уведомлений</a>')
+        html.append(f'<a href="{link}" style="color:#69468a;font-size:13px">Настройки уведомлений</a>')
         plain.append("Настройки уведомлений "+link)
     html.append('<p style="color:#756975;font-size:13px">С заботой, команда SCENTORY</p></div></body></html>')
     msg.set_content("\n\n".join(plain))
@@ -128,7 +153,7 @@ def load(eid):
     return rows[0] if rows else None
 
 
-def relevant(o):
+def relevant(o,verified=None):
     if not o:
         return False
     kind=o["event"]
@@ -149,6 +174,8 @@ def relevant(o):
     carrier=common["shipment"](o)
     if not common["matches"](o,carrier) or (kind=="ready" and "READY_FOR_ISSUE" not in carrier["states"]):
         raise ValueError()
+    if verified is not None:
+        verified.update(carrier)
     return True
 
 
@@ -163,10 +190,11 @@ def process(eid,cfg):
     state="checking"
     try:
         o=load(eid)
-        if not relevant(o):
+        verified={}
+        if not relevant(o,verified):
             state="cancelled"
             return
-        msg=compose(o)
+        msg=compose(o,verified)
         smtp=connect(cfg)
         if load(eid)!=o:
             return

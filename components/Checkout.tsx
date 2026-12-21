@@ -1,4 +1,5 @@
 "use client";
+import { RewardHint } from "./RewardHint";
 import Channels from "./Channels";
 import { useState, useRef, useEffect } from "react";
 import { maximum,calculate } from "./points";
@@ -213,7 +214,7 @@ export function Checkout({
         </label>
         <section className="redeem">
           <strong>Сэ́нтрики · ≈{earned} за заказ</strong>
-          {account?<><small>{account} · Доступно <span className="rewardAmount">{balance}<span role="img" aria-label="сэ́нтриков" /></span></small>
+          {account?<><small>{account} · Доступно <RewardHint value={String(balance)} /></small>
           {(limit>0 || stale || spent>0) && <>
             <label>Списать от 0 до {limit} S
               <input type="number" step="1" min="0" max={limit} value={draft} onChange={e=>setDraft(e.target.value)}/>

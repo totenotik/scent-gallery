@@ -493,3 +493,9 @@ body:has(.storeBasket[open]) {
 .redeem .rewardAmount{vertical-align:middle;white-space:nowrap;gap:4px}
 .redeem .rewardAmount>span{width:15px;height:15px}
 @media(max-width:540px){.storeBasket .shopLine .lineReward{margin-left:-62px}}
+.storeBasket .lineReward button.rewardAmount,
+.storeBasket .shipping .redeem button.rewardAmount {
+  display:inline-flex;align-items:center;width:auto;min-height:26px;
+  padding:0 3px;border:0;border-radius:6px;background:transparent;
+  color:var(--plum);font:inherit;font-weight:700;cursor:help;
+}

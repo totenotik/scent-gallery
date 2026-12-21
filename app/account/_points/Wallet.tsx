@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { db } from "@/lib/orders";
+const coin = <span className="walletCoin" role="img" aria-label="сэ́нтриков" />;
 const date = (v: Date) =>
   v.toLocaleDateString("ru-RU", {
     day: "numeric",
@@ -38,20 +39,20 @@ export async function Wallet({ id, prefix }: { id?: string; prefix: string }) {
       <section className="sBalance">
         <div>
           <small>СЭ́НТРИКИ · ДОСТУПНО</small>
-          <h2>{active.toLocaleString("ru-RU")} S</h2>
-          <p>1 Сэ́нтрик = 1 ₽</p>
-          {Number(held[0]?.n)>0 && <p>В неоплаченных заказах · {held[0].n} S уже вычтено из баланса</p>}
+          <h2>{active.toLocaleString("ru-RU")} {coin}</h2>
+          <p>Сэ́нтрики — бонусы магазина. 1 Сэ́нтрик = 1 ₽.</p>
+          {Number(held[0]?.n)>0 && <p>В неоплаченных заказах · {held[0].n} {coin} уже вычтено из баланса</p>}
         </div>
         <div>
           <small>ОЖИДАЮТ НАЧИСЛЕНИЯ</small>
-          <h2>{future.toLocaleString("ru-RU")} S</h2>
+          <h2>{future.toLocaleString("ru-RU")} {coin}</h2>
           <p>Через 14 дней после завершения оплаченного заказа</p>
         </div>
       </section>
       <section className="sheet">
         <h2>Как использовать</h2>
         <p>
-          Получайте 1–2% за товары после скидок. За акционные фасовки и
+          Начисляем 1–2% от стоимости товаров после скидок, без доставки. За акционные фасовки и
           отдельные товары — 1%. Списывайте до 30% за товары. После списания
           должно остаться не менее 1 200 ₽. Доставка оплачивается отдельно.
         </p>
@@ -64,8 +65,7 @@ export async function Wallet({ id, prefix }: { id?: string; prefix: string }) {
             Ближайшее сгорание · {date(lots[0].expires)} ·{" "}
             {lots
               .filter((x) => date(x.expires) === date(lots[0].expires))
-              .reduce((n, x) => n + Number(x.remaining), 0)}{" "}
-            S
+              .reduce((n, x) => n + Number(x.remaining), 0)} {coin}
           </strong>
         )}
       </section>
@@ -84,7 +84,7 @@ export async function Wallet({ id, prefix }: { id?: string; prefix: string }) {
                   : labels.wait}
               </small>
             </Link>
-            <b>≈{o.earned} S</b>
+            <b>≈{o.earned} {coin}</b>
           </div>
         ))}
         {events.map((o) => (
@@ -95,7 +95,7 @@ export async function Wallet({ id, prefix }: { id?: string; prefix: string }) {
             </Link>
             <b>
               {Number(o.points) > 0 ? "+" : ""}
-              {o.points} S
+              {o.points} {coin}
             </b>
           </div>
         ))}

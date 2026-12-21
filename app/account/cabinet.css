@@ -592,12 +592,13 @@ body:has(.cab) {
 .cab .bankPanel small:empty { display:none }
 .cab .bankPay { display:inline-block; padding:12px 18px; border-radius:10px; background:var(--accent-cab); color:white; text-decoration:none }
 .cab .wallet{display:grid;gap:16px}
-.cab .sBalance{display:grid;grid-template-columns:1fr 1fr;gap:18px;background:linear-gradient(112deg,#302637,#573e60);padding:clamp(20px,4vw,36px);color:#fff;border-radius:20px}
-.cab .sBalance>div:first-child{background:url(/sentriki.svg) left top/36px no-repeat;padding-top:50px}
-.cab .sBalance>div+div{padding:50px 0 0 24px;border-left:1px solid #ffffff36}
-.cab .sBalance small{color:#f6d4bb;letter-spacing:.11em;font-size:11px}
-.cab .sBalance h2{color:white;font-size:clamp(26px,4vw,42px);margin:6px 0}
-.cab .sBalance p{color:#f5edf6;font-size:13px}
+.cab .sBalance{display:grid;grid-template-columns:1fr 1fr;gap:22px;background:linear-gradient(112deg,#f3edf8,#fff9f3);padding:clamp(20px,3vw,30px);color:var(--plum);border:1px solid #e6dce9;border-radius:20px}
+.cab .walletCoin{display:inline-block;width:1.04em;height:1.04em;vertical-align:-.16em;background:center/contain no-repeat url(/reward.svg)}
+.cab .sBalance>div+div{padding-left:24px;border-left:1px solid #ddcfde}
+.cab .sBalance small{color:#69468a;font-weight:700;letter-spacing:.09em;font-size:12px}
+.cab .sBalance h2{color:#302637;font-size:clamp(28px,4vw,40px);margin:7px 0;font-variant-numeric:tabular-nums}
+.cab .sBalance h2 .walletCoin{width:.8em;height:.8em;vertical-align:-.04em}
+.cab .sBalance p{color:#55495c;font-size:14px;line-height:1.5}
 .cab .wallet .sheet p,.cab .rules p{margin:12px 0;line-height:1.55}
 .cab .sEntry,.cab .ruleRow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0;border-top:1px solid var(--sand)}
 .cab .sEntry b{white-space:nowrap;color:var(--accent-cab)}
@@ -610,7 +611,7 @@ body:has(.cab) {
 .cab .rules .sEntry{flex-wrap:wrap}
 .cab .rules .sEntry input[type=number]{max-width:125px}
 .cab .rules button{position:sticky;bottom:12px}
-@media(max-width:600px){.cab .sBalance{grid-template-columns:1fr}.cab .sBalance>div+div{padding:14px 0 0;border-left:0;border-top:1px solid #ffffff36}}
+@media(max-width:600px){.cab .sBalance{grid-template-columns:1fr}.cab .sBalance>div+div{padding:18px 0 0;border-left:0;border-top:1px solid #ddcfde}}
 
 .cab .notices{scroll-margin-top:100px}
 .notices .channel,.notices form>div{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -625,3 +626,11 @@ body:has(.cab) {
 .cab .notices .maxSwitch input{width:18px;height:18px;margin:0;accent-color:var(--plum)}
 .notices details{margin-top:16px}
 .notices summary{cursor:pointer}
+@media (prefers-color-scheme:dark) {
+  .cab .sBalance{background:linear-gradient(112deg,#231f28,#49354f);border-color:#392d40}
+  .cab .sBalance>div+div{border-color:#ffffff36}
+  .cab .sBalance small{color:#ffd9b2}
+  .cab .sBalance h2{color:#fff}
+  .cab .sBalance p{color:#f5eef7}
+  .cab .sBalance .walletCoin{background-image:url(/reward-cream.svg)}
+}

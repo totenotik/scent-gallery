@@ -15,14 +15,15 @@ export function IconHints() {
       if (active && title && !active.hasAttribute("title")) active.title = title;
       active = null;
     }
-    function enter(event: PointerEvent | FocusEvent) {
-      if ("pointerType" in event && event.pointerType === "touch") return;
+    function enter(event: MouseEvent | FocusEvent) {
+      if (event.type==="pointerover" && "pointerType" in event && event.pointerType === "touch") return;
       const el = event.target instanceof Element
         ? event.target.closest<HTMLElement>("button,summary,a,select[title]") : null;
+      if (event.type==="click" && (!el?.dataset.rewardHint || el.tagName==="SUMMARY")) return;
       if (!el || el === active || (event.type === "focusin" && !el.matches(":focus-visible"))) return;
       hide();
       const logo = el.dataset.logoHint;
-      const label = logo || el.title || (el.querySelector("svg") && el.ariaLabel);
+      const label = logo || el.dataset.rewardHint || el.title || (el.querySelector("svg") && el.ariaLabel);
       if (!label) return;
       active = el;
       title = el.title;
@@ -42,13 +43,14 @@ export function IconHints() {
         }
         box.style.left = Math.max(5, Math.min(innerWidth - w - 6, left)) + "px";
         box.style.top = top + "px";
-      }, 240);
+      }, event.type==="click" ? 0 : 240);
     }
     function leave(event: PointerEvent | FocusEvent) {
       if (active && !(event.relatedTarget instanceof Node && active.contains(event.relatedTarget))) hide();
     }
     const controller = new AbortController();
     const opts = {signal: controller.signal, capture:true};
+    document.addEventListener("click", enter, opts);
     document.addEventListener("pointerover", enter, opts);
     document.addEventListener("focusin", enter, opts);
     document.addEventListener("pointerout", leave, opts);

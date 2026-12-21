@@ -1,5 +1,6 @@
 """Dedicated Scentory MAX worker. Credentials stay on the host outside the web root."""
 import re
+from datetime import datetime
 from decimal import Decimal
 from uuid import UUID
 import json
@@ -240,7 +241,18 @@ def payment(o,footer):
     return head+"\n".join(lines)+end
 
 
-def message(row,o):
+def storage_date(carrier):
+    # Keep the calendar date supplied by CDEK, without converting to the server timezone.
+    value=(carrier or {}).get("keep_free_until")
+    if not isinstance(value,str):
+        return ""
+    try:
+        return datetime.fromisoformat(value.replace("Z","+00:00")).strftime("%d.%m.%Y")
+    except ValueError:
+        return ""
+
+
+def message(row,o,carrier=None):
     event=row["event"]
     if row["number"] is None:
         return "SCENTORY · "+LABELS[event]+f"\n{SITE}/account?tab=profile#notifications"
@@ -265,10 +277,13 @@ def message(row,o):
         city,address=clean(o["city"]),clean(o["address"])
         place=address if city.casefold() in address.casefold() else ", ".join(filter(None,[city,address]))
         text="Готов к выдаче\n\nВаш заказ можно забрать в пункте выдачи СДЭК."
+        until=storage_date(carrier)
+        if until:
+            text+="\nБесплатное хранение до "+until
         if place:
             text+="\n\n📍 "+place
         if re.fullmatch("[0-9]+",track):
-            text+="\nТрек СДЭК · "+track
+            text+=f"\nТрек СДЭК · {track}\nhttps://www.cdek.ru/ru/tracking?order_id={track}"
     elif event=="done" and o["status"]=="done" and o["paid"]:
         text="Заказ завершён\n\nПолучение подтверждено. Спасибо за покупку!"
     elif event.startswith("note_") and o["status"]!="cancelled":
@@ -302,7 +317,7 @@ const auth=await call('oauth/token',{method:'POST',body:new URLSearchParams({
  grant_type:'client_credentials',client_id:env.CDEK_CLIENT_ID,client_secret:env.CDEK_CLIENT_SECRET})});
 if(!auth.access_token)throw Error();
 const {entity:e,requests}=await call('orders/'+process.argv[2],{headers:{Authorization:'Bearer '+auth.access_token}});
-console.log(JSON.stringify({uuid:e.uuid,number:e.number,track:e.cdek_number,point:e.delivery_point,
+console.log(JSON.stringify({uuid:e.uuid,number:e.number,track:e.cdek_number,point:e.delivery_point,keep_free_until:e.keep_free_until,
  invalid:e.is_deleted||requests?.some(r=>r.state==='INVALID'||r.type==='DELETE'),
  states:e.statuses?.map(s=>s.code)}));
 """
@@ -365,6 +380,8 @@ def flush(token):
                     raise ValueError("awaiting_pickup")
                 if not matches(o,carrier) or current_order(eid,uid)!=o:
                     raise ValueError("shipment_changed")
+                if row["event"]=="ready":
+                    body=message(row,o,carrier)
         except Exception as exc:
             print("MAX verification",eid,type(exc).__name__,flush=True)
             sql(f"UPDATE shop.max_events SET state='queued',retry_at=now()+interval '5 minutes' WHERE id={eid} AND state='checking'")
