@@ -39,7 +39,7 @@
 }
 .searchHit>div{flex-wrap:wrap}
 .searchHit .packStepper{padding:2px;gap:2px;border-radius:10px;min-width:88px;margin-left:auto}
-.searchHit .packStepper button{width:29px;height:32px;border-radius:8px;background:white}
+.searchHit .packStepper button{width:29px;height:32px;border-radius:8px;background:white;color:#914329}
 @media(max-width:560px){
  .searchHit .packStepper{flex:1;max-width:108px}
  .searchHit>div:has(.packStepper){align-self:stretch}
