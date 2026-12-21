@@ -9,6 +9,8 @@ import "./search-screen.css";
 export type Hit = ReturnType<typeof groupedHit>;
 const groups = [
   ["all", "Все товары", "all-480"],
+  ["oils", "Ароматические масла", "category-oils"],
+  ["bases-additives", "Основы и добавки", "category-bases"],
   ["new", "Новинки", "new"],
   ["hit", "Популярное", "popular"],
   ["winter", "Зимние", "winter"],
@@ -51,7 +53,7 @@ export default function SearchResults({
   }, [query, hits]);
   const data = !query && hits ? {query,items:hits,failed:false} : result?.query === query ? result : null;
   const items =
-    data?.items.filter((x) => group === "all" || x.groups.includes(group)) ||
+    data?.items.filter((x) => group === "all" || (group === "oils" ? !x.groups.includes("bases-additives") : x.groups.includes(group))) ||
     [];
   return (
     <>
@@ -70,7 +72,7 @@ export default function SearchResults({
           </button>
         ))}
       </div>
-      <div className="findGroups" role="group" aria-label="Подборки">
+      <div className="findGroups" role="group" aria-label="Категории и подборки">
         {groups.map(([id, label, image]) => (
           <button
             key={id}
@@ -90,7 +92,7 @@ export default function SearchResults({
         ))}
       </div>
       <div className="findHeading">
-        <h2>{query ? "Результаты поиска" : "Ароматические масла"}</h2>
+        <h2>{query ? "Результаты поиска" : groups.find(([id]) => id === group)?.[1]}</h2>
         <span role="status">
           {!data
             ? "Ищем…"

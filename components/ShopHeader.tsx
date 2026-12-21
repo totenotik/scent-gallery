@@ -70,7 +70,7 @@ export function ShopHeader({
   return (
     <div className="shop stickyNav">
       <header className={staff ? "staffHeader" : undefined}>
-        <Link title="СЭ́НТОРИ" className="word" href="/">
+        <Link data-logo-hint="СЭ́НТОРИ" className="word" href="/">
           {photo(logo, "SCENTORY", true)}
         </Link>
         <nav>

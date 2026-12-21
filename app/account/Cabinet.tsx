@@ -1,3 +1,4 @@
+import Notifications from "./_max/Notifications";
 import {Wallet} from "./_points/Wallet";
 import type {Reward} from "@/components/points";
 import { packLabel } from "@/components/packLabel";
@@ -648,6 +649,7 @@ export default async function Cabinet({
             </form>
           </section>
         )}
+        {tab==="profile" && user && !preview && !editing && <Notifications id={user.id} notice={q.notice}/>}
       </section>
     </main>
   );

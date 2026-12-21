@@ -66,7 +66,7 @@ export async function PublicStore({
         <div className="footInside">
           <div className="footGrid">
             <div>
-              <Link href="/" title="СЭ́НТОРИ" className="footWord">
+              <Link href="/" data-logo-hint="СЭ́НТОРИ" className="footWord">
                 {photo(data.banners.header, "SCENTORY")}
               </Link>
               <p>Поставщик ароматических масел</p>
