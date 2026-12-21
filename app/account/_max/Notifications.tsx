@@ -40,7 +40,7 @@ export default async function Notifications({id, notice}:{id:string;notice:unkno
     {message && <p role="status">{message}</p>}
     {!state?.online && <p>Бот временно недоступен. Заказы и баллы можно посмотреть в кабинете.</p>}
     {linked ? <form action={update}>
-      <p>Статусы заказов, оплата и операции с сэ́нтриками.</p>
+      <p>Ссылка на оплату, подтверждение оплаты с треком СДЭК и готовность к выдаче. Отдельно — отмены и сэ́нтрики.</p>
       <div>
         <button name="action" value={state.enabled?"pause":"resume"} disabled={!state.enabled&&!state.online}>{state.enabled?"Приостановить":"Включить уведомления"}</button>
         {state.enabled && <button name="action" value="test" disabled={!state.online}>Отправить тест</button>}
@@ -53,7 +53,7 @@ export default async function Notifications({id, notice}:{id:string;notice:unkno
         <input aria-label="Код из MAX" name="code" placeholder="Код из MAX" maxLength={12} minLength={12} autoComplete="one-time-code" required/>
         <button name="action" value="link">Подключить MAX</button>
       </div>
-      <p>Подключая MAX, вы соглашаетесь получать в этом чате номера и статусы заказов, уведомления об оплате и движении баллов. Отключить их можно в профиле в любой момент.</p>
+      <p>Подключая MAX, вы соглашаетесь получать в этом чате состав и стоимость заказов, ссылки на оплату, статусы, трек СДЭК, адрес пункта выдачи и уведомления о баллах. Отключить их можно в профиле в любой момент.</p>
     </form>}
   </section>;
 }
