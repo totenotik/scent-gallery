@@ -91,6 +91,7 @@ export function CatalogGrid({
   sortRows,
   brandLogo,
   collectionTiles,
+  brandBanner,
   materials = false,
 }: {
   children: ReactNode;
@@ -99,6 +100,7 @@ export function CatalogGrid({
   facets: Row[];
   materials?: boolean;
   brandLogo?: ReactNode;
+  brandBanner?: ReactNode;
   collectionTiles?: ReactNode;
   sortRows: {name:string;prices:number[];skus:string[];keywords?:string}[];
 }) {
@@ -186,7 +188,7 @@ export function CatalogGrid({
       return 0;
     }).map(({child})=>child);
   const banners = selected.group.filter(id => Object.hasOwn(tags, id));
-  if (!banners.length && collectionTiles && params.catalog === "1") banners.push("all");
+  if (!banners.length && brandBanner && params.catalog === "1") banners.push("all");
   const reset = () => {
     change(parse({}));
     find({});
@@ -199,13 +201,13 @@ export function CatalogGrid({
           {banners.map(id => (
             <div className="collectionHero" key={id} data-collection={id}>
               <span aria-hidden style={{backgroundImage: "url(/collections/" + (id === "hit" ? "popular" : id) + "-bg.webp)"}} />
+              {brandLogo && <div className="collectionLogo">{brandLogo}</div>}
               <strong>{id === "all" ? "Все ароматические масла" : id === "new" ? "Новинки" : tags[id]}</strong>
             </div>
           ))}
         </section>
-      ) : collectionTiles}
+      ) : collectionTiles || brandBanner}
       <div className="filterBar">
-        {brandLogo && <h1 className="filterBrand">{brandLogo}</h1>}
         <div className="quickFind">
           <Search size={18} aria-hidden />
           <input type="search" aria-label="Быстрый поиск в каталоге"

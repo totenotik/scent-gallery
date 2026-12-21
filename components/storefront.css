@@ -498,12 +498,6 @@ html:has(.stickyNav){scroll-padding-top:145px}
 .filters details:first-child label{font-size:12px;gap:5px}
 .filters label .termInitial{display:grid;place-items:center;background:var(--sand)}
 .filterBar{position:relative}
-.filterBrand{width:clamp(170px,18vw,220px);position:absolute;left:50%;transform:translateX(-50%);text-align:center;font-size:18px}
-.filterBrand img{height:58px;object-fit:contain}
-@media(max-width:1100px){
- .filterBrand{position:static;transform:none;flex-basis:100%}
- .filterBrand img{height:46px;max-width:180px;margin:auto}
-}
 .catalogArea .collectionTiles{width:100%}
 .collectionHeroes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:12px;margin:0 0 22px}
 .collectionHero{
@@ -605,8 +599,6 @@ html:has(.stickyNav){scroll-padding-top:145px}
 @media(max-width:700px){
  .savedDrawer .basketTools .drawerCart{flex-direction:column;min-height:48px;width:calc((100vw - 12px) / 3)}
 }
-.filterBar .filterBrand{position:static;transform:none;width:auto;flex-basis:100%}
-.filterBar .filterBrand img{height:46px;max-width:180px;margin:auto}
 .filterBar{flex-wrap:wrap}
 .quickFind{display:flex;align-items:center;gap:10px;flex:1 1 220px;max-width:440px;padding:0 12px;height:40px;border-radius:10px;background:white;border:1px solid var(--sand);color:#766977;margin-right:auto}
 .quickFind input{height:100%;color:var(--plum);font-size:14px;outline:none}
@@ -811,4 +803,15 @@ body:has(.searchScreen[open]){overflow:hidden}
   [data-view=large] .cardPacks .packOptions[data-material]:has(:nth-child(9)){
     --pack-width:calc((100% - 8px)/5)
   }
+}
+
+.brandHero{margin-bottom:20px}
+.brandHero img{display:block;width:100%;height:auto;border-radius:12px}
+.collectionLogo{
+  position:absolute;right:1.5%;top:10px;width:clamp(94px,18cqw,144px);
+  background:var(--warm);padding:4px 8px;border-radius:4px
+}
+.collectionLogo img{display:block;width:100%;height:auto;max-height:30px;object-fit:contain}
+@container(max-width:480px){
+  .collectionHero .collectionLogo{right:8px;top:8px;padding:2px 6px}
 }

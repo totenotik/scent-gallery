@@ -1,3 +1,4 @@
+import { BrandBanner } from "./BrandBanner";
 import { CatalogName } from "./FilterGrid";
 import { productPurposes } from "./Bases";
 import { BreadcrumbSchema } from "./ProductSchema";
@@ -27,6 +28,7 @@ export default async function Storefront({
   const filtered = Boolean(
     q || params.catalog === "1" || params.note || params.brand || params.group || params.season,
   );
+  const overview = brand && params.collections === "1";
   const allCatalog = params.catalog === "1" && !q && !brand;
   const crumbs: [string, string][] = [["Главная", "/"], ["Каталог", "/?catalog=1"]];
   if (allCatalog) {
@@ -38,14 +40,15 @@ export default async function Storefront({
     <PublicStore q={q} active="catalog">
       <main className="shop">
         {!brand && filtered && !q && <BreadcrumbSchema links={crumbs} />}
-        {brand && !filtered && <link rel="preload" as="image" href="/collections/all-bg.webp" media="not all and (max-width: 1560px) and (min-width: 741px) and (max-resolution: 1dppx)" fetchPriority="high" />}
+        {overview && !filtered && <link rel="preload" as="image" href="/collections/all-bg.webp" media="not all and (max-width: 1560px) and (min-width: 741px) and (max-resolution: 1dppx)" fetchPriority="high" />}
+        {brand && !q && <h1 className="sr-only">{overview ? "Коллекции CandleScience" : page.name}</h1>}
         {(brand || filtered) && (
           <nav className="crumbs" aria-label="Хлебные крошки">
             <Link href="/">Главная</Link>
             {(brand || q || allCatalog) && (
               <Link href="/?catalog=1">Каталог</Link>
             )}
-            <span aria-current="page">{brand ? "CandleScience" : q ? "Поиск по каталогу" : allCatalog ? <CatalogName /> : "Каталог"}</span>
+            <span aria-current="page">{overview ? "Коллекции CandleScience" : brand ? "CandleScience" : q ? "Поиск по каталогу" : allCatalog ? <CatalogName /> : "Каталог"}</span>
           </nav>
         )}
         {!brand && !filtered && (
@@ -73,6 +76,7 @@ export default async function Storefront({
             key={JSON.stringify([
               allCatalog,
               view,
+              params.collections,
               params.category,
               params.purpose,
               params.group,
@@ -83,8 +87,13 @@ export default async function Storefront({
               params.note,
               q,
             ])}
-            collectionTiles={brand && !q && !params.note && <Collections />}
-            brandLogo={brand && photo(banners.logo, page.name)}
+            collectionTiles={overview && <Collections />}
+            brandLogo={banners.logo && photo(banners.logo, "CandleScience")}
+            brandBanner={brand && page.cover && !q && !params.note && (
+              <div className="brandHero">
+                <BrandBanner cover={page.cover} />
+              </div>
+            )}
             initial={view}
             params={params}
             sortRows={matches.map(p=>({
@@ -112,13 +121,6 @@ export default async function Storefront({
         )}
         {brand && (
           <div className="brandIntro" data-brand-banner>
-            {page.cover &&
-              photo(
-                page.cover,
-                "Канистры ароматических масел CandleScience на столе",
-                false,
-                true,
-              )}
             <p>{page.description}</p>
           </div>
         )}

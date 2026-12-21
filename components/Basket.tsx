@@ -19,6 +19,19 @@ const Checkout = dynamic(() => import("./Checkout").then(module => module.Checko
   loading: () => <p role="status">Загружаем форму…</p>
 });
 
+function EmptyDrawer({ saved = false }: { saved?: boolean }) {
+  return (
+    <div className="emptyDrawer">
+      <span aria-hidden>{saved ? <Heart /> : <ScentoryBasket />}</span>
+      <strong>{saved ? "В избранном пока нет товаров." : "Корзина пока пуста"}</strong>
+      <Link href="/?catalog=1" prefetch={false}
+        onClick={e => e.currentTarget.closest("dialog")?.close()}>
+        Перейти в каталог
+      </Link>
+    </div>
+  );
+}
+
 function ScentoryBasket({ size = 24 }: { size?: number }) {
   return (
     <svg
@@ -333,7 +346,7 @@ export function Basket({
             <button onClick={()=>addSaved(favorites)}>Все товары в корзину</button>
             <button onClick={()=>{writeFavorites({});setWanted({});report("");}}>Очистить избранное</button>
           </div>
-        </> : <p>Здесь появятся ароматы, которые вы отметите сердечком.</p>}
+        </> : <EmptyDrawer saved />}
         </>}
       </dialog>
       <dialog ref={dialog} onClose={()=>{scheduleClear(undefined);setOpened(false)}} className="storeBasket orderDrawer" aria-label="Корзина">
@@ -343,7 +356,7 @@ export function Basket({
           <button title="Закрыть" aria-label="Закрыть" onClick={()=>dialog.current?.close()}><X/></button>
         </div>
         {feedback && <div role="status" className="drawerMessage">{feedback}</div>}
-        {receipt?<section className="orderGoal"><h3>Заявка №{receipt.number} принята</h3><p>Менеджер проверит наличие и свяжется с вами. Сейчас оплачивать не нужно.</p>{receipt.account&&<Link href="/account?tab=orders">Мои заказы →</Link>}</section>:!total&&<p>Корзина пока пуста</p>}
+        {receipt?<section className="orderGoal"><h3>Заявка №{receipt.number} принята</h3><p>Менеджер проверит наличие и свяжется с вами. Сейчас оплачивать не нужно.</p>{receipt.account&&<Link href="/account?tab=orders">Мои заказы →</Link>}</section>:!total&&<EmptyDrawer />}
         {lines.map(p=>renderLine(p))}
         {!!total && <div className="drawerButtons">
           {clearing ? <button type="button" className="undoClear" onClick={()=>scheduleClear(undefined)}>
@@ -458,7 +471,7 @@ export function BasketButton() {
         {cart.favorites.length > 0 && <span key={cart.favorites.length} className="toolCount">{cart.favorites.length}</span>}
       </button>
       <CartButton total={cart.total} sum={cart.sum} open={cart.open}/>
-      <AccountLink mobile/>
+      <AccountLink />
     </div>
   ) : null;
 }

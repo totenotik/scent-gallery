@@ -1,3 +1,4 @@
+import { BrandBanner } from "@/components/BrandBanner";
 import Image from "next/image";
 import { redirect } from "next/navigation";
 import { owner, read } from "@/lib/store";
@@ -63,8 +64,8 @@ export default async function Banners({
             <input type="hidden" name="slot" value={key} />
             <input type="hidden" name="revision" value={d.revision} />
             <label className="block font-semibold">
-              {label}
-              {id && (
+              {key === "brand" ? "CandleScience · Главный баннер" : label}
+              {key === "brand" ? <BrandBanner cover={id} /> : id && (
                 <Image
                   width={720}
                   height={240}
