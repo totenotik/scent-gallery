@@ -58,14 +58,21 @@ export default async function Storefront({
         )}
         {!brand && !filtered && (
             <h1 className="hero">
-              <a href="/candlescience">
-                {photo(
-                  page.cover,
-                  "Мир ароматических масел · CandleScience · США — В каталог",
-                  true,
-                  true,
-                )}
-              </a>
+              {page.cover === "5bb1b0f3-122a-443c-9a8b-c660f3c2f428" ? (
+                <>
+                  {photo(page.cover, "Мир ароматических масел · CandleScience · США", true, true)}
+                  <a className="heroAction" href="/candlescience" aria-label="В каталог" />
+                </>
+              ) : (
+                <a href="/candlescience">
+                  {photo(
+                    page.cover,
+                    "Мир ароматических масел · CandleScience · США — В каталог",
+                    true,
+                    true,
+                  )}
+                </a>
+              )}
             </h1>
         )}
         {q && (
