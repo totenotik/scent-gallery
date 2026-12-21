@@ -353,3 +353,25 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
+
+.oil .reviewTopics {
+  font-size: 13px;
+  color: #61565b;
+  line-height: 1.4;
+}
+.oil .reviewTopics h2 { margin-bottom: 5px; color: var(--ink, #302637); }
+.reviewTopics a { color: #813e28; text-decoration: underline; text-underline-offset: 3px; }
+.reviewTopics ul { margin: 20px 0 16px; padding: 0; display: grid; gap: 14px; }
+.reviewTopics li {
+  display: grid;
+  grid-template-columns: 19px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px 10px;
+  color: #302637;
+  font-size: 14px;
+}
+.reviewTopics li svg { color: #ae4d2d; }
+.reviewTopics strong { font-variant-numeric: tabular-nums; }
+.reviewTopics li div { grid-column: 2 / -1; height: 5px; background: #eee9f2; border-radius: 6px; }
+.reviewTopics li i { display: block; height: 100%; background: #70498a; border-radius: inherit; }
+.oil .reviewTopics small { display: block; font-size: 12px; }
