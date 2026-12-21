@@ -21,10 +21,12 @@ export function IconHints() {
         ? event.target.closest<HTMLElement>("button,summary,a,select[title]") : null;
       if (!el || el === active || (event.type === "focusin" && !el.matches(":focus-visible"))) return;
       hide();
-      const label = el.title || (el.querySelector("svg") && el.ariaLabel);
+      const logo = el.dataset.logoHint;
+      const label = logo || el.title || (el.querySelector("svg") && el.ariaLabel);
       if (!label) return;
       active = el;
       title = el.title;
+      box.classList.toggle("logoHint", !!logo);
       box.textContent = label;
       if (title && (el.ariaLabel || el.textContent?.trim())) el.removeAttribute("title");
       timer = window.setTimeout(() => {
@@ -33,7 +35,8 @@ export function IconHints() {
         box.showPopover();
         const w = box.offsetWidth, h = box.offsetHeight;
         let left = r.left + (r.width - w) / 2, top = r.top - h - 7;
-        if (top < 5) {
+        if (logo && r.bottom + 6 + h <= innerHeight) top = r.bottom + 6;
+        else if (top < 5) {
           left = r.left >= w + 12 ? r.left - w - 8 : r.right + 8;
           top = Math.max(5, r.top + (r.height - h) / 2);
         }

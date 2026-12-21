@@ -211,9 +211,8 @@ export function Checkout({
           </span>
         </label>
         <section className="redeem">
-          <strong>Сэ́нтрики · ≈{earned} S за заказ</strong>
+          <strong>Сэ́нтрики · ≈{earned} за заказ</strong>
           {account?<><small>{account} · Доступно {balance} S</small>
-          <small>До 30% за товары. После списания — от 1 200 ₽.</small>
           {(limit>0 || stale || spent>0) && <>
             <label>Списать от 0 до {limit} S
               <input type="number" step="1" min="0" max={limit} value={draft} onChange={e=>setDraft(e.target.value)}/>
@@ -224,8 +223,7 @@ export function Checkout({
           </>}
           {unapplied && !stale && <small role="alert">Нажмите «Списать» или «Сбросить», чтобы продолжить.</small>}
           {stale && <small role="alert">Корзина или баланс изменились. Подтвердите сумму заново или сбросьте её.</small>}
-          <b>{spent?"Скидка −"+spent+" ₽":"Бонусы не применены"}</b>
-          <small>Баллы станут доступны через 14 дней после завершения оплаченного заказа.</small></>:<Link href="/account">Войдите до оформления, чтобы получить баллы</Link>}
+          {spent>0 && <b>Скидка −{spent} ₽</b>}</>:<Link href="/account">Войдите до оформления, чтобы получить баллы</Link>}
         </section>
         <div className="orderAmount">
           Доставка <span>Уточняется</span>

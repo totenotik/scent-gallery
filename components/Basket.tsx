@@ -10,7 +10,7 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
-import { Heart, Share2, Plus, Minus, X, Copy, Trash2 } from "lucide-react";
+import { ChevronDown, Heart, Share2, Plus, Minus, X, Copy, Trash2 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import dynamic from "next/dynamic";
@@ -18,6 +18,12 @@ const Checkout = dynamic(() => import("./Checkout").then(module => module.Checko
   ssr: false,
   loading: () => <p role="status">Загружаем форму…</p>
 });
+
+function RewardAmount({amount}:{amount:number}) {
+  return <span className="rewardAmount">≈{amount}
+    <span aria-label="сэ́нтриков" role="img"/>
+  </span>;
+}
 
 function EmptyDrawer({ saved = false }: { saved?: boolean }) {
   return (
@@ -311,7 +317,7 @@ export function Basket({
           : <button title="Скопировать ссылку" aria-label="Скопировать ссылку" onClick={()=>copyList([p],qty)}><Copy/></button>}
         </div>
       </div>
-      {!favorite && p.rate>0 && <small className="lineReward">≈{Math.ceil(p.price*n*p.rate/1000000)} S · {p.rate/100}% до списания</small>}
+      {!favorite && p.rate>0 && <small className="lineReward"><RewardAmount amount={Math.ceil(p.price*n*p.rate/1000000)} /></small>}
       {n>max && <small>Недостаточно товара в наличии</small>}
     </article>
   }
@@ -626,7 +632,7 @@ export function PackActions({ id, size, price }: { id: string; size: string; pri
       {status && <span role="status">{status}</span>}
       </div>}
       {pack && pack.rate>0 && price>0 && <details className="earnStrip">
-        <summary><i aria-hidden="true"/><strong>Начислим ≈{Math.ceil(price*amount*pack.rate/1000000)} S</strong><span>СЭ́НТРИКИ</span><b>{pack.rate/100}%</b></summary>
+        <summary>Начислим <RewardAmount amount={Math.ceil(price*amount*pack.rate/1000000)} /><b>{pack.rate/100}%</b><ChevronDown size={16} aria-hidden /></summary>
         <p>1 Сэ́нтрик = 1 ₽. Начисляем 1–2% за товары после скидок, без доставки. На акции и отдельные товары — 1%. Баллы доступны через 14 дней после завершения оплаченного заказа и действуют 180 дней.</p>
         <Link href="/account?tab=bonuses">Бонусная система в личном кабинете →</Link>
       </details>}
