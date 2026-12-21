@@ -41,3 +41,8 @@ print("EMAIL totals and storage OK")
 for event in ("payment","ready","paid_track"):
     content=m["compose"](dict(order,event=event,paid=event!="payment",status="ready" if event=="ready" else "packing")).get_body(("html",)).get_content()
     assert content.index("background:#69468a") < content.index("background:#ad4e30") < content.index("Открыть заказ в кабинете")
+table=m["compose"](dict(ready,items=order["items"]*2)).get_body(("html",)).get_content().split("</table>")[0]
+assert table.count("<tr>")==2 and table.count("border:1px solid #e7dfe7")==5
+assert table.count('align="right"')==2
+assert "Итого: 2 010 ₽" in m["compose"](dict(order,event="payment",paid=False,status="packing")).get_body(("plain",)).get_content()
+assert "Оплачено: 2 010 ₽" in mail.get_body(("plain",)).get_content()

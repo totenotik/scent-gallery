@@ -80,15 +80,17 @@ def compose(o,carrier=None):
                 if not common["payment"](o,""):
                     raise ValueError()
                 button("Оплатить заказ",o["bank"]["url"])
-        html.append('<h2 style="font-size:18px">Состав заказа</h2><table style="width:100%;font-size:14px;border-collapse:collapse" cellpadding="0">')
-        def item(name,value):
-            plain.append(name+" · "+value)
-            html.append(f'<tr><td style="padding:6px 10px 6px 0;overflow-wrap:anywhere">{escape(name)}</td><td align="right" style="white-space:nowrap;padding:6px 0">{escape(value)}</td></tr>')
+        html.append('<h2 style="font-size:18px">Состав заказа</h2><table style="width:100%;font-size:14px;line-height:1.45;border-collapse:collapse;border:1px solid #e7dfe7" cellpadding="0" cellspacing="0">')
+        def item(name,quantity,value):
+            plain.append(name+" · "+quantity+" · "+value)
+            cell="padding:10px;border:1px solid #e7dfe7;vertical-align:middle"
+            html.append(f'<tr><td style="{cell};overflow-wrap:anywhere">{escape(name)} <span style="display:block;color:#635869;font-size:13px;margin-top:3px">{escape(quantity)}</span></td>'
+                        f'<td align="right" style="{cell};width:1%;white-space:nowrap">{escape(value)}</td></tr>')
         gross=0
         for i in o["items"]:
             v=int(i["price"])*int(i["qty"])
             gross+=v
-            item(f"{i['name']} · {pack(i)} × {i['qty']} шт.",money(v))
+            item(i["name"],f"{pack(i)} × {i['qty']} шт.",money(v))
         html.append('</table>')
         badge=('<span style="display:inline-block;width:18px;height:18px;line-height:18px;'
                'text-align:center;vertical-align:middle;border-radius:50%;background:#302637;'
@@ -96,7 +98,7 @@ def compose(o,carrier=None):
         html.append('<table cellpadding="0" cellspacing="0" style="width:100%;margin:16px 0 12px;'
                     'border:1px solid #e8e1eb;border-radius:12px;background:#faf9fb;font-size:14px">')
         def summary(label,value,*,symbol=False,final=False):
-            plain.append(label+(" S" if symbol else "")+" · "+value)
+            plain.append(label+(" S" if symbol else "")+(" " if label.endswith(":") else " · ")+value)
             style="padding:8px 12px"
             if final:
                 style+=";background:#eee8f5;color:#482f61;font-size:16px;font-weight:bold"
@@ -109,7 +111,7 @@ def compose(o,carrier=None):
         if discount>0:
             summary("Скидка и бонусы","−"+money(discount),symbol=True)
         summary("Доставка",money(o["delivery"]) if o["delivery"] is not None else "Уточняется")
-        summary("Оплачено" if o["paid"] and kind!="cancelled" else "Итого",money(total),final=True)
+        summary("Оплачено:" if o["paid"] and kind!="cancelled" else "Итого:",money(total),final=True)
         html.append("</table>")
         earned=(o.get("reward") or {}).get("earned")
         if earned and kind!="cancelled":
