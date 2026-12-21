@@ -8,10 +8,12 @@ export async function PublicStore({
   children,
   active,
   privatePage = false,
+  staff = false,
   q,
 }: {
   children: React.ReactNode;
   privatePage?: boolean;
+  staff?: boolean;
   active?: string;
   q?: string;
 }) {
@@ -32,13 +34,13 @@ export async function PublicStore({
     );
   return (
     <Basket packs={packs} mapKey={process.env.CDEK_ENABLED === "true" ? process.env.YANDEX_MAPS_BROWSER_KEY : undefined}>
-      {!privatePage && <noscript><div>
+      {!privatePage && !staff && <noscript><div>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="https://mc.yandex.ru/watch/115225822" style={{position:"absolute",left:"-9999px"}} alt="" />
       </div></noscript>}
-      <ShopHeader logo={data.banners.header} active={active} q={q} />
+      <ShopHeader staff={staff} logo={data.banners.header} active={active} q={q} />
       {children}
-      <footer className="storeFoot">
+      {!staff && <footer className="storeFoot">
         <div className="footInside">
           <div className="footGrid">
             <div>
@@ -78,7 +80,7 @@ export async function PublicStore({
             </p>
           </div>
         </div>
-      </footer>
+      </footer>}
     </Basket>
   );
 }

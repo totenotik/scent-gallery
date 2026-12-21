@@ -455,3 +455,22 @@ body:has(.storeBasket[open]) {
   }
 }
 @container (max-width: 150px){.cardPacks .packSelect{font-size:12px;padding-inline:2px}}
+
+@media(min-width:701px){
+  .stickyNav header > .basketTools a.profileLink{display:flex;order:-1;align-items:center}
+}
+.orderDrawer .emptyDrawer{
+  display:grid;justify-items:center;gap:18px;text-align:center;
+  padding:clamp(48px,12vh,128px) 12px;color:var(--plum);font-size:18px
+}
+.emptyDrawer > span{
+  display:grid;place-items:center;width:68px;height:68px;border-radius:50%;
+  color:#69468a;background:#f3eef7;border:1px solid #e6deeb
+}
+.emptyDrawer > span svg{width:30px;height:30px}
+.storeBasket .emptyDrawer a{
+  display:inline-flex;align-items:center;justify-content:center;min-height:44px;
+  padding:12px 24px;border-radius:10px;color:white;background:#69468a;
+  font-size:15px;font-weight:700;text-decoration:none
+}
+.storeBasket .emptyDrawer a:hover{background:#583872}

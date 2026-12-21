@@ -8,7 +8,7 @@ const AccountMenu = dynamic(() => import("./AccountMenu"), { ssr: false });
 const LoginDialog = dynamic(() => import("@/app/account/LoginDialog"), {
   ssr: false,
 });
-export function AccountLink({ mobile = false }: { mobile?: boolean }) {
+export function AccountLink() {
   const [open, setOpen] = useState(false);
   const [menu, setMenu] = useState<{
     client: boolean;
@@ -26,8 +26,8 @@ export function AccountLink({ mobile = false }: { mobile?: boolean }) {
         aria-busy={busy}
         aria-haspopup="dialog"
         aria-expanded={!!menu || open}
-        className={mobile ? "mobileText" : "profileLink"}
-        aria-label={mobile ? "Кабинет" : "Личный кабинет"}
+        className="mobileText profileLink"
+        aria-label="Личный кабинет"
         onClick={async (e) => {
           if (
             e.ctrlKey ||
@@ -56,7 +56,7 @@ export function AccountLink({ mobile = false }: { mobile?: boolean }) {
         }}
       >
         <UserRound />
-        {mobile && "Кабинет"}
+        <span className="mobileText">Кабинет</span>
       </Link>
       {menu && <AccountMenu {...menu} close={() => setMenu(undefined)} />}
       {open && (

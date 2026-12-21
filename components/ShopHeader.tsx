@@ -1,7 +1,6 @@
 import { catalog } from "@/lib/store";
 import { groupedHit } from "./searchHit";
 import { winterId } from "./ScentSeasons";
-import {AccountLink} from "./AccountLink";
 import { ShopMenu } from "./ShopMenu";
 import { bases } from "./Bases";
 import { BasketButton } from "./Basket";
@@ -56,10 +55,12 @@ function CollectionIcon({ id }: { id: keyof typeof symbols }) {
 export function ShopHeader({
   logo,
   q = "",
+  staff,
   active,
 }: {
   logo?: string;
   q?: string;
+  staff?: boolean;
   active?: string;
 }) {
   const { products, sections } = catalog();
@@ -68,7 +69,7 @@ export function ShopHeader({
   const hits = visible.length <= 24 ? visible.map(p => groupedHit(p, winter)) : undefined;
   return (
     <div className="shop stickyNav">
-      <header>
+      <header className={staff ? "staffHeader" : undefined}>
         <Link className="word" href="/">
           {photo(logo, "SCENTORY", true)}
         </Link>
@@ -88,9 +89,7 @@ export function ShopHeader({
               </details>
               <details name="catalog-section">
                 <summary><Layers aria-hidden />Коллекции</summary>
-                {collections.map(([key, label, href]) => (
-                  <a key={key} href={href}><CollectionIcon id={key}/>{label}</a>
-                ))}
+                <CollectionLinks />
               </details>
               <a href="/paydelivery"><Truck aria-hidden />Оплата и доставка</a>
             </aside>
@@ -105,11 +104,7 @@ export function ShopHeader({
           <ShopMenu>
             <summary>Коллекции<ChevronDown className="navCaret" aria-hidden /></summary>
             <aside>
-              {collections.slice(1).map(([k, title, href]) => (
-                <a key={k} href={k === "new" || k === "popular" ? href : "/candlescience" + href.slice(1)}>
-                  <CollectionIcon id={k}/>{title}
-                </a>
-              ))}
+              <CollectionLinks />
             </aside>
           </ShopMenu>
           <Link href={bases.path} className={active === bases.id ? "current" : undefined}>
@@ -117,9 +112,19 @@ export function ShopHeader({
           </Link>
         </nav>
         <SearchMenu key={q} initial={q} hits={hits} />
-        <AccountLink/>
         <BasketButton />
       </header>
     </div>
   );
+}
+
+function CollectionLinks() {
+  return <>
+    <a href="/candlescience?collections=1"><Layers aria-hidden />Все коллекции</a>
+    {collections.map(([key, title, href]) => (
+      <a key={key} href={"/candlescience" + href.slice(1)}>
+        <CollectionIcon id={key}/>{title}
+      </a>
+    ))}
+  </>;
 }
