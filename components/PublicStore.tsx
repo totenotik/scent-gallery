@@ -7,6 +7,25 @@ import { Basket } from "./Basket";
 import "./public-store.css";
 
 import { ShopHeader, photo } from "./ShopHeader";
+// Keep the catalog available during database outages. The isolated deploy
+// probe has a three-second deadline. Checkout still requires verified rules.
+async function storefrontPolicy() {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      policy(),
+      new Promise<never>((_, reject) => {
+        timer = setTimeout(() => reject(new Error("Policy timeout")), 1200);
+      }),
+    ]);
+  } catch {
+    console.error("Ставки бонусной программы недоступны");
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 export async function PublicStore({
   children,
   active,
@@ -20,12 +39,7 @@ export async function PublicStore({
   active?: string;
   q?: string;
 }) {
-  const [data,config] = await Promise.all([catalog(),policy().catch(() => {
-    // The deployment probe runs without a network. Keep the catalog readable,
-    // but do not estimate rewards or allow checkout with unknown rules.
-    console.error("Ставки бонусной программы недоступны");
-    return null;
-  })]);
+  const [data,config] = await Promise.all([catalog(),storefrontPolicy()]);
   const packs = data.products
     .filter((p) => p.visible)
     .flatMap((p) =>
