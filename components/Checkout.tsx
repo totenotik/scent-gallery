@@ -1,4 +1,5 @@
 "use client";
+import Channels from "./Channels";
 import { useState, useRef, useEffect } from "react";
 import { maximum,calculate } from "./points";
 import { placeOrder } from "@/app/account/actions";
@@ -232,6 +233,7 @@ export function Checkout({
           <strong>Итого за товары</strong>
           {spent?<strong>{(gross/100-spent).toLocaleString("ru-RU")} ₽</strong>:total}
         </div>
+        <Channels mode="cart" open={opened}/>
         <button
           type="submit"
           disabled={!eligible || busy || stale || unapplied}

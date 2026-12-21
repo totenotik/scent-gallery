@@ -134,6 +134,7 @@ export async function saveProfile(form: FormData) {
 import { calculate,maximum,termsFor } from "@/components/points";
 import { policy } from "./_points/data";
 const request = profile.extend({
+  guestMail:z.enum(["yes","no"]).optional(),
   spent:z.int().nonnegative().max(1000000000).default(0),
   rule:z.string().optional(),
   email,
@@ -235,7 +236,7 @@ export async function placeOrder(input: unknown) {
   if(spent>maximum(subtotal,spent))return {error:"Проверьте лимит списания."};
   const calculated=calculate(items,spent);
   const snapshot=items.map((item,i)=>({...item,...calculated[i],line_id:crypto.randomUUID()}));
-  const reward={spent,earned:user?calculated.reduce((n,x)=>n+x.earn,0):0,version:rules.version,fingerprint};
+  const reward={mail:!!user||result.data.guestMail!=="no",spent,earned:user?calculated.reduce((n,x)=>n+x.earn,0):0,version:rules.version,fingerprint};
   let pickup = null;
   if (result.data.pointCode) {
     const key =
@@ -282,8 +283,9 @@ export async function changeOrder(form: FormData) {
     : null;
   const updated =
     await db()`update shop.orders set status=${status},tracking=${tracking},delivery=${cost},
-    paid=case when (to_jsonb(orders)->'tochka'->>'state')='paid' then paid else ${!!paid} end,
+    paid=case when exists(select from shop.invoices where purchase=orders.id) then paid when (to_jsonb(orders)->'tochka'->>'state')='paid' then paid else ${!!paid} end,
     version=version+1 where id=${id} and version=${version}
+    and (not exists(select from shop.invoices where purchase=orders.id) or delivery=${cost})
     and (reward is null or ((status not in ('done','cancelled') or status=${status})
     and (${status}<>'done' or paid) and (${status}<>'cancelled' or not paid) and not ${!!paid}))
     and (coalesce(to_jsonb(orders)->'tochka'->>'state','expired')='expired'

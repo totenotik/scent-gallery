@@ -1,4 +1,5 @@
 "use client";
+import Channels from "./Channels";
 import { packLabel } from "./packLabel";
 import { PackSelect } from "./PackSelect";
 import {AccountLink} from "./AccountLink";
@@ -364,7 +365,7 @@ export function Basket({
           <button title="Закрыть" aria-label="Закрыть" onClick={()=>dialog.current?.close()}><X/></button>
         </div>
         {feedback && <div role="status" className="drawerMessage">{feedback}</div>}
-        {receipt?<section className="orderGoal"><h3>Заявка №{receipt.number} принята</h3><p>Менеджер проверит наличие и свяжется с вами. Сейчас оплачивать не нужно.</p>{receipt.account&&<Link href="/account?tab=orders">Мои заказы →</Link>}</section>:!total&&<EmptyDrawer />}
+        {receipt?<section className="orderGoal"><h3>Заявка №{receipt.number} принята</h3><p>Менеджер проверит наличие и свяжется с вами. Сейчас оплачивать не нужно.</p><Channels mode="receipt" open={opened}/>{receipt.account&&<Link href="/account?tab=orders">Мои заказы →</Link>}</section>:!total&&<EmptyDrawer />}
         {lines.map(p=>renderLine(p))}
         {!!total && <div className="drawerButtons">
           {clearing ? <button type="button" className="undoClear" onClick={()=>scheduleClear(undefined)}>

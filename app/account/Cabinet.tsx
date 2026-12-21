@@ -1,3 +1,6 @@
+import Channels from "@/components/Channels";
+import { settings } from "./_mail/settings";
+import Invoice from "./_mail/Invoice";
 import Messages, { Failures } from "./_max/Messages";
 import Notifications from "./_max/Notifications";
 import {Wallet} from "./_points/Wallet";
@@ -42,6 +45,7 @@ const rub = (price: number) => (price / 100).toLocaleString("ru-RU") + " ₽";
 const errors: Record<string, string> = {
   review: "Проверьте операцию в Точке. Повторное выставление заблокировано до сверки.",
   rejected: "Точка отклонила запрос. Проверьте подключение, состав и данные для чека.",
+  invoice:"Проверьте PDF, стоимость доставки и номер ИМ. Обновите заказ перед повтором.",
   shipment: "Не удалось подтвердить трек. Проверьте ПВЗ и статус накладной в СДЭК.",
   missing: "Клиент с такой почтой не найден.",
   fields: "Проверьте заполнение полей.",
@@ -81,7 +85,7 @@ function RequestCard({
   detail?: boolean;
 }) {
   const bankState=o.tochka?.state;
-  const locked=!!bankState && bankState!=="expired";
+  const locked=!!o.invoice || !!bankState && bankState!=="expired";
   const paymentUrl=link(o.tochka?.url);
   const eligible=!locked && !o.paid && ["new","confirmed","packing"].includes(o.status);
   const url = base + (admin ? "?" : "&") + "id=" + o.id;
@@ -141,6 +145,7 @@ function RequestCard({
             ? timeline[current]
             : stages[o.status]}
         </b>
+        {admin&&<small>ИМ · {o.merchant_number||o.im_number||"SCENTORY-"+o.number}</small>}
         {o.tracking &&
           (/^\d+$/.test(o.tracking) ? (
             <a
@@ -279,7 +284,7 @@ function RequestCard({
             Статус
             <select name="status" defaultValue={o.status}>
               {Object.entries(stages).map(([k, v]) => (
-                <option key={k} value={k} disabled={!!o.reward && ((k==="done"&&!o.paid)||(k==="cancelled"&&locked))}>
+                <option key={k} value={k} disabled={!!o.reward && ((k==="done"&&!o.paid)||(k==="cancelled"&&locked&&(!o.invoice||o.paid)))}>
                   {v}
                 </option>
               ))}
@@ -289,7 +294,7 @@ function RequestCard({
             Трек СДЭК
             {o.shipment && (
               <small>
-                SCENTORY-{o.number} ·{" "}
+                {o.merchant_number||"SCENTORY-"+o.number} ·{" "}
                 {o.shipment === "registered"
                   ? "Трек получен"
                   : o.shipment === "review" || o.shipment === "posting"
@@ -312,6 +317,7 @@ function RequestCard({
           {bankState==="expired" && <small>Срок ссылки истёк.</small>}
         </form>
       )}
+      {detail&&<Invoice order={o} admin={admin} eligible={eligible}/>}
     </article>
   );
 }
@@ -387,7 +393,7 @@ export default async function Cabinet({
     tab === "orders" || tab === "overview"
       ? await sql<
           Order[]
-        >`select *, (select state from shop.shipments where order_id=orders.id) as shipment from shop.orders where ${scope}
+        >`select *, exists(select from shop.invoices where purchase=orders.id) as invoice,(select merchant_number from shop.shipments where order_id=orders.id) as merchant_number, (select state from shop.shipments where order_id=orders.id) as shipment from shop.orders where ${scope}
  ${id && tab === "orders" ? sql`and id::text=${id}` : sql``}
  ${status && tab === "orders" ? sql`and ${filterStatus}=${status}` : sql``}
  order by number desc limit ${tab === "overview" ? 2 : 21} offset ${tab === "orders" ? (page - 1) * 20 : 0}`
@@ -546,6 +552,7 @@ export default async function Cabinet({
                 : "Здесь появятся новые заявки."}
           </div>
         )}
+        {user&&!admin&&!preview&&!demo&&(tab==="overview"||(tab==="orders"&&id&&orders[0]))&&<Channels mode="offer" initial={await settings()}/>}
         {admin && !id && <Failures/>}
         {tab==="orders" && id && orders[0] && <Messages id={orders[0].id} admin={!!admin}/> }
         {!!orders.length && (

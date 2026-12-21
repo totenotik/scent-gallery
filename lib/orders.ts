@@ -50,6 +50,7 @@ export type Order = Omit<Customer, "id"> & {
   delivery: number | null;
   paid: boolean;
   pickup: { code: string; mode: string } | null;
+  invoice?:boolean; im_number?:string|null; merchant_number?:string|null;
   shipment: string | null;
   tracking: string;
   version: number;

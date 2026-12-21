@@ -71,7 +71,7 @@ export async function issue(sql, config, id, version, delivery, label) {
     await sql`update shop.orders set delivery=${delivery},version=version+1,
     tochka=jsonb_build_object('state','pending','merchant',${config.merchantId}::text)
     where id=${id} and version=${version} and not paid and status in ('new','confirmed','packing')
-    and (tochka is null or tochka->>'state'='expired') returning *`;
+    and not exists(select from shop.invoices where purchase=orders.id) and (tochka is null or tochka->>'state'='expired') returning *`;
   if (!o) return "conflict";
   const amount = Number(o.subtotal) + delivery;
   const item = (name, price, quantity, paymentObject) => ({
