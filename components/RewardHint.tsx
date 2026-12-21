@@ -1,4 +1,4 @@
-export const explanation = "Сэ́нтрик — бонус магазина. 1 Сэ́нтрик = 1 ₽.";
+export const explanation = "Сэ́нтрик — бонус магазина.\n1 Сэ́нтрик = 1 ₽.";
 
 export function RewardHint({value}:{value:string}) {
   return <button type="button" className="rewardAmount" data-reward-hint={explanation}
