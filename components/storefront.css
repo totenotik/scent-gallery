@@ -97,12 +97,29 @@
   padding: 0.5em;
 }
 .shop .hero {
+  position: relative;
   width: min(94%, 1200px);
   margin: 0 auto;
 }
 .shop .hero a {
   display: block;
   font-size: clamp(16px, 2.5vw, 36px);
+}
+/* Printed CTA in the 2172 × 724 home image, x 83–416 and y 472–557. */
+.shop .heroAction {
+  position: absolute;
+  left: 3.82%;
+  top: 65.19%;
+  width: 15.33%;
+  height: 11.74%;
+  border-radius: 6% / 23%;
+}
+@media (hover: hover) {
+  .shop .heroAction:hover { background-color: rgb(255 224 255 / 12%); }
+}
+.shop .heroAction:is(:active,:focus-visible) { background-color: rgb(255 224 255 / 12%); }
+@media (prefers-reduced-motion: no-preference) {
+  .shop .heroAction { transition: background-color .18s ease; }
 }
 .shop .pair a {
   display: flex;
