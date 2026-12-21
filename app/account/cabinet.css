@@ -620,5 +620,8 @@ body:has(.cab) {
 .cab .notices p{font-size:13px;font-weight:500;line-height:1.55;margin-top:12px}
 .cab .notices a{color:var(--accent-cab);text-decoration:underline;text-underline-offset:3px}
 .notices form>div{margin-top:12px}
-.cab .notices input[name=code]{margin:0;flex:0 1 190px;min-width:0}
 .cab .notices button+button{background:white;color:var(--plum)}
+.cab .notices .maxSwitch{display:flex;align-items:center;gap:8px;margin-top:12px}
+.cab .notices .maxSwitch input{width:18px;height:18px;margin:0;accent-color:var(--plum)}
+.notices details{margin-top:16px}
+.notices summary{cursor:pointer}

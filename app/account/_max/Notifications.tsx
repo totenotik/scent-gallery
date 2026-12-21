@@ -1,12 +1,14 @@
+import { randomBytes } from "node:crypto";
 import { Mail, MessageCircle } from "lucide-react";
 import { redirect } from "next/navigation";
 import { customer, db, digest } from "@/lib/orders";
 
 const feedback = {
   off:"MAX отключён.",
+  limited:"Слишком много попыток. Попробуйте через 10 минут.",
   paused:"Отправка приостановлена.",
   enabled:"Уведомления включены.",
-  invalid:"Код недействителен. Запросите новый код в личном чате бота.",
+  invalid:"Попробуйте подключить MAX заново.",
   conflict:"Чат или профиль уже подключён. Сначала отключите прежнюю привязку.",
   linked:"MAX подключён. Проверьте приветственное сообщение.",
   offline:"Нет связи с ботом. Попробуйте позже.",
@@ -17,15 +19,23 @@ async function update(form: FormData) {
   "use server";
   const user = await customer();
   if (!user) redirect("/account");
-  const action = String(form.get("action"));
-  const code = String(form.get("code") || "").trim().toLowerCase();
-  const [row] = await db()`select shop.max_setting(${user.id}::uuid,${action},${digest(code)}) as result`;
+  const requested = String(form.get("action"));
+  const action = requested==="save" ? (form.has("messages")?"resume":"pause") : requested;
+  const payload = "sc_" + randomBytes(24).toString("hex");
+  const code = digest(payload);
+  if (!["begin","pause","resume","unlink","test"].includes(action)) redirect("/account?tab=profile");
+  const [row] = await db()`select shop.max_setting(${user.id}::uuid,${action},${code}) as result,
+    (select username from shop.max_bot) as username`;
+  if (row.result==="started" && /^[a-zA-Z0-9_]{2,100}$/.test(row.username)) {
+    redirect("https://max.ru/"+row.username+"?start="+payload);
+  }
   redirect("/account?tab=profile&notice=" + row.result + "#notifications");
 }
 
 export default async function Notifications({id, notice}:{id:string;notice:unknown}) {
   const sql=db();
-  const [state] = await sql`select username, seen>now()-interval '2 minutes' as online,
+  const [state] = await sql`select (select json_agg(h) from (select event, number, created from shop.max_events
+      where customer=${id} and state='sent' order by id desc limit 20) h) as history, seen>now()-interval '2 minutes' as online,
     (select enabled from shop.max_links where customer=${id}) as enabled,
     (select state from shop.max_events where customer=${id} and event='test' order by id desc limit 1) as test
     from shop.max_bot`.catch(()=>[]);
@@ -40,20 +50,29 @@ export default async function Notifications({id, notice}:{id:string;notice:unkno
     {message && <p role="status">{message}</p>}
     {!state?.online && <p>Бот временно недоступен. Заказы и баллы можно посмотреть в кабинете.</p>}
     {linked ? <form action={update}>
-      <p>Ссылка на оплату, подтверждение оплаты с треком СДЭК и готовность к выдаче. Отдельно — отмены и сэ́нтрики.</p>
+      <p>Ссылка на оплату, подтверждение оплаты с треком СДЭК, готовность к выдаче и завершение заказа. Отдельно — отмены и сэ́нтрики.</p>
+      <label className="maxSwitch"><input type="checkbox" name="messages" defaultChecked={state.enabled} key={String(state.enabled)}/> Получать сообщения</label>
       <div>
-        <button name="action" value={state.enabled?"pause":"resume"} disabled={!state.enabled&&!state.online}>{state.enabled?"Приостановить":"Включить уведомления"}</button>
+        <button name="action" value="save">Сохранить настройки</button>
         {state.enabled && <button name="action" value="test" disabled={!state.online}>Отправить тест</button>}
         <button name="action" value="unlink">Отключить MAX</button>
       </div>
       {state.test && <p>Последний тест · {state.test==="sent"?"MAX принял сообщение":state.test==="queued"?"В очереди":state.test==="cancelled"?"Отменён":"Доставка не подтверждена"} · <a href="/account?tab=profile#notifications">Обновить</a></p>}
     </form> : state?.online && <form action={update}>
-      <p>Откройте <a target="_blank" rel="noopener noreferrer" href={"https://max.ru/"+state.username}>бота Scentory в MAX</a> и отправьте ему слово «Код» в личном чате. Код действует 10 минут.</p>
-      <div>
-        <input aria-label="Код из MAX" name="code" placeholder="Код из MAX" maxLength={12} minLength={12} autoComplete="one-time-code" required/>
-        <button name="action" value="link">Подключить MAX</button>
-      </div>
+      <p>Откройте MAX и запустите бота. Уведомления включатся автоматически.</p>
+      <div><button name="action" value="begin">Подключить MAX</button></div>
       <p>Подключая MAX, вы соглашаетесь получать в этом чате состав и стоимость заказов, ссылки на оплату, статусы, трек СДЭК, адрес пункта выдачи и уведомления о баллах. Отключить их можно в профиле в любой момент.</p>
     </form>}
+    <History events={state?.history || []}/>
   </section>;
+}
+
+function History({events}:{events:{event:string;number:number|null;created:string}[]}) {
+  if (!events.length) return null;
+  const titles:Record<string,string> = {connected:"MAX подключён",test:"Тестовое сообщение",payment:"Можно оплатить",
+    paid_track:"Оплата и трек СДЭК",ready:"Готов к выдаче",done:"Заказ завершён",cancelled:"Заказ отменён",
+    bonus_credit:"Сэ́нтрики доступны",bonus_cancel:"Возврат баллов",bonus_revoke:"Отмена начисления",bonus_spend:"Списание баллов"};
+  return <details><summary>История уведомлений MAX</summary>{events.map((e,i)=><p key={i}>
+    {new Date(e.created).toLocaleDateString("ru-RU")} · {titles[e.event] || "Сообщение магазина"} {e.number && "№"+e.number}
+  </p>)}</details>;
 }
