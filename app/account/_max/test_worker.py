@@ -39,3 +39,9 @@ assert not seen
 worker["incoming"]("",start)
 assert len(seen)==1 and start["payload"] not in seen[0] and "max_receive" in seen[0]
 print("MAX4 pairing checks OK")
+
+ready_order=dict(o,status="ready")
+ready_event=dict(row,event="ready")
+assert "Бесплатное хранение до 28.12.2026" in render(ready_event,ready_order,{"keep_free_until":"2026-12-28T00:00:00+0500"})
+assert "Бесплатное хранение" not in render(ready_event,ready_order)
+print("MAX storage OK")

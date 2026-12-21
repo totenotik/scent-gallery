@@ -22,3 +22,19 @@ for event in m["TITLES"]:
 assert not m["relevant"](dict(order,event="payment",paid=True,status="packing"))
 assert not m["relevant"](dict(order,event="invoice",paid=False,status="cancelled"))
 print("EMAIL templates and tracking OK")
+
+ready=dict(order,event="ready",paid=True,status="ready",confirmed=True,registered=True)
+carrier=dict(keep_free_until="2026-12-28T00:00:00+05:00",states=["READY_FOR_ISSUE"])
+m["common"].update(shipment=lambda _: carrier,matches=lambda o,c: True)
+verified={}
+assert m["relevant"](ready,verified)
+mail=m["compose"](ready,verified)
+for part in ("plain","html"):
+    body=mail.get_body((part,)).get_content()
+    for label in ("Бесплатное хранение до 28.12.2026","Начислим за заказ 38","Открыть заказ в кабинете","−100 ₽","2 010 ₽"):
+        assert label in body
+    assert "можно проверить" not in body
+for bad in (None,123,"2026-02-31","неизвестно"):
+    assert "можно проверить по треку" in m["compose"](ready,dict(keep_free_until=bad)).get_body(("plain",)).get_content()
+assert "Скидка и бонусы" not in m["compose"](dict(ready,subtotal=200000)).get_body(("plain",)).get_content()
+print("EMAIL totals and storage OK")

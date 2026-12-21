@@ -1,4 +1,5 @@
 "use client";
+import { RewardHint, explanation } from "./RewardHint";
 import Channels from "./Channels";
 import { packLabel } from "./packLabel";
 import { PackSelect } from "./PackSelect";
@@ -318,7 +319,7 @@ export function Basket({
           : <button title="Скопировать ссылку" aria-label="Скопировать ссылку" onClick={()=>copyList([p],qty)}><Copy/></button>}
         </div>
       </div>
-      {!favorite && p.rate>0 && <small className="lineReward"><RewardAmount amount={Math.ceil(p.price*n*p.rate/1000000)} /></small>}
+      {!favorite && p.rate>0 && <small className="lineReward"><RewardHint value={"≈"+Math.ceil(p.price*n*p.rate/1000000)} /></small>}
       {n>max && <small>Недостаточно товара в наличии</small>}
     </article>
   }
@@ -633,8 +634,8 @@ export function PackActions({ id, size, price }: { id: string; size: string; pri
       {status && <span role="status">{status}</span>}
       </div>}
       {pack && pack.rate>0 && price>0 && <details className="earnStrip">
-        <summary>Начислим <RewardAmount amount={Math.ceil(price*amount*pack.rate/1000000)} /><b>{pack.rate/100}%</b><ChevronDown size={16} aria-hidden /></summary>
-        <p>1 Сэ́нтрик = 1 ₽. Начисляем 1–2% за товары после скидок, без доставки. На акции и отдельные товары — 1%. Баллы доступны через 14 дней после завершения оплаченного заказа и действуют 180 дней.</p>
+        <summary data-reward-hint={explanation}>Начислим <RewardAmount amount={Math.ceil(price*amount*pack.rate/1000000)} /><b>{pack.rate/100}%</b><ChevronDown size={16} aria-hidden /></summary>
+        <p>1 Сэ́нтрик = 1 ₽. Начисляем 1–2% бонуса за товары после скидок, без доставки. На акции и отдельные товары — 1%. Баллы доступны через 14 дней после завершения оплаченного заказа и действуют 180 дней.</p>
         <Link href="/account?tab=bonuses">Бонусная система в личном кабинете →</Link>
       </details>}
     </div>
