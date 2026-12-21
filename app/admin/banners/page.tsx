@@ -1,7 +1,8 @@
 import { BrandBanner } from "@/components/BrandBanner";
 import Image from "next/image";
 import { redirect } from "next/navigation";
-import { owner, read } from "@/lib/store";
+import { read } from "@/lib/store";
+import { owner } from "@/app/access";
 import { slots } from "@/lib/banners";
 import { banner } from "../actions";
 export const metadata = {

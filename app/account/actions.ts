@@ -4,7 +4,8 @@ import { redirect } from "next/navigation";
 import { randomBytes, scrypt, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
 import { db, digest, customer, stages, type Line } from "@/lib/orders";
-import { read, owner } from "@/lib/store";
+import { read } from "@/lib/store";
+import { owner, adminId, staffProof } from "@/app/access";
 
 const email = z.email().max(254).toLowerCase();
 const profile = z.object({
@@ -89,13 +90,27 @@ export async function authenticate(form: FormData) {
   const token = randomBytes(32).toString("hex");
   await sql`delete from shop.sessions where expires<=now()`;
   await sql`insert into shop.sessions(token,customer,expires) values(${digest(token)},${id},now()+interval '14 days')`;
-  (await cookies()).set("sc_customer", token, {
+  const jar = await cookies();
+  jar.delete("scent_owner");
+  jar.delete("sc_staff");
+  jar.set("sc_customer", token, {
     httpOnly: true,
     secure: process.env.SCENT_STUDIO_SECURE === "1",
     sameSite: "lax",
     path: "/",
     maxAge: 1209600,
   });
+  if (mode === "login" && id === adminId()) {
+    const exp = String(Date.now() + 8 * 3600000);
+    jar.set("sc_staff", exp + "." + staffProof(id, token, exp), {
+      httpOnly: true,
+      secure: process.env.SCENT_STUDIO_SECURE === "1",
+      sameSite: "strict",
+      path: "/",
+      maxAge: 28800,
+    });
+    redirect("/admin/orders");
+  }
   redirect(mode === "register" ? "/account?tab=profile" : "/account");
 }
 export async function signOut() {
@@ -103,6 +118,8 @@ export async function signOut() {
     token = jar.get("sc_customer")?.value;
   if (token) await db()`delete from shop.sessions where token=${digest(token)}`;
   jar.delete("sc_customer");
+  jar.delete("sc_staff");
+  jar.delete("scent_owner");
   redirect("/account");
 }
 export async function saveProfile(form: FormData) {

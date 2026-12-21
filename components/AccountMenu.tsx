@@ -24,7 +24,7 @@ export default function AccountMenu({
   const managing = staff && !id && (pathname.startsWith("/admin") || !client);
   const prefix = id
     ? "/admin/orders?client=" + encodeURIComponent(id) + "&tab="
-    : client && !managing
+    : client
       ? "/account?tab="
       : "/admin/orders?client=preview&tab=";
   const active = managing

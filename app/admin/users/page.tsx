@@ -3,7 +3,7 @@ import Sidebar from "../../account/Sidebar";
 import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { owner } from "@/lib/store";
+import { owner, adminId, accountAdmin } from "@/app/access";
 import { db } from "@/lib/orders";
 import "../../account/cabinet.css";
 import "./users.css";
@@ -30,6 +30,8 @@ export default async function Users({
   searchParams,
 }: PageProps<"/admin/users">) {
   if (!(await owner())) redirect("/admin");
+  const manager = await accountAdmin();
+  const assigned = adminId();
   const params = await searchParams;
   const query =
     typeof params.q === "string" ? params.q.trim().slice(0, 120) : "";
@@ -58,7 +60,7 @@ export default async function Users({
     <>
     <StaffHeader />
     <main className="cab staff users">
-      <Sidebar staff active="users" />
+      <Sidebar staff active="users" adminEmail={manager?.email} prefix={manager ? "/account?tab=" : undefined} />
       <section className="acbody">
         <div className="acrow">
           <h1>Пользователи · {count}</h1>
@@ -95,7 +97,7 @@ export default async function Users({
                     href={"/admin/orders?client=" + u.id}
                     aria-label={"Посмотреть кабинет " + u.email}
                   >
-                    {u.name || "Открыть кабинет"}{" "}
+                    {u.id === assigned && <strong>Администратор · </strong>}{u.name || "Открыть кабинет"}{" "}
                     <ArrowUpRight size={15} aria-hidden />
                   </Link>
                 </td>

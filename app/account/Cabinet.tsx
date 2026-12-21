@@ -18,7 +18,8 @@ import {
   type Order,
   type Line,
 } from "@/lib/orders";
-import { owner, catalog, dir } from "@/lib/store";
+import { catalog, dir } from "@/lib/store";
+import { owner, accountAdmin } from "@/app/access";
 import { inspectCustomer, saveProfile, changeOrder, registerShipment } from "./actions";
 import "./cabinet.css";
 
@@ -312,6 +313,7 @@ export default async function Cabinet({
   admin?: boolean;
 }) {
   const q = await params;
+  const manager = await accountAdmin();
   if (admin && !(await owner())) redirect("/admin");
   const preview = admin && typeof q.client === "string" && !!q.client;
   const demo = preview && q.client === "preview";
@@ -407,7 +409,8 @@ export default async function Cabinet({
         canManage={admin || preview || await owner()}
         preview={preview}
         active={admin ? "inbox" : tab}
-        prefix={admin ? undefined : prefix}
+        adminEmail={manager?.email}
+        prefix={admin && !manager ? undefined : prefix}
       />
       <section className="acbody ym-hide-content ym-disable-keys">
         {preview && (

@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
-import { enabled, owner, read } from "@/lib/store";
+import { enabled, read } from "@/lib/store";
+import { owner } from "@/app/access";
 import { login } from "./actions";
 import Studio from "./Studio";
 import "./studio.css";

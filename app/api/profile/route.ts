@@ -1,4 +1,4 @@
-import { owner } from "@/lib/store";
+import { owner } from "@/app/access";
 import { customer, db } from "@/lib/orders";
 
 export async function GET(request: Request) {

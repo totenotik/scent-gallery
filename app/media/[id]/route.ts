@@ -1,7 +1,8 @@
 import { readFile, stat } from "node:fs/promises";
 import { join } from "node:path";
 import sharp from "sharp";
-import { dir, owner, read } from "@/lib/store";
+import { dir, read } from "@/lib/store";
+import { owner } from "@/app/access";
 
 // Each upload has a fresh UUID. Always check visibility before reusing bytes.
 const widths = new Set([144, 324, 360, 540, 720]);
