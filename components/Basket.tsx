@@ -56,6 +56,7 @@ function ScentoryBasket({ size = 24 }: { size?: number }) {
   );
 }
 type Pack = {
+  rate:number; old:number; rule:string;
   id: string;
   name: string;
   product: string;
@@ -310,6 +311,7 @@ export function Basket({
           : <button title="Скопировать ссылку" aria-label="Скопировать ссылку" onClick={()=>copyList([p],qty)}><Copy/></button>}
         </div>
       </div>
+      {!favorite && <small className="lineReward">≈{Math.ceil(p.price*n*p.rate/1000000)} S · {p.rate/100}% до списания</small>}
       {n>max && <small>Недостаточно товара в наличии</small>}
     </article>
   }
@@ -368,7 +370,7 @@ export function Basket({
         </div>}
         {total > 0 && (
           <>
-            <h3 aria-live="polite">Итого {opened ? <AnimatedSum sum={sum} /> : rub(sum)}</h3>
+            <h3 aria-live="polite">Товары {opened ? <AnimatedSum sum={sum} /> : rub(sum)}</h3>
             <div className="orderGoal" data-half={sum >= minimumOrder/2} data-reached={sum >= minimumOrder}>
               <div><span>Минимальный заказ</span><b>{rub(minimumOrder)}</b></div>
               <div className="goalTrack" role="progressbar" aria-label="Минимальный заказ"
@@ -381,7 +383,7 @@ export function Basket({
                 : "✓ Минимальный заказ набран"}</span>
             </div>
             <p>Заявка без предоплаты. После проверки наличия менеджер уточнит стоимость доставки и способ оплаты.</p>
-            {started && <Checkout mapKey={mapKey} eligible={!clearing && sum>=minimumOrder} lines={lines.map(p=>({id:p.id,qty:qty[p.id],price:p.price}))}
+            {started && <Checkout mapKey={mapKey} eligible={!clearing && sum>=minimumOrder} lines={lines.map(p=>({id:p.id,qty:qty[p.id],price:p.price,rate:p.rate,product:p.product}))} rule={lines[0].rule} cartKey={raw}
               done={(number,account)=>{
                 const remaining=counts(snapshot());
                 for(const line of lines){
@@ -544,6 +546,7 @@ function writeBasket(next: Counts) {
   const raw = JSON.stringify(next);
   try {
     localStorage.setItem(key, raw);
+    localStorage.setItem(key+".request",crypto.randomUUID());
     memory = undefined;
   } catch {
     memory = raw;
@@ -596,6 +599,7 @@ export function PackActions({ id, size, price }: { id: string; size: string; pri
   return (
     <div className="packCheckout">
       <div className="packPrice" aria-live="polite" aria-atomic="true">
+        {!!pack?.old && <del>{rub(pack.old*amount)}</del>}
         {size && <span>За {amount > 1 && amount + " × "}{size}</span>}
         {price ? <AnimatedSum sum={price * amount} /> : <strong>Цена не задана</strong>}
       </div>
@@ -620,6 +624,11 @@ export function PackActions({ id, size, price }: { id: string; size: string; pri
       </button>
       {status && <span role="status">{status}</span>}
       </div>}
+      {pack && price>0 && <details className="earnStrip">
+        <summary><i aria-hidden="true"/><strong>Начислим ≈{Math.ceil(price*amount*pack.rate/1000000)} S</strong><span>СЭ́НТРИКИ</span><b>{pack.rate/100}%</b></summary>
+        <p>1 Сэ́нтрик = 1 ₽. Начисляем 1–2% за товары после скидок, без доставки. На акции и отдельные товары — 1%. Баллы доступны через 14 дней после завершения оплаченного заказа и действуют 180 дней.</p>
+        <Link href="/account?tab=bonuses">Бонусная система в личном кабинете →</Link>
+      </details>}
     </div>
   );
 }

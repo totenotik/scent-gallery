@@ -47,7 +47,9 @@ test("Check merchant, reference, amount and final status before marking paid", a
   };
   let response;
   let updates = 0;
-  const sql = async () => {
+  const queries = [];
+  const sql = async (parts) => {
+    queries.push(parts.join('?'));
     updates++;
   };
   t.mock.method(https, "request", (_url, _options, receive) => {
@@ -75,10 +77,20 @@ test("Check merchant, reference, amount and final status before marking paid", a
     }
     response = { ...data, status: "AUTHORIZED" };
     await reconcile(sql, config, order);
-    assert.equal(updates, 0);
+    assert.equal(updates, 1);
+    assert.match(queries[0], /set checked_at=now\(\) where/);
     response = data;
     await reconcile(sql, config, order);
-    assert.equal(updates, 1);
+    assert.equal(updates, 2);
+    assert.match(queries[1], /set paid=/);
+    order.tochka.state = "paid";
+    response = {...data, status:"REFUNDED_PARTIALLY"};
+    await reconcile(sql, config, order);
+    assert.match(queries[2], /set paid=false/);
+    order.tochka.state = "partial";
+    response = {...data, status:"REFUNDED"};
+    await reconcile(sql, config, order);
+    assert.match(queries[3], /set paid=false/);
   } finally {
     t.mock.restoreAll();
     syncBuiltinESMExports();

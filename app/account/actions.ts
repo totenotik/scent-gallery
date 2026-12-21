@@ -131,7 +131,11 @@ export async function saveProfile(form: FormData) {
   await db()`update shop.customers set name=${name},phone=${phone},city=${city},address=${address} where id=${user.id}`;
   redirect("/account?tab=profile&saved=1");
 }
+import { calculate,maximum,termsFor } from "@/components/points";
+import { policy } from "./_points/data";
 const request = profile.extend({
+  spent:z.int().nonnegative().max(1000000000).default(0),
+  rule:z.string().optional(),
   email,
   consent: z.literal("on"),
   cityCode: z.number().int().nonnegative().default(0),
@@ -142,6 +146,8 @@ const request = profile.extend({
     .array(
       z.object({
         id: z.uuid(),
+        product:z.uuid().optional(),
+        rate:z.int().optional(),
         qty: z.int().min(1).max(9999),
         price: z.int().positive(),
       }),
@@ -171,10 +177,29 @@ export async function placeOrder(input: unknown) {
   const user = await customer();
   if (result.data.signedIn !== !!user || (user && user.email !== mail))
     return { error: "Обновите страницу для проверки аккаунта." };
+  const {spent}=result.data;
+  const fingerprint=digest(JSON.stringify(result.data));
+  const sql=db();
+  async function replay(){
+    const [existing]=await sql`select number,reward->>'fingerprint' as signature,customer from shop.orders where id=${id}`;
+    if(existing)return existing.signature===fingerprint && existing.customer===(user?.id??null)
+      ? {number:String(existing.number),account:!!user} : {error:"Заявка уже изменена. Проверьте заказы."};
+  }
+  const prior=await replay();
+  if(prior)return prior;
+  if(spent && !user)return {error:"Для списания войдите в кабинет."};
+  const rules=await policy();
+  if(result.data.rule && rules.version!==result.data.rule)return {error:"Условия изменились. Обновите страницу и проверьте корзину."};
   const products = read().products.filter((p) => p.visible);
-  const items: Line[] = [];
+  const items: (Line & {rate:number;old:number;stock:number|null})[] = [];
   let subtotal = 0;
-  for (const line of lines) {
+  const grouped=new Map<string,(typeof lines)[number]>();
+  for (const line of lines){
+    const same=grouped.get(line.id);
+    if(same&&(same.price!==line.price||same.product!==line.product||same.rate!==line.rate))return {error:"Противоречивые данные фасовки."};
+    grouped.set(line.id,{...line,qty:line.qty+(same?.qty??0)});
+  }
+  for (const line of grouped.values()) {
     const p = products.find((x) =>
       x.variants.some((v) => v.variant_id === line.id),
     );
@@ -182,6 +207,8 @@ export async function placeOrder(input: unknown) {
     if (
       !p ||
       !v ||
+      (line.product && line.product!==p.product_id) || line.qty>9999 ||
+      (line.rate!==undefined && line.rate!==termsFor(rules.rules,p,v).rate) ||
       v.price !== line.price ||
       line.qty > (v.stock ?? 9999) ||
       items.some((x) => x.variant_id === line.id)
@@ -192,6 +219,7 @@ export async function placeOrder(input: unknown) {
       };
     subtotal += v.price * line.qty;
     items.push({
+      ...termsFor(rules.rules,p,v),stock:v.stock,
       product_id: p.product_id,
       variant_id: v.variant_id,
       name: p.name,
@@ -204,7 +232,10 @@ export async function placeOrder(input: unknown) {
   }
   if (subtotal < 120000 || !Number.isSafeInteger(subtotal))
     return { error: "Минимальная сумма заказа — 1 200 ₽." };
-  const sql = db();
+  if(spent>maximum(subtotal,spent))return {error:"Проверьте лимит списания."};
+  const calculated=calculate(items,spent);
+  const snapshot=items.map((item,i)=>({...item,...calculated[i],line_id:crypto.randomUUID()}));
+  const reward={spent,earned:user?calculated.reduce((n,x)=>n+x.earn,0):0,version:rules.version,fingerprint};
   let pickup = null;
   if (result.data.pointCode) {
     const key =
@@ -220,17 +251,17 @@ export async function placeOrder(input: unknown) {
     pickup = sql.json(match.data);
   }
 
-  const [order] =
-    await sql`insert into shop.orders(id,customer,email,name,phone,city,address,items,subtotal,pickup)
- values(${id},${user?.id ?? null},${mail},${name},${phone},${city},${address},${sql.json(items)},${subtotal},${pickup})
- on conflict do nothing returning number`;
-  if (order) return { number: String(order.number), account: !!user };
-  const [previous] =
-    await sql`select number from shop.orders where id=${id} and email=${mail}
- and customer is not distinct from ${user?.id ?? null} and items=${sql.json(items)} and phone=${phone} and name=${name} and city=${city} and address=${address}`;
-  return previous
-    ? { number: String(previous.number), account: !!user }
-    : { error: "Заявка уже изменена. Проверьте заказы." };
+  try {
+    const [order]=await sql`insert into shop.orders(id,customer,email,name,phone,city,address,items,subtotal,pickup,reward)
+    values(${id},${user?.id??null},${mail},${name},${phone},${city},${address},${sql.json(snapshot)},${subtotal-spent*100},${pickup},${sql.json(reward)})
+    on conflict(id) do nothing returning number`;
+    if(order)return {number:String(order.number),account:!!user};
+    return (await replay())??{error:"Проверьте список заказов."};
+  } catch(e){
+    if(e instanceof Error && e.message==="reward_limit") return {error:"Баланс изменился. Откройте корзину заново и подтвердите списание."};
+    if(e instanceof Error && e.message==="stock_changed")return {error:"Остаток изменился. Уменьшите количество."};
+    throw e;
+  }
 }
 export async function changeOrder(form: FormData) {
   if (!(await owner())) redirect("/admin");
@@ -253,6 +284,8 @@ export async function changeOrder(form: FormData) {
     await db()`update shop.orders set status=${status},tracking=${tracking},delivery=${cost},
     paid=case when (to_jsonb(orders)->'tochka'->>'state')='paid' then paid else ${!!paid} end,
     version=version+1 where id=${id} and version=${version}
+    and (reward is null or ((status not in ('done','cancelled') or status=${status})
+    and (${status}<>'done' or paid) and (${status}<>'cancelled' or not paid) and not ${!!paid}))
     and (coalesce(to_jsonb(orders)->'tochka'->>'state','expired')='expired'
       or (delivery=${cost} and not ${!!paid} and ((to_jsonb(orders)->'tochka'->>'state')='paid' or ${status} not in ('done','cancelled'))))`;
   redirect(

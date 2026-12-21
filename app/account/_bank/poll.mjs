@@ -4,7 +4,12 @@ const sql = postgres(process.env.DATABASE_URL, { max: 1, connect_timeout: 5 });
 try {
   const config = await credentials();
   const rows =
-    await sql`select id,tochka from shop.orders where tochka->>'state'='open' and not paid order by number`;
+    await sql`select id,tochka from shop.orders where (tochka->>'state'='open' and not paid)
+    or (reward is not null and tochka->>'state'='partial' and checked_at<now()-interval '12 hours')
+    or (reward is not null and paid and tochka->>'state'='paid' and (
+      checked_at is null or checked_at<now()-interval '12 hours'
+      or (completed_at<=now()-interval '14 days' and checked_at<completed_at+interval '14 days')))
+    order by checked_at nulls first,number limit 100`;
   for (const order of rows) {
     try {
       await reconcile(sql, config, order);
