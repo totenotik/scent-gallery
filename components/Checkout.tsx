@@ -82,6 +82,7 @@ export function Checkout({
   const signature=JSON.stringify([account,rule,lines]);
   const stale=choice.points>0 && (choice.key!==signature || choice.points>limit);
   const spent=stale?0:choice.points;
+  const unapplied=!!account && !!limit && Number(draft)!==spent;
   const earned=calculate(lines,spent).reduce((n,x)=>n+x.earn,0);
   function apply(points:number){
     choose({key:signature,points});setDraft(points?String(points):"");
@@ -100,7 +101,7 @@ export function Checkout({
       }}
       onSubmit={async (e) => {
         e.preventDefault();
-        if (busy || !eligible) return;
+        if (busy || !eligible || stale || unapplied) return;
         const form = new FormData(e.currentTarget);
         if (!String(form.get("address") || "").trim()) {
           fail("Выберите пункт из списка или введите адрес вручную.");
@@ -221,6 +222,7 @@ export function Checkout({
             <button type="button" onClick={()=>apply(limit)}>Максимум</button>
             <button type="button" onClick={()=>apply(0)}>Сбросить</button></div>
           </>}
+          {unapplied && !stale && <small role="alert">Нажмите «Списать» или «Сбросить», чтобы продолжить.</small>}
           {stale && <small role="alert">Корзина или баланс изменились. Подтвердите сумму заново или сбросьте её.</small>}
           <b>{spent?"Скидка −"+spent+" ₽":"Бонусы не применены"}</b>
           <small>Баллы станут доступны через 14 дней после завершения оплаченного заказа.</small></>:<Link href="/account">Войдите до оформления, чтобы получить баллы</Link>}
@@ -234,7 +236,7 @@ export function Checkout({
         </div>
         <button
           type="submit"
-          disabled={!eligible || busy || stale}
+          disabled={!eligible || busy || stale || unapplied}
           className="checkOrder"
         >
           {busy ? "Отправляем…" : "Оформить заказ"}

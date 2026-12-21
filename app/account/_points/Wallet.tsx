@@ -29,6 +29,8 @@ export async function Wallet({ id, prefix }: { id?: string; prefix: string }) {
     ? await sql`select o.id,o.number,l.created,l.points,l.event from shop.reward_log l join shop.orders o on o.id=l.purchase where o.customer=${id}
  union all select o.id,o.number,r.expires,-r.remaining,'expired' from shop.reward_lots r join shop.orders o on o.id=r.source where r.customer=${id} and r.expires<=now() and r.remaining>0 and (r.revoked is null or r.revoked>r.expires) order by created desc`
     : [];
+  const held = id ? await sql`select coalesce(sum(u.points),0) as n from shop.reward_use u
+    join shop.orders o on o.id=u.purchase where o.customer=${id} and not o.paid and u.released is null` : [];
   const active = lots.reduce((s, x) => s + Number(x.remaining), 0);
   const future = pending.reduce((s, x) => s + Number(x.earned), 0);
   return (
@@ -38,6 +40,7 @@ export async function Wallet({ id, prefix }: { id?: string; prefix: string }) {
           <small>СЭ́НТРИКИ · ДОСТУПНО</small>
           <h2>{active.toLocaleString("ru-RU")} S</h2>
           <p>1 Сэ́нтрик = 1 ₽</p>
+          {Number(held[0]?.n)>0 && <p>В неоплаченных заказах · {held[0].n} S уже вычтено из баланса</p>}
         </div>
         <div>
           <small>ОЖИДАЮТ НАЧИСЛЕНИЯ</small>
@@ -88,7 +91,7 @@ export async function Wallet({ id, prefix }: { id?: string; prefix: string }) {
           <div className="sEntry" key={o.id + o.event}>
             <Link href={prefix + "orders&id=" + o.id}>
               {labels[o.event]} · №{o.number}
-              <small>{date(o.created)}</small>
+              <small>{date(o.created)} · {o.created.toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit",timeZone:"Europe/Moscow"})} мск</small>
             </Link>
             <b>
               {Number(o.points) > 0 ? "+" : ""}

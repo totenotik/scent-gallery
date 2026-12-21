@@ -157,16 +157,21 @@ function RequestCard({
           <span>Показать товары</span>
           <span>Свернуть товары</span> · {o.items.length}
         </summary>
-        {o.items.map((i) => (
+        {o.items.map((i: Line & {rate?:number;old?:number;discount?:number;earn?:number}) => (
           <div className="acline" key={i.variant_id}>
             <Photo line={i} />
             <div>
               {i.name}
               <small>
-                {i.sku} · {packLabel(i)} · {i.qty} × {rub(i.price)}
+                {i.sku} · {packLabel(i)} · {i.qty} × {i.old ? <del>{rub(i.old)}</del> : null} {rub(i.price)}
               </small>
+              {i.rate && <small>
+                {i.old ? "Акция · " : ""}{i.rate/100}%
+                {i.discount ? " · скидка за S −"+rub(i.discount) : ""}
+                {o.customer && o.status!=="cancelled" && bankState!=="partial" ? " · +"+i.earn+" S" : ""}
+              </small>}
             </div>
-            <b>{rub(i.qty * i.price)}</b>
+            <b>{rub(i.qty * i.price - (i.discount||0))}</b>
           </div>
         ))}
         {detail && (
