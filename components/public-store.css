@@ -489,10 +489,10 @@ body:has(.storeBasket[open]) {
 .shipping .redeem button{padding:8px 10px;background:white;border-radius:9px;font-size:13px}
 .shipping .redeem button:first-child{background:#684587;color:white}
 .shipping .redeem small{font-size:12px;color:#61565b}
-.storeBasket .shopLine .lineReward{grid-column:1/-1;display:flex;align-items:center;font-size:13px;margin:-4px 0 0;color:var(--plum)}
+.shopLine .lineTotals{display:flex;flex-direction:column;align-items:flex-end;gap:1px}
+.storeBasket .shopLine .lineReward{display:flex;font-size:13px;margin-right:-3px;color:var(--plum)}
 .redeem .rewardAmount{vertical-align:middle;white-space:nowrap;gap:4px}
 .redeem .rewardAmount>span{width:15px;height:15px}
-@media(max-width:540px){.storeBasket .shopLine .lineReward{margin-left:-62px}}
 .storeBasket .lineReward button.rewardAmount,
 .storeBasket .shipping .redeem button.rewardAmount {
   display:inline-flex;align-items:center;width:auto;height:26px;min-height:26px;

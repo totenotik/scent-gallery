@@ -96,6 +96,7 @@ export default function Studio({
     [query, setQuery] = useState(""),
     [section, setSection] = useState(""),
     [edit, setEdit] = useState<Row | null>(null),
+    [removed, setRemoved] = useState<string[]>([]),
     [tab, setTab] = useState(""),
     [message, msg] = useState(""),
     [busy, wait] = useState(false),
@@ -114,6 +115,7 @@ export default function Studio({
     if (url) URL.revokeObjectURL(url);
     preview("");
     setEdit(row && "product_id" in row ? withSeasons(row, winter) : row);
+    setRemoved([]);
     setTab(t);
     setGroups(db.sections);
     dialog.current?.showModal();
@@ -144,11 +146,13 @@ export default function Studio({
         dialog.current?.open ? photo : undefined,
         edit ? ("path" in edit ? edit.path : edit.product_id) : undefined,
         original,
+        dialog.current?.open ? removed : [],
       );
       if (r.error || !r.data) {
         msg(r.error);
         return;
       }
+      setRemoved([]);
       setDb(withBases(r.data));
       if (close) {
         dialog.current?.close();
@@ -778,7 +782,8 @@ export default function Studio({
                 <>
                   <p>
                     После сохранения вес закрепляется за ID. Для другого веса
-                    добавьте фасовку.
+                    добавьте фасовку. Удаление вступит в силу после сохранения.
+                    В оформленных заказах фасовка останется.
                   </p>
                   <div className="variantScroll">
                     <table aria-label="Фасовки">
@@ -866,21 +871,24 @@ export default function Studio({
                                   </summary>
                                   <small>{v.variant_id}</small>
                                 </details>
-                                {!saved && product.variants.length > 1 && (
-                                  <button
-                                    type="button"
-                                    aria-label="Удалить фасовку"
-                                    onClick={() =>
-                                      change({
-                                        variants: product.variants.filter(
-                                          (x) => x !== v,
-                                        ),
-                                      })
+                                <button
+                                  className="removePack"
+                                  type="button"
+                                  title={product.variants.length === 1 ? "Оставьте хотя бы одну фасовку" : "Удалить фасовку"}
+                                  aria-label={"Удалить фасовку " + packLabel(v)}
+                                  disabled={busy || product.variants.length === 1}
+                                  onClick={() => {
+                                    if (original?.variants.some(x => x.variant_id === v.variant_id)) {
+                                      if (!window.confirm(
+                                        `Удалить фасовку «${packLabel(v)}» (${v.sku})? После сохранения она исчезнет с витрины. Оформленные заказы сохранятся.`,
+                                      )) return;
+                                      setRemoved(ids => [...ids, v.variant_id]);
                                     }
-                                  >
-                                    <Trash2 />
-                                  </button>
-                                )}
+                                    change({ variants: product.variants.filter(x => x !== v) });
+                                  }}
+                                >
+                                  <Trash2 />
+                                </button>
                               </td>
                             </tr>
                           );

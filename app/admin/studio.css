@@ -595,3 +595,15 @@
   .studio .sectionRail button[aria-pressed=true] {background:#f1ebf5;color:#503760;font-weight:700}
   .studio .sectionRail small {font-variant-numeric:tabular-nums;color:#665d6c}
 }
+
+.studio .variantScroll td .removePack {
+  color: #a33125;
+  border: 0;
+  background: transparent;
+  padding: 5px;
+  min-height: 32px;
+  min-width: 32px;
+}
+.studio .variantScroll .removePack:hover:not(:disabled) { background: #fae9e3; }
+.studio .variantScroll .removePack:disabled { opacity: .35; cursor: not-allowed; }
+.studio .variantScroll th:last-child { width: max(14%, 86px); }
