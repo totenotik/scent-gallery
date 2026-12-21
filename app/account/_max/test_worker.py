@@ -15,7 +15,7 @@ payment = render(row,o)
 assert url in payment and o["id"] in payment and "−300 ₽" in payment and "2 000 ₽" in payment
 assert not render(row,dict(o,paid=True))
 assert not render(row,dict(o,revision=False))
-assert not render(dict(row,event="done"),dict(o,status="done"))
+assert "Спасибо" in render(dict(row,event="done"),dict(o,status="done",paid=True))
 assert not render(dict(row,event="paid_track"),o)
 assert "12345678" in render(dict(row,event="paid_track"),dict(o,paid=True))
 assert "Складская" in render(dict(row,event="ready"),dict(o,status="ready"))
@@ -25,3 +25,17 @@ assert worker["matches"](order,carrier)
 for invalid in [dict(states=["DELETED"]),dict(track="000"),dict(uuid="other"),dict(point="other"),dict(invalid=True)]:
     assert not worker["matches"](order,dict(carrier,**invalid))
 print("MAX templates and shipment checks OK")
+assert not render(row,dict(o,expired=True))
+assert not render(dict(row,event="ready"),dict(o,status="cancelled"))
+assert not render(dict(row,event="paid_track"),dict(o,paid=True,status="ready"))
+assert "Открыть сообщение" in render(dict(row,event="note_123"),o)
+assert not render(dict(row,event="bonus_credit",points=10),dict(o,paid=True,status="done",active_bonus=False))
+seen=[]
+worker["incoming"].__globals__.update(sql=seen.append,secret=lambda:"a"*64)
+start=dict(update_type="bot_started",user=dict(user_id=101,is_bot=False),payload="sc_"+"a"*48,timestamp=123)
+for bad in [dict(chat_type="chat"),dict(user=dict(user_id=101,is_bot=True)),dict(payload="sc_bad")]:
+    worker["incoming"]("",dict(start,**bad))
+assert not seen
+worker["incoming"]("",start)
+assert len(seen)==1 and start["payload"] not in seen[0] and "max_receive" in seen[0]
+print("MAX4 pairing checks OK")
