@@ -295,7 +295,10 @@ export function Basket({
         {p.cover && <Image unoptimized width={68} height={85} src={"/media/"+p.cover+"?w=144"} alt=""/>}
         <b>{p.name}</b>
       </Link>
-      {favorite || opened ? <AnimatedSum sum={p.price*n} /> : <strong>{rub(p.price*n)}</strong>}
+      <div className="lineTotals">
+        {favorite || opened ? <AnimatedSum sum={p.price*n} /> : <strong>{rub(p.price*n)}</strong>}
+        {p.rate>0 && <small className="lineReward"><RewardHint value={"≈"+Math.ceil(p.price*n*p.rate/1000000)} /></small>}
+      </div>
       <button title="Удалить товар" className="lineRemove" aria-label={"Удалить · "+p.name} onClick={()=>{
         report("");
         if (favorite) { toggle(p); setWanted({...wanted,[p.id]:1}); }
@@ -319,7 +322,6 @@ export function Basket({
           : <button title="Скопировать ссылку" aria-label="Скопировать ссылку" onClick={()=>copyList([p],qty)}><Copy/></button>}
         </div>
       </div>
-      {p.rate>0 && <small className="lineReward"><RewardHint value={"≈"+Math.ceil(p.price*n*p.rate/1000000)} /></small>}
       {n>max && <small>Недостаточно товара в наличии</small>}
     </article>
   }

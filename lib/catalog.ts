@@ -86,6 +86,7 @@ export const schema = z.object({
     })
     .default({}),
   revision: z.int().nonnegative(),
+  retiredVariantIds: z.array(z.uuid()).optional(),
   pages: z
     .array(z.object({ ...common, path: z.enum(["/", "/candlescience", "/bases"]) }))
     .min(2).max(3)

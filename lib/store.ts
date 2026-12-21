@@ -12,10 +12,31 @@ import { join } from "node:path";
 import { type Catalog, initial, schema, seo, pathOf } from "./catalog";
 export const dir = process.env.SCENT_STUDIO_DIR || ".studio";
 const file = join(dir, "catalog.json");
-export const read = () =>
-  existsSync(file)
-    ? schema.parse(JSON.parse(readFileSync(file, "utf8")))
-    : structuredClone(initial);
+// Apply the three catalog retirements on existing installations and older backups.
+// The next atomic catalog save persists the same view. New IDs are unaffected.
+const discontinued = new Set([
+  "d4a8a144-2f70-5707-9ff2-ad82ec156d04", // SC-MMB-20000ML
+  "72871050-ada6-580c-8a84-43c47237e973", // SC-MMB-100000ML
+  "77e932a7-7bf1-5b42-ad42-fddbc8f37760", // SC-ISO-10000G
+]);
+export function read() {
+  if (!existsSync(file)) return structuredClone(initial);
+  const data = schema.parse(JSON.parse(readFileSync(file, "utf8")));
+  const retired = new Set(data.retiredVariantIds);
+  for (const product of data.products) {
+    const active = product.variants.filter(v => !discontinued.has(v.variant_id));
+    if (active.length === product.variants.length) continue;
+    if (!active.length) {
+      product.visible = false;
+      continue;
+    }
+    for (const v of product.variants)
+      if (discontinued.has(v.variant_id)) retired.add(v.variant_id);
+    product.variants = active;
+  }
+  data.retiredVariantIds = [...retired];
+  return data;
+}
 export const catalog = cache(read);
 export const secret = () => process.env.SCENT_STUDIO_PASSWORD || "";
 export const enabled = () => secret().length >= 20;
@@ -33,7 +54,7 @@ export async function owner() {
     (await cookies()).get("scent_owner")?.value.split(".") || [];
   return enabled() && Number(exp) > Date.now() && same(mac || "", sign(exp));
 }
-export function commit(next: Catalog) {
+export function commit(next: Catalog, removal?: { product: string; ids: string[] }) {
   const current = read();
   if (next.revision !== current.revision)
     return "Изменения в другой вкладке. Обновите страницу.";
@@ -58,19 +79,27 @@ export function commit(next: Catalog) {
     !unique(next.sections.map((s) => s.name.toLowerCase()))
   )
     return "Раздел уже существует";
+  // Only an explicit removal for this product may retire an existing ID.
+  // Never reuse it, even for the same size: old links and orders must stay distinct.
+  const retired = new Set(current.retiredVariantIds);
+  const requested = new Set(removal?.ids);
   for (const old of current.products) {
     const p = next.products.find((x) => x.product_id === old.product_id);
-    if (
-      !p ||
-      old.variants.some(
-        (v) =>
-          !p.variants.some(
-            (x) => x.variant_id === v.variant_id && (!(v.mg || v.ml) || (x.mg === v.mg && (x.ml ?? 0) === (v.ml ?? 0))),
-          ),
-      )
-    )
-      return "Сохранённые ID и веса менять нельзя";
+    if (!p || !p.variants.length) return "Оставьте хотя бы одну фасовку";
+    for (const v of old.variants) {
+      const row = p.variants.find(x => x.variant_id === v.variant_id);
+      if (!row && removal?.product === old.product_id && requested.delete(v.variant_id)) {
+        retired.add(v.variant_id);
+        continue;
+      }
+      if (!row || ((v.mg || v.ml) && (row.mg !== v.mg || (row.ml ?? 0) !== (v.ml ?? 0))))
+        return "Сохранённые ID и веса менять нельзя";
+    }
   }
+  if (requested.size || vs.some(v => retired.has(v.variant_id)) ||
+      next.products.some(p => retired.has(p.product_id)))
+    return "Проверьте удаляемые фасовки и обновите карточку";
+  next.retiredVariantIds = [...retired];
   for (const p of next.products) {
     if (
       p.visible &&

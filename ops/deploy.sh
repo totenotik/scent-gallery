@@ -44,7 +44,11 @@ activate() {
 
 install -d -m 700 "$state"
 exec 9>"$state/lock"
-flock -n 9 || exit 0
+if [[ ${1:-} == --pack-removal ]]; then
+  flock -w 120 9 || fail 'Deployment busy'
+else
+  flock -n 9 || exit 0
+fi
 clean_main || fail 'Expected a clean main branch'
 old=$(git rev-parse HEAD)
 target=$(git ls-remote --exit-code origin refs/heads/main | cut -f1)
@@ -60,6 +64,14 @@ if [[ ${1:-} == --check ]]; then
   exit 0
 fi
 extra=()
+if [[ $# == 2 && $1 == --pack-removal ]]; then
+  [[ $2 == "$target" ]] || fail 'Unexpected catalog release'
+  [[ $old == "$target" ]] && exit 0
+  [[ $old == 2986339dcbd79c35c2a0ed7d53cb3fbb32880d1c || $old == 8ec7b92c2a95b3f27517e1d33a03772d90654d28 ]] || fail 'Unexpected starting release'
+  current_verified || fail 'Unverified catalog release'
+  extra=(':!lib/catalog.ts' ':!lib/store.ts' ':!ops/deploy.sh')
+  shift 2
+fi
 reviewed=
 if [[ $# == 2 && $1 == --cdek-button ]]; then
   [[ $2 == "$target" && $old == e5e365752e7f81e189996794db2100f38843714f ]] || fail 'Unexpected shipment release'

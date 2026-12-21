@@ -45,6 +45,7 @@ export async function save(
   photo?: File,
   target?: string,
   baseline?: Catalog["products"][number],
+  removed: string[] = [],
 ) {
   if (!(await owner())) return { error: "Войдите в кабинет заново" };
   const result = schema.safeParse(data);
@@ -54,6 +55,7 @@ export async function save(
         "Проверьте поля карточки. Ссылки должны начинаться с https://, а диапазоны — идти от меньшего к большему (до 100%).",
     };
   const next = result.data;
+  const removal = target && removed.length ? { product: target, ids: removed } : undefined;
   try {
     if (photo) {
       const rec = [...next.pages, ...next.products].find(
@@ -96,9 +98,9 @@ export async function save(
           x === existing ? changed : x,
         );
       else current.products.unshift(changed);
-      return { error: commit(current), data: current };
+      return { error: commit(current, removal), data: current };
     }
-    return { error: commit(next), data: next };
+    return { error: commit(next, removal), data: next };
   } catch {
     return {
       error: "Не удалось сохранить. Проверьте фото и доступ к хранилищу.",
