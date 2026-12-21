@@ -191,7 +191,8 @@ body:has(.storeBasket[open]) {
 .basketTools :is(.basketIcon,.drawerCart){gap:12px;padding:5px 10px;background:#efe9f2;border:1px solid #e4dbe8;border-radius:13px;color:var(--plum)}
 .toolSum{display:grid;text-align:left;font-size:11px;line-height:1.3;white-space:nowrap;min-width:55px}
 .toolSum strong{font-size:14px;font-variant-numeric:tabular-nums}
-.toolCount{position:absolute;top:-5px;left:65%;min-width:14px;padding-inline:3px;border-radius:20px;background:#a54729;color:white;font:700 9px/14px Arial;text-align:center}
+.toolCount{position:absolute;top:-5px;left:65%;width:max-content;white-space:nowrap;min-width:14px;padding-inline:3px;border-radius:20px;background:#a54729;color:white;font:700 9px/14px Arial;text-align:center}
+.toolGlyph .toolCount{left:calc(65% + 7px);translate:-50% 0}
 @media(min-width:1151px){
  .stickyNav header{gap:clamp(12px,1.3vw,20px)}
 }
@@ -291,6 +292,7 @@ body:has(.storeBasket[open]) {
 .lineOptions,.lineWeights,.lineActions,.lineQuantity,.drawerButtons{display:flex;align-items:center;gap:6px}
 .lineOptions,.shopLine small{grid-column:1/-1}
 .lineOptions,.lineWeights{flex-wrap:wrap}
+.lineActions{margin-left:auto}
 .lineOptions{justify-content:space-between;gap:10px}
 .lineWeights{gap:4px}
 .storeBasket .lineWeights button{width:auto;height:34px;padding:0 8px;font-size:13px;border:1px solid var(--sand);border-radius:8px}
@@ -320,7 +322,6 @@ body:has(.storeBasket[open]) {
  .shopLine strong{font-size:15px}
  .lineWeights{flex:1 0 min(100%,194px);gap:3px}
  .storeBasket .lineWeights button{flex:auto;padding:0 3px;font-size:12px}
- .lineActions{margin-left:auto}
  .drawerButtons{flex-direction:column;align-items:stretch}
  .noticeBody{padding:8px;gap:7px;font-size:12px}
  .noticeBody img{width:38px;height:48px}
@@ -489,7 +490,7 @@ body:has(.storeBasket[open]) {
 .shipping .redeem button:first-child{background:#684587;color:white}
 .shipping .redeem small{font-size:12px;color:#61565b}
 .shopLine .lineTotals{display:flex;flex-direction:column;align-items:flex-end;gap:1px}
-.storeBasket .shopLine .lineReward{display:flex;font-size:13px;margin-right:-3px;color:#69468a}
+.storeBasket .shopLine .lineReward{display:flex;min-width:52px;justify-content:center;font-size:13px;color:#69468a}
 .redeem .rewardAmount{vertical-align:middle;white-space:nowrap;gap:4px}
 .redeem .rewardAmount>span{width:15px;height:15px}
 .storeBasket .lineReward button.rewardAmount,
