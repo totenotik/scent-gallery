@@ -1,3 +1,5 @@
+import {policy} from "@/app/account/_points/data";
+import {termsFor} from "./points";
 import { SupportEmail } from "@/components/SupportEmail";
 import Link from "next/link";
 import { catalog } from "@/lib/store";
@@ -18,12 +20,12 @@ export async function PublicStore({
   active?: string;
   q?: string;
 }) {
-  const data = await catalog();
+  const [data,config] = await Promise.all([catalog(),policy()]);
   const packs = data.products
     .filter((p) => p.visible)
     .flatMap((p) =>
       p.variants.map((v) => ({
-        id: v.variant_id,
+        id: v.variant_id, ...termsFor(config.rules,p,v), rule:config.version,
         name: p.name,
         cover: p.cover,
         product: p.product_id,
@@ -45,7 +47,7 @@ export async function PublicStore({
         <div className="footInside">
           <div className="footGrid">
             <div>
-              <Link href="/" className="footWord">
+              <Link href="/" title="СЭ́НТОРИ" className="footWord">
                 {photo(data.banners.header, "SCENTORY")}
               </Link>
               <p>Поставщик ароматических масел</p>

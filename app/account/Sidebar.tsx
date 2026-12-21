@@ -1,6 +1,7 @@
 import "@/components/role.css";
 import Link from "next/link";
 import {
+  Coins,
   BookOpen,
   ClipboardList,
   LayoutDashboard,
@@ -17,12 +18,14 @@ import { logout } from "../admin/actions";
 export const tabs = [
   ["overview", "Обзор", LayoutDashboard],
   ["orders", "Заказы", ClipboardList],
+  ["bonuses","Бонусная система",Coins],
   ["shelf", "Моя полка", BookOpen],
   ["profile", "Профиль", UserRound],
 ] as const;
 
 const management = [
   ["inbox", "Заявки и заказы", Inbox, "/admin/orders"],
+  ["bonuses","Бонусная система",Coins,"/admin/bonuses"],
   ["users", "Пользователи", Users, "/admin/users"],
   ["studio", "Управление магазином", Store, "/admin"],
 ] as const;
@@ -54,7 +57,7 @@ export default function Sidebar({
   return (
     <aside className="sheet side">
       {!popup && (
-        <Link className="acbrand" href="/">
+        <Link title="СЭ́НТОРИ" className="acbrand" href="/">
           SCENTORY
         </Link>
       )}

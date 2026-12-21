@@ -1,5 +1,6 @@
 "use client";
 import { useState, useRef, useEffect } from "react";
+import { maximum,calculate } from "./points";
 import { placeOrder } from "@/app/account/actions";
 import Link from "next/link";
 
@@ -24,17 +25,20 @@ export function Checkout({
   total,
   mapKey,
   opened,
-  lines,
+  lines,rule,cartKey,
   done,
   eligible,
 }: {
   total: React.ReactNode;
   mapKey?: string;
   opened: boolean;
-  lines: { id: string; qty: number; price: number }[];
+  cartKey:string; rule:string; lines: { rate:number; product:string; id: string; qty: number; price: number }[];
   done: (number: string, account: boolean) => void;
   eligible: boolean;
 }) {
+  const [balance,setBalance]=useState(0);
+  const [choice,choose]=useState({key:"",points:0});
+  const [draft,setDraft]=useState("");
   const [phone, setPhone] = useState("");
   const [saved, setSaved] = useState<{ city: string; address: string }>();
   const [error, fail] = useState("");
@@ -51,6 +55,7 @@ export function Checkout({
       .then((r) => (r.ok ? r.json() : null))
       .then((user) => {
         if (controller.signal.aborted) return;
+        setBalance(user?.balance||0);
         const account = prior.current;
         prior.current = user?.email || "";
         if (!user || (account && account !== user.email)) {
@@ -72,6 +77,15 @@ export function Checkout({
       .catch(() => {});
     return () => controller.abort();
   }, [opened]);
+  const gross=lines.reduce((n,x)=>n+x.price*x.qty,0);
+  const limit=maximum(gross,balance);
+  const signature=JSON.stringify([account,rule,lines]);
+  const stale=choice.points>0 && (choice.key!==signature || choice.points>limit);
+  const spent=stale?0:choice.points;
+  const earned=calculate(lines,spent).reduce((n,x)=>n+x.earn,0);
+  function apply(points:number){
+    choose({key:signature,points});setDraft(points?String(points):"");
+  }
   return (
     <form
       className="shipping ym-hide-content ym-disable-keys"
@@ -95,16 +109,22 @@ export function Checkout({
         send(true);
         fail("");
         try {
-          requestId.current ||= crypto.randomUUID();
+          const storageKey="scentory.basket.v1";
+          try {
+            const saved=localStorage.getItem(storageKey);
+            if(saved && saved!==cartKey){fail("Корзина изменилась. Проверьте состав.");return;}
+            requestId.current=localStorage.getItem(storageKey+".request")||crypto.randomUUID();
+            localStorage.setItem(storageKey+".request",requestId.current);
+          } catch {requestId.current ||= crypto.randomUUID();}
           const response = await placeOrder({
             ...Object.fromEntries(form),
             cityCode: Number(form.get("cityCode")),
             lines,
-            signedIn: !!account,
+            signedIn: !!account, spent, rule,
             id: requestId.current,
           });
           if (response.error) fail(response.error);
-          else if (response.number) done(response.number, !!response.account);
+          else if ("number" in response && response.number) done(response.number, !!response.account);
         } catch {
           fail(
             "Не удалось подтвердить отправку. Повторите попытку, корзина сохранена.",
@@ -189,16 +209,32 @@ export function Checkout({
             </a>
           </span>
         </label>
+        <section className="redeem">
+          <strong>Сэ́нтрики · ≈{earned} S за заказ</strong>
+          {account?<><small>{account} · Доступно {balance} S</small>
+          <small>До 30% за товары. После списания — от 1 200 ₽.</small>
+          {(limit>0 || stale || spent>0) && <>
+            <label>Списать от 0 до {limit} S
+              <input type="number" step="1" min="0" max={limit} value={draft} onChange={e=>setDraft(e.target.value)}/>
+            </label>
+            <div><button type="button" disabled={!draft || !Number.isInteger(+draft) || +draft<0 || +draft>limit} onClick={()=>apply(+draft)}>Списать</button>
+            <button type="button" onClick={()=>apply(limit)}>Максимум</button>
+            <button type="button" onClick={()=>apply(0)}>Сбросить</button></div>
+          </>}
+          {stale && <small role="alert">Корзина или баланс изменились. Подтвердите сумму заново или сбросьте её.</small>}
+          <b>{spent?"Скидка −"+spent+" ₽":"Бонусы не применены"}</b>
+          <small>Баллы станут доступны через 14 дней после завершения оплаченного заказа.</small></>:<Link href="/account">Войдите до оформления, чтобы получить баллы</Link>}
+        </section>
         <div className="orderAmount">
           Доставка <span>Уточняется</span>
         </div>
         <div className="orderAmount">
           <strong>Итого за товары</strong>
-          {total}
+          {spent?<strong>{(gross/100-spent).toLocaleString("ru-RU")} ₽</strong>:total}
         </div>
         <button
           type="submit"
-          disabled={!eligible || busy}
+          disabled={!eligible || busy || stale}
           className="checkOrder"
         >
           {busy ? "Отправляем…" : "Оформить заказ"}

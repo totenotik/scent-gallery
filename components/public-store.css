@@ -474,3 +474,21 @@ body:has(.storeBasket[open]) {
   font-size:15px;font-weight:700;text-decoration:none
 }
 .storeBasket .emptyDrawer a:hover{background:#583872}
+.packPanel .earnStrip,.shipping .redeem{width:100%;margin-top:16px;background:linear-gradient(112deg,#faf1e6,#f3eef7);border:1px solid #ecdfd5;border-radius:14px;color:#302637;font-size:14px}
+.earnStrip summary{display:flex;align-items:center;gap:10px;cursor:pointer;padding:12px;list-style:none}
+.earnStrip summary::-webkit-details-marker{display:none}
+.earnStrip summary i,.lineReward:before{content:"";display:inline-block;width:32px;height:32px;background:center/contain no-repeat url(/sentriki.svg);vertical-align:middle;border-radius:8px;box-shadow:0 2px 6px #603c2517}
+.earnStrip summary span{letter-spacing:.1em;font-size:10px;color:#80523e}
+.earnStrip summary b{margin-left:auto;background:#fff9;padding:4px 9px;border-radius:16px;color:#97431f}
+.earnStrip summary:after{content:"⌄";font-size:18px;line-height:1;transform:translateY(-3px)}
+.earnStrip[open] summary:after{transform:rotate(180deg)}
+.earnStrip p,.earnStrip a{display:block;line-height:1.55;padding:0 16px 12px}
+.earnStrip a{color:#674489}
+.shipping .redeem{display:grid;min-width:0;gap:9px;padding:14px;overflow-wrap:anywhere}
+.shipping .redeem div{display:flex;gap:6px;flex-wrap:wrap}
+.shipping .redeem button{padding:8px 10px;background:white;border-radius:9px;font-size:13px}
+.shipping .redeem button:first-child{background:#684587;color:white}
+.shipping .redeem small,.storeBasket .lineReward{font-size:12px;color:#694637}
+.storeBasket .lineReward{grid-column:1/-1}
+.lineReward:before{width:18px;height:18px;margin-right:6px;box-shadow:none}
+@media(max-width:620px){.earnStrip summary span{display:none}.earnStrip summary{gap:6px;padding:9px;font-size:13px}}

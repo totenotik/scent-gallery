@@ -1,3 +1,4 @@
+import {balance} from "@/app/account/_points/data";
 import { owner } from "@/app/access";
 import { customer, db } from "@/lib/orders";
 
@@ -21,5 +22,6 @@ export async function GET(request: Request) {
         profile.address ||= last.address;
     }
   }
+  if(profile && params.has("checkout"))return Response.json({...profile,balance:await balance(profile.id)},{headers});
   return Response.json(profile ?? null, { headers });
 }

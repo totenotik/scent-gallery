@@ -591,3 +591,23 @@ body:has(.cab) {
 .cab .bankPanel button { justify-self:start }
 .cab .bankPanel small:empty { display:none }
 .cab .bankPay { display:inline-block; padding:12px 18px; border-radius:10px; background:var(--accent-cab); color:white; text-decoration:none }
+.cab .wallet{display:grid;gap:16px}
+.cab .sBalance{display:grid;grid-template-columns:1fr 1fr;gap:18px;background:linear-gradient(112deg,#302637,#573e60);padding:clamp(20px,4vw,36px);color:#fff;border-radius:20px}
+.cab .sBalance>div:first-child{background:url(/sentriki.svg) left top/36px no-repeat;padding-top:50px}
+.cab .sBalance>div+div{padding:50px 0 0 24px;border-left:1px solid #ffffff36}
+.cab .sBalance small{color:#f6d4bb;letter-spacing:.11em;font-size:11px}
+.cab .sBalance h2{color:white;font-size:clamp(26px,4vw,42px);margin:6px 0}
+.cab .sBalance p{color:#f5edf6;font-size:13px}
+.cab .wallet .sheet p,.cab .rules p{margin:12px 0;line-height:1.55}
+.cab .sEntry,.cab .ruleRow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0;border-top:1px solid var(--sand)}
+.cab .sEntry b{white-space:nowrap;color:var(--accent-cab)}
+.cab .sEntry small{display:block}
+.cab .rules label{display:flex;align-items:center;gap:10px;padding-block:5px}
+.cab .rules summary{cursor:pointer;color:var(--accent-cab);padding:8px 0}
+.cab .ruleRow{align-items:flex-start;flex-wrap:wrap}
+.cab .ruleRow details[open]{width:100%}
+.cab .rules input[type=checkbox]{width:18px;height:18px;flex-shrink:0;accent-color:var(--accent-cab)}
+.cab .rules .sEntry{flex-wrap:wrap}
+.cab .rules .sEntry input[type=number]{max-width:125px}
+.cab .rules button{position:sticky;bottom:12px}
+@media(max-width:600px){.cab .sBalance{grid-template-columns:1fr}.cab .sBalance>div+div{padding:14px 0 0;border-left:0;border-top:1px solid #ffffff36}}

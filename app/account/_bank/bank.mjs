@@ -82,9 +82,17 @@ export async function issue(sql, config, id, version, delivery, label) {
     vatType: "none",
     paymentMethod: "full_payment",
   });
-  const Items = o.items.map((i) =>
-    item(i.name.slice(0, 200) + " · " + label(i), i.price, i.qty, "goods"),
-  );
+  // Split a discounted line only when a kopeck remainder cannot be divided evenly.
+  const Items = o.items.flatMap((i) => {
+    const net = i.price * i.qty - (i.discount || 0);
+    const unit = Math.floor(net / i.qty),
+      remainder = net % i.qty;
+    const name = i.name.slice(0, 200) + " · " + label(i);
+    return [
+      item(name, unit, i.qty - remainder, "goods"),
+      ...(remainder ? [item(name, unit + 1, remainder, "goods")] : []),
+    ];
+  });
   if (delivery) Items.push(item("Доставка СДЭК", delivery, 1, "service"));
   let state;
   try {
@@ -137,7 +145,7 @@ export async function issue(sql, config, id, version, delivery, label) {
 
 export async function reconcile(sql, config, o) {
   const p = o.tochka;
-  if (p?.state !== "open" || p.merchant !== config.merchantId)
+  if (!["open", "paid", "partial"].includes(p?.state) || p.merchant !== config.merchantId)
     throw Error("Wrong merchant");
   const { Operation } = await bank(
     config,
@@ -153,10 +161,31 @@ export async function reconcile(sql, config, o) {
     (result.currency && result.currency !== "RUB")
   )
     throw Error("Payment mismatch");
+  if (p.state === "partial" && result.status !== "REFUNDED") {
+    await sql`update shop.orders set checked_at=now() where id=${o.id} and tochka->>'state'='partial' and tochka->>'operation'=${p.operation}`;
+    return;
+  }
+  if (p.state !== "open" || ["REFUNDED", "REFUNDED_PARTIALLY", "ON-REFUND"].includes(result.status)) {
+    if (result.status === "APPROVED") {
+      await sql`update shop.orders set checked_at=now() where id=${o.id} and paid and tochka->>'state'='paid' and tochka->>'operation'=${p.operation} and subtotal+delivery=${p.amount}`;
+    } else if (
+      ["REFUNDED", "REFUNDED_PARTIALLY", "ON-REFUND"].includes(result.status)
+    ) {
+      const full = result.status === "REFUNDED";
+      await sql`update shop.orders set paid=false,version=version+1,checked_at=now(),
+       status=case when ${full} then 'cancelled' else status end,
+       tochka=jsonb_set(tochka,'{state}',to_jsonb(${full ? "refunded" : "partial"}::text))
+       where id=${o.id} and tochka->>'state'=${p.state} and tochka->>'operation'=${p.operation} and subtotal+delivery=${p.amount}`;
+    }
+    return;
+  }
   const paid = result.status === "APPROVED";
-  if (!paid && result.status !== "EXPIRED") return;
-  await sql`update shop.orders set paid=${paid},version=version+1,
+  if (!paid && result.status !== "EXPIRED") {
+    await sql`update shop.orders set checked_at=now() where id=${o.id} and reward is not null and tochka->>'state'='open' and tochka->>'operation'=${p.operation}`;
+    return;
+  }
+  await sql`update shop.orders set paid=${paid},checked_at=now(),version=version+1,
     tochka=jsonb_set(tochka,'{state}',to_jsonb(${paid ? "paid" : "expired"}::text))
     where id=${o.id} and tochka->>'operation'=${p.operation} and tochka->>'state'='open'
-    and subtotal+delivery=${p.amount} and not paid`;
+    and subtotal+delivery=${p.amount} and not paid and status not in ('cancelled','done')`;
 }

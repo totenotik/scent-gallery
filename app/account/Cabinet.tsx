@@ -1,3 +1,5 @@
+import {Wallet} from "./_points/Wallet";
+import type {Reward} from "@/components/points";
 import { packLabel } from "@/components/packLabel";
 import Avatar from "./Avatar";
 import { readFile } from "node:fs/promises";
@@ -71,7 +73,7 @@ function RequestCard({
   detail = false, ready=false,
 }: {
   ready?:boolean;
-  order: Order & {tochka?:{state:string;url?:string}};
+  order: Order & {reward?:Reward;tochka?:{state:string;url?:string}};
   admin: boolean;
   base: string;
   detail?: boolean;
@@ -172,8 +174,10 @@ function RequestCard({
             {" "}
             <div className="receipt">
               <div className="acrow">
-                Товары<b>{rub(Number(o.subtotal))}</b>
+                Товары<b>{rub(Number(o.subtotal)+(o.reward?.spent||0)*100)}</b>
               </div>
+              {o.reward && <><div className="acrow">Сэ́нтрики<b>{o.reward.spent?"−"+o.reward.spent+" ₽":"Не применены"}</b></div>
+              {o.status!=="cancelled" && o.customer && <div className="acrow">За покупку<b>{bankState==="partial"?"На сверке":o.reward.earned+" S"}</b></div>}</>}
               <div className="acrow">
                 Доставка
                 <b>{o.delivery === null ? "Уточняется" : rub(o.delivery)}</b>
@@ -268,7 +272,7 @@ function RequestCard({
             Статус
             <select name="status" defaultValue={o.status}>
               {Object.entries(stages).map(([k, v]) => (
-                <option key={k} value={k}>
+                <option key={k} value={k} disabled={!!o.reward && ((k==="done"&&!o.paid)||(k==="cancelled"&&locked))}>
                   {v}
                 </option>
               ))}
@@ -289,13 +293,14 @@ function RequestCard({
             <input name="tracking" maxLength={80} defaultValue={o.tracking} />
           </label>
           <label className="paid">
-            <input type="checkbox" name="paid" disabled={locked} defaultChecked={o.paid} /> Оплата
+            <input type="checkbox" name="paid" disabled={locked || !!o.reward} defaultChecked={o.paid} /> Оплата
             получена
           </label>
           <button>Сохранить</button>
           <Delivery id={o.id} delivery={o.delivery} subtotal={Number(o.subtotal)} locked={locked}
             enabled={eligible} ready={ready} quote={eligible && o.delivery===null && !!o.pickup}/>
-          {paymentUrl && locked && <CopyLink url={paymentUrl} paid={o.paid}/>}
+          {["partial","refunded"].includes(bankState||"") && <strong>Возврат · проверьте операции в Точке и бонусный журнал</strong>}
+          {paymentUrl && ["open","paid"].includes(bankState||"") && <CopyLink url={paymentUrl} paid={o.paid}/>}
           {locked && !url && <small>Сверьте операцию в Точке перед повторным выставлением.</small>}
           {bankState==="expired" && <small>Срок ссылки истёк.</small>}
         </form>
@@ -436,6 +441,7 @@ export default async function Cabinet({
         </div>
         {error && <p role="alert">{error}</p>}
         {q.saved && <p role="status">Изменения сохранены</p>}
+        {tab==="bonuses" && <Wallet id={demo?undefined:user?.id} prefix={prefix}/>}
         {tab === "overview" && (
           <section className="welcome sheet">
             <small>SCENTORY · Личный кабинет</small>
