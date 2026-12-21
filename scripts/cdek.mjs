@@ -135,7 +135,7 @@ export async function sync(sql, env, request, single = null) {
   );
   if (origin.length !== 1 || !origin[0].code) throw Error("Check origin PVZ");
   for (const o of orders) {
-    const number = "SCENTORY-" + o.number;
+    const number = o.im_number || "SCENTORY-" + o.number;
     let claimed = false;
     try {
       const rows = await call(

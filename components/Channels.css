@@ -1,0 +1,11 @@
+.scentChannels{padding:14px 16px;background:#f7f4f8;border:1px solid #eae3ed;border-radius:14px;color:#302637;display:grid;gap:6px;margin:12px 0;font-size:14px;min-width:0}
+.scentChannels.scentChannels label{margin:0;display:flex;align-items:center;gap:9px;font-weight:600;line-height:1.35;font-size:14px;color:inherit;cursor:pointer}
+.scentChannels svg{flex:none;color:#684587}
+.scentChannels span{flex:1}
+.scentChannels.scentChannels small{color:#66576d;font-size:12px;line-height:1.4;padding-left:27px}
+.scentChannels label:not(:first-child){border-top:1px solid #e4dbe8;padding-top:10px;margin-top:4px}
+.scentChannels.scentChannels label input[role=switch]{appearance:none;display:block;cursor:pointer;flex:none;width:40px;height:24px;padding:3px;margin:0;border:0;border-radius:24px;background:#918c97;transition:background .15s}
+.scentChannels.scentChannels label input[role=switch]:checked{background:#69468a}
+.scentChannels input[role=switch]::before{content:"";display:block;width:18px;height:18px;border-radius:50%;background:white;transition:transform .15s}
+.scentChannels input[role=switch]:checked::before{transform:translateX(16px)}
+.scentChannels input:focus-visible{outline:2px solid #be5938;outline-offset:3px}
