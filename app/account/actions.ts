@@ -250,7 +250,11 @@ export async function changeOrder(form: FormData) {
     ? Math.round(Number(delivery.replace(",", ".")) * 100)
     : null;
   const updated =
-    await db()`update shop.orders set status=${status},tracking=${tracking},delivery=${cost},paid=${!!paid},version=version+1 where id=${id} and version=${version}`;
+    await db()`update shop.orders set status=${status},tracking=${tracking},delivery=${cost},
+    paid=case when (to_jsonb(orders)->'tochka'->>'state')='paid' then paid else ${!!paid} end,
+    version=version+1 where id=${id} and version=${version}
+    and (coalesce(to_jsonb(orders)->'tochka'->>'state','expired')='expired'
+      or (delivery=${cost} and not ${!!paid} and ((to_jsonb(orders)->'tochka'->>'state')='paid' or ${status} not in ('done','cancelled'))))`;
   redirect(
     "/admin/orders?id=" + id + (updated.count ? "&saved=1" : "&error=conflict"),
   );
