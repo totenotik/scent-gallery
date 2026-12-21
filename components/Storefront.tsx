@@ -40,7 +40,12 @@ export default async function Storefront({
     <PublicStore q={q} active="catalog">
       <main className="shop">
         {!brand && filtered && !q && <BreadcrumbSchema links={crumbs} />}
-        {overview && !filtered && <link rel="preload" as="image" href="/collections/all-bg.webp" media="not all and (max-width: 1560px) and (min-width: 741px) and (max-resolution: 1dppx)" fetchPriority="high" />}
+        {params.category === "oils" && !params.group && !params.season && (
+          <>
+            <link rel="preload" as="image" href="/collections/all-480.webp" media="(max-width:500px)" fetchPriority="high" />
+            <link rel="preload" as="image" href="/collections/all-bg.webp" media="(width > 500px)" fetchPriority="high" />
+          </>
+        )}
         {brand && !q && <h1 className="sr-only">{overview ? "Коллекции CandleScience" : page.name}</h1>}
         {(brand || filtered) && (
           <nav className="crumbs" aria-label="Хлебные крошки">
@@ -89,7 +94,7 @@ export default async function Storefront({
             ])}
             collectionTiles={overview && <Collections />}
             brandLogo={banners.logo && photo(banners.logo, "CandleScience")}
-            brandBanner={brand && page.cover && !q && !params.note && (
+            brandBanner={brand && !overview && page.cover && !q && !params.note && (
               <div className="brandHero">
                 <BrandBanner cover={page.cover} />
               </div>
@@ -116,7 +121,7 @@ export default async function Storefront({
               ],
             }))}
           >
-            {cards(matches, !brand || filtered)}
+            {cards(matches, !brand || filtered || overview)}
           </CatalogGrid>
         )}
         {brand && (

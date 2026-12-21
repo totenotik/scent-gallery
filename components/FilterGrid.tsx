@@ -188,7 +188,7 @@ export function CatalogGrid({
       return 0;
     }).map(({child})=>child);
   const banners = selected.group.filter(id => Object.hasOwn(tags, id));
-  if (!banners.length && brandBanner && params.catalog === "1") banners.push("all");
+  if (!banners.length && selected.category.length === 1 && selected.category[0] === "oils") banners.push("all");
   const reset = () => {
     change(parse({}));
     find({});
@@ -200,8 +200,8 @@ export function CatalogGrid({
         <section className="collectionHeroes" aria-label="Выбранные подборки">
           {banners.map(id => (
             <div className="collectionHero" key={id} data-collection={id}>
-              <span aria-hidden style={{backgroundImage: "url(/collections/" + (id === "hit" ? "popular" : id) + "-bg.webp)"}} />
-              {brandLogo && <div className="collectionLogo">{brandLogo}</div>}
+              <span aria-hidden style={id === "all" ? undefined : {backgroundImage: "url(/collections/" + (id === "hit" ? "popular" : id) + "-bg.webp)"}} />
+              {id !== "all" && brandLogo && <div className="collectionLogo">{brandLogo}</div>}
               <strong>{id === "all" ? "Все ароматические масла" : id === "new" ? "Новинки" : tags[id]}</strong>
             </div>
           ))}

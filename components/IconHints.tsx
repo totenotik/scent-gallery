@@ -18,14 +18,15 @@ export function IconHints() {
     function enter(event: PointerEvent | FocusEvent) {
       if ("pointerType" in event && event.pointerType === "touch") return;
       const el = event.target instanceof Element
-        ? event.target.closest<HTMLElement>("button,summary,a") : null;
+        ? event.target.closest<HTMLElement>("button,summary,a,select[title]") : null;
       if (!el || el === active || (event.type === "focusin" && !el.matches(":focus-visible"))) return;
       hide();
-      if (!el.querySelector("svg") || !(el.title || el.ariaLabel)) return;
+      const label = el.title || (el.querySelector("svg") && el.ariaLabel);
+      if (!label) return;
       active = el;
       title = el.title;
-      box.textContent = title || el.ariaLabel;
-      if (title && el.ariaLabel) el.removeAttribute("title");
+      box.textContent = label;
+      if (title && (el.ariaLabel || el.textContent?.trim())) el.removeAttribute("title");
       timer = window.setTimeout(() => {
         if (!el.isConnected || !el.getClientRects().length) return hide();
         const r = el.getBoundingClientRect();

@@ -10,6 +10,7 @@ export function BrandBanner({ cover }: { cover?: string }) {
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
+      className="tropicalCover"
       src="/banners/tropical.webp"
       srcSet="/banners/tropical-576.webp 576w, /banners/tropical-864.webp 864w, /banners/tropical-1206.webp 1206w, /banners/tropical.webp 2172w"
       sizes="(min-width: 1280px) 1204px, 94vw"
