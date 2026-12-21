@@ -249,6 +249,10 @@ def message(row,o):
     header=f"SCENTORY · Заказ №{int(row['number'])} · "
     footer=f"\n\nОткрыть заказ\n{SITE}/account?tab=orders&id={UUID(o['id'])}"
     track=o["track"]
+    if event=="invoice":
+        if o["paid"] or not o["revision"] or o["status"] in ("ready","done","cancelled"):
+            return None
+        return header+"Счёт готов\n\nСкачайте PDF-счёт в заказе и оплатите его по реквизитам."+footer
     if event=="payment":
         body=payment(o,footer)
         return header+body if body else None

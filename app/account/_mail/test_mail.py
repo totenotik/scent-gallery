@@ -1,0 +1,24 @@
+"""Offline MIME and link checks, no credentials required."""
+import runpy
+from pathlib import Path
+from uuid import uuid4
+
+m=runpy.run_path(str(Path(__file__).with_name("mailer.py")))
+url="https://merch.securepaytb.ru/order/?uuid="+str(uuid4())
+order=dict(id=str(uuid4()),email="user@example.test",number=123,revision=True,customer="buyer",
+           bank=dict(state="open",amount=201000,url=url),items=[dict(name="Лён <b>",mg=10000,qty=2,price=100000)],
+           delivery=11000,subtotal=190000,track="123456789",city="Пермь",address="Пункт",reward=dict(earned=38),
+           points=38,expires="31.10.2027",pdf="JVBERi0xLjcgJSVFT0Y=")
+for event in m["TITLES"]:
+    o=dict(order,event=event,paid=event in ("paid_track","ready","done","bonus_credit"),status="packing")
+    msg=m["compose"](o)
+    html=msg.get_body(("html",)).get_content()
+    assert "отзыв" not in html.lower() and "souwers" not in html.lower()
+    assert ("https://www.cdek.ru/ru/tracking?order_id=123456789" in html)==(event in ("paid_track","ready"))
+    assert (url in html)==(event=="payment")
+    assert bool(list(msg.iter_attachments()))==(event=="invoice")
+    assert "Лён <b>" not in html
+    assert msg.as_bytes()
+assert not m["relevant"](dict(order,event="payment",paid=True,status="packing"))
+assert not m["relevant"](dict(order,event="invoice",paid=False,status="cancelled"))
+print("EMAIL templates and tracking OK")
