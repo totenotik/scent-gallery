@@ -1,4 +1,5 @@
 "use client";
+import { SupportEmail } from "@/components/SupportEmail";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Eye, EyeOff, X } from "lucide-react";
@@ -150,9 +151,7 @@ export default function LoginDialog({
           {help && (
             <p className="loginHelp">
               Для восстановления доступа напишите с почты аккаунта на{" "}
-              <a href="mailto:souwers.ru@yandex.ru?subject=Восстановление%20доступа%20SCENTORY">
-                souwers.ru@yandex.ru
-              </a>
+              <SupportEmail subject="Восстановление доступа SCENTORY" />
               . Пароль отправлять не нужно.
             </p>
           )}

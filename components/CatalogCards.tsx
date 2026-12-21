@@ -113,6 +113,7 @@ export function TraitTabs({
     <div className="traitValues materialTags" role="group" aria-label="Назначение">
       {purpose.map(id => (
         <button type="button" key={id} data-purpose={id}
+          data-match={filters.highlighted(purposes[id]) || undefined}
           aria-pressed={filters.selected.purpose.includes(id)}
           onClick={() => filters.flip("purpose",id)}>{purposes[id]}</button>
       ))}
@@ -124,12 +125,18 @@ export function TraitTabs({
     ...facet.map(id => ({kind:"facet" as const, id})),
     ...family.slice(2).map(id => ({kind:"family" as const, id})),
   ];
-  const shown = tags.filter(({kind,id}, i) => expanded || i < 3 || filters.selected[kind].includes(id));
+  const ordered = tags.sort((a, b) =>
+    Number(filters.highlighted(terms[b.kind][b.id])) - Number(filters.highlighted(terms[a.kind][a.id]))
+  );
+  const shown = ordered.filter(({kind,id}, i) =>
+    expanded || i < 3 || filters.selected[kind].includes(id) || filters.highlighted(terms[kind][id])
+  );
   return (
     <div className="traitTabs">
       <div className="traitValues" role="group" aria-label="Характеристики аромата">
         {shown.map(({kind,id}) => (
           <button type="button" key={kind+id} data-kind={kind}
+            data-match={filters.highlighted(terms[kind][id]) || undefined}
             aria-pressed={filters.selected[kind].includes(id)}
             title={(kind === "family" ? "Семейство · " : "Оттенок · ") + terms[kind][id]}
             onClick={() => filters.flip(kind,id)}>{terms[kind][id]}</button>

@@ -1,3 +1,4 @@
+import { SupportEmail } from "@/components/SupportEmail";
 import { InfoPage } from "@/components/InfoPage";
 export const metadata = {
   robots: { index: false, follow: true },
@@ -5,7 +6,7 @@ export const metadata = {
   description:
     "Как сообщить о браке, оформить возврат товара и получить деньги за заказ.",
 };
-const support = <a href="mailto:souwers.ru@yandex.ru">souwers.ru@yandex.ru</a>;
+const support = <SupportEmail />;
 export default function HelpReturn() {
   return (
     <InfoPage title="Условия возврата товара">
