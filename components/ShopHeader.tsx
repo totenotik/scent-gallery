@@ -47,7 +47,7 @@ export function photo(id: string | undefined, alt: string, priority = false, ban
   );
 }
 import { collections } from "./Collections";
-const symbols = { all: Droplets, new: Sparkles, popular: Flame, winter: Snowflake, spring: Flower2, summer: Sun, autumn: Leaf };
+const symbols = { new: Sparkles, popular: Flame, winter: Snowflake, spring: Flower2, summer: Sun, autumn: Leaf };
 function CollectionIcon({ id }: { id: keyof typeof symbols }) {
   const Icon = symbols[id];
   return <Icon aria-hidden />;

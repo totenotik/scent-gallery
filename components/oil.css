@@ -26,11 +26,14 @@
   display: grid;
   place-items: center;
   align-self: start;
-  aspect-ratio: 1;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   overflow: hidden;
   color: var(--terracotta);
 }
-.oilPhoto img {
+.oil .oilPhoto img {
+  min-height: 0;
   width: 100%;
   height: 100%;
   object-fit: contain;
@@ -282,6 +285,7 @@
 }
 .oil .noteLink:hover { text-decoration-style: solid; }
 .oil .packPanel {
+  container-type: inline-size;
   margin-top: 20px;
   padding: clamp(14px, 2vw, 26px);
   border: 1px solid var(--sand);
@@ -314,10 +318,6 @@
 @media (max-width: 360px) {
   .oil .packPanel .weights { grid-template-columns: repeat(3, 1fr); }
 }
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .oilPhoto img { transition: transform .42s ease; }
-  .oilPhoto:hover img { transform: scale(1.075); }
-}
 .oil nav .catalogBack {
   display: inline-flex;
   align-items: center;
@@ -344,6 +344,12 @@
  .oil nav .catalogBack{margin-right:6px;padding:3px 6px;font-size:inherit;gap:3px}
  .oil nav .currentOil{display:none}
 }
-.oil .packPanel .weights[data-material]{display:flex;flex-wrap:wrap;gap:6px}
-.oil .packPanel .weights[data-material] button{min-height:34px;padding:5px 9px;border-radius:8px}
-.oil .weights[data-material] button b{font-size:12px}
+.oil .packPanel .weights[data-material] {
+  grid-template-columns: repeat(auto-fit, minmax(calc((100% - 30px) / 6), 1fr));
+  gap: 6px;
+}
+@container (width < 516px) {
+  .oil .packPanel .weights[data-material] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
