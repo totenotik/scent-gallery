@@ -311,7 +311,7 @@ export function Basket({
           : <button title="Скопировать ссылку" aria-label="Скопировать ссылку" onClick={()=>copyList([p],qty)}><Copy/></button>}
         </div>
       </div>
-      {!favorite && <small className="lineReward">≈{Math.ceil(p.price*n*p.rate/1000000)} S · {p.rate/100}% до списания</small>}
+      {!favorite && p.rate>0 && <small className="lineReward">≈{Math.ceil(p.price*n*p.rate/1000000)} S · {p.rate/100}% до списания</small>}
       {n>max && <small>Недостаточно товара в наличии</small>}
     </article>
   }
@@ -383,7 +383,8 @@ export function Basket({
                 : "✓ Минимальный заказ набран"}</span>
             </div>
             <p>Заявка без предоплаты. После проверки наличия менеджер уточнит стоимость доставки и способ оплаты.</p>
-            {started && <Checkout mapKey={mapKey} eligible={!clearing && sum>=minimumOrder} lines={lines.map(p=>({id:p.id,qty:qty[p.id],price:p.price,rate:p.rate,product:p.product}))} rule={lines[0].rule} cartKey={raw}
+            {started && !lines[0].rule && <p role="alert">Оформление временно недоступно. Обновите страницу через несколько минут. Корзина сохранена.</p>}
+            {started && lines[0].rule && <Checkout mapKey={mapKey} eligible={!clearing && sum>=minimumOrder} lines={lines.map(p=>({id:p.id,qty:qty[p.id],price:p.price,rate:p.rate,product:p.product}))} rule={lines[0].rule} cartKey={raw}
               done={(number,account)=>{
                 const remaining=counts(snapshot());
                 for(const line of lines){
@@ -624,7 +625,7 @@ export function PackActions({ id, size, price }: { id: string; size: string; pri
       </button>
       {status && <span role="status">{status}</span>}
       </div>}
-      {pack && price>0 && <details className="earnStrip">
+      {pack && pack.rate>0 && price>0 && <details className="earnStrip">
         <summary><i aria-hidden="true"/><strong>Начислим ≈{Math.ceil(price*amount*pack.rate/1000000)} S</strong><span>СЭ́НТРИКИ</span><b>{pack.rate/100}%</b></summary>
         <p>1 Сэ́нтрик = 1 ₽. Начисляем 1–2% за товары после скидок, без доставки. На акции и отдельные товары — 1%. Баллы доступны через 14 дней после завершения оплаченного заказа и действуют 180 дней.</p>
         <Link href="/account?tab=bonuses">Бонусная система в личном кабинете →</Link>

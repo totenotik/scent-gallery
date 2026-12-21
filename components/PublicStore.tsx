@@ -20,12 +20,17 @@ export async function PublicStore({
   active?: string;
   q?: string;
 }) {
-  const [data,config] = await Promise.all([catalog(),policy()]);
+  const [data,config] = await Promise.all([catalog(),policy().catch(() => {
+    // The deployment probe runs without a network. Keep the catalog readable,
+    // but do not estimate rewards or allow checkout with unknown rules.
+    console.error("Ставки бонусной программы недоступны");
+    return null;
+  })]);
   const packs = data.products
     .filter((p) => p.visible)
     .flatMap((p) =>
       p.variants.map((v) => ({
-        id: v.variant_id, ...termsFor(config.rules,p,v), rule:config.version,
+        id: v.variant_id, ...(config ? termsFor(config.rules,p,v) : {rate:0,old:0}), rule:config?.version ?? "",
         name: p.name,
         cover: p.cover,
         product: p.product_id,
