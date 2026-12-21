@@ -1,3 +1,5 @@
+import { OilDocument } from "./OilDocument";
+import { ReviewTopics } from "./ReviewTopics";
 import { CatalogBack } from "./CatalogBack";
 import OilSearch from "./OilSearch";
 import { Tags } from "./Tags";
@@ -181,6 +183,7 @@ export function OilCard({
           ) : null}
         </div>
         <div className="oilDocs">
+          <ReviewTopics product={p} />
           {docs.length > 0 && (
             <section>
               <h2>Документы</h2>
@@ -191,19 +194,17 @@ export function OilCard({
                   Allergen: FileText,
                 }[k];
                 return (
-                  <a
-                    className={"pdf " + k}
+                  <OilDocument
+                    kind={k}
                     key={k}
-                    href={p.docs?.[k]}
-                    target="_blank"
-                    rel="noopener noreferrer"
+                    href={preview ? p.docs![k]! : `/oils/document?id=${p.product_id}&type=${k}`}
                   >
                     <i>
                       <Icon />
                     </i>
                     {files[k]}
                     <ArrowUpRight size={17} />
-                  </a>
+                  </OilDocument>
                 );
               })}
             </section>
