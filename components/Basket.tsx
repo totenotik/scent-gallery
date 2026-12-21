@@ -297,7 +297,7 @@ export function Basket({
       </Link>
       <div className="lineTotals">
         {favorite || opened ? <AnimatedSum sum={p.price*n} /> : <strong>{rub(p.price*n)}</strong>}
-        {p.rate>0 && <small className="lineReward"><RewardHint value={"≈"+Math.ceil(p.price*n*p.rate/1000000)} /></small>}
+        {!favorite && p.rate>0 && <small className="lineReward"><RewardHint value={"≈"+Math.ceil(p.price*n*p.rate/1000000)} /></small>}
       </div>
       <button title="Удалить товар" className="lineRemove" aria-label={"Удалить · "+p.name} onClick={()=>{
         report("");
@@ -380,7 +380,7 @@ export function Basket({
         </div>}
         {total > 0 && (
           <>
-            <h3 aria-live="polite">Товары {opened ? <AnimatedSum sum={sum} /> : rub(sum)}</h3>
+            <h3 className="basketSum" aria-live="polite">Сумма: {opened ? <AnimatedSum sum={sum} /> : rub(sum)}</h3>
             <div className="orderGoal" data-half={sum >= minimumOrder/2} data-reached={sum >= minimumOrder}>
               <div><span>Минимальный заказ</span><b>{rub(minimumOrder)}</b></div>
               <div className="goalTrack" role="progressbar" aria-label="Минимальный заказ"

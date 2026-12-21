@@ -9,6 +9,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 <!-- END:nextjs-agent-rules -->
 
 ## Работа с scent-gallery
+- Меняй дизайн только по прямой просьбе владельца и только в указанной части интерфейса. При функциональных правках сохраняй цвета, размеры, расположение и стили остальных элементов.
 - Перед работой с рабочим сервером прочитай OPERATIONS.md. Не путай локальную копию Codex с сервером Selectel.
 
 - Начинай с чтения AGENTS.md, PROJECT_CONTEXT.md, PROGRESS.md, TODO.md, RECOVERY.md, CHANGELOG.md и README.md. Проверь ветку и изменения через `git status -sb`, текущий коммит через `git log -1 --oneline`.

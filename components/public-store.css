@@ -295,19 +295,18 @@ body:has(.storeBasket[open]) {
 .lineWeights{gap:4px}
 .storeBasket .lineWeights button{width:auto;height:34px;padding:0 8px;font-size:13px;border:1px solid var(--sand);border-radius:8px}
 .storeBasket .lineWeights button[aria-pressed=true]{background:#69468a;color:white;border-color:transparent}
-.lineQuantity{border-radius:20px;background:#efe9f2;gap:0}
+.storeBasket .lineQuantity{gap:0;background:#f7eee7;color:#853e27;border:1px solid var(--sand);padding:2px;border-radius:12px}
 .lineQuantity output{min-width:24px;text-align:center;font-size:14px;font-weight:700}
-.storeBasket .lineQuantity button{background:transparent}
+.storeBasket .basketSum{text-align:right}
 .storeBasket .lineActions .lineBuy{background:var(--terracotta);color:white;border-radius:11px}
 .drawerButtons{margin:18px 0;gap:10px}
 .storeBasket .drawerButtons button{width:auto;flex:1;min-height:44px;height:auto;padding:10px;border-radius:12px;gap:6px;background:#efe9f2;font-size:14px}
 .storeBasket .drawerButtons button:first-child:not(:only-child){background:var(--plum);color:white}
 .storeBasket .shopLine button:enabled:hover,.storeBasket .drawerButtons button:hover{box-shadow:0 0 0 1px #69468a}
-.savedDrawer .lineQuantity{background:#f7eee7;color:#853e27;border:1px solid var(--sand);padding:2px;border-radius:12px}
-.savedDrawer .lineQuantity button{width:30px;height:30px;background:white;color:#914329;border-radius:8px}
+.storeBasket .lineQuantity button{width:30px;height:30px;background:white;color:#914329;border-radius:8px}
 .savedDrawer .drawerButtons button:first-child:not(:only-child){background:var(--terracotta)}
 .savedDrawer .lineActions button:enabled:hover,.savedDrawer .drawerButtons button:first-child:enabled:hover{box-shadow:0 0 0 1px #914329}
-.savedDrawer .lineQuantity button:enabled:hover{background:#ecd9cc}
+.storeBasket .lineQuantity button:enabled:hover{background:#ecd9cc;box-shadow:0 0 0 1px #914329}
 .sharedList>a{display:flex;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--sand)}
 .sharedList>a img{margin:0;width:60px;height:75px;object-fit:cover;border-radius:9px}
 .sharedList>a strong{margin-left:auto;white-space:nowrap}
@@ -490,14 +489,14 @@ body:has(.storeBasket[open]) {
 .shipping .redeem button:first-child{background:#684587;color:white}
 .shipping .redeem small{font-size:12px;color:#61565b}
 .shopLine .lineTotals{display:flex;flex-direction:column;align-items:flex-end;gap:1px}
-.storeBasket .shopLine .lineReward{display:flex;font-size:13px;margin-right:-3px;color:var(--plum)}
+.storeBasket .shopLine .lineReward{display:flex;font-size:13px;margin-right:-3px;color:#69468a}
 .redeem .rewardAmount{vertical-align:middle;white-space:nowrap;gap:4px}
 .redeem .rewardAmount>span{width:15px;height:15px}
 .storeBasket .lineReward button.rewardAmount,
 .storeBasket .shipping .redeem button.rewardAmount {
   display:inline-flex;align-items:center;width:auto;height:26px;min-height:26px;
   padding:0 3px;border:0;border-radius:6px;background:transparent;
-  color:var(--plum);font:inherit;font-weight:700;cursor:help;
+  color:#69468a;font:inherit;font-weight:700;cursor:help;
 }
 .iconHint.rewardHint:popover-open{width:max-content;white-space:pre-line;font-size:12px;line-height:1.3;padding:5px 8px;border-radius:7px}
 .storeBasket .shopLine .lineReward button.rewardAmount:hover{box-shadow:none}
