@@ -21,6 +21,8 @@ import {
 import { catalog, dir } from "@/lib/store";
 import { owner, accountAdmin } from "@/app/access";
 import { inspectCustomer, saveProfile, changeOrder, registerShipment } from "./actions";
+import { Delivery, CopyLink } from "./_bank/Payment";
+import { link, credentials } from "./_bank/bank.mjs";
 import "./cabinet.css";
 
 const timeline = {
@@ -34,6 +36,8 @@ const timeline = {
 };
 const rub = (price: number) => (price / 100).toLocaleString("ru-RU") + " ₽";
 const errors: Record<string, string> = {
+  review: "Проверьте операцию в Точке. Повторное выставление заблокировано до сверки.",
+  rejected: "Точка отклонила запрос. Проверьте подключение, состав и данные для чека.",
   shipment: "Не удалось подтвердить трек. Проверьте ПВЗ и статус накладной в СДЭК.",
   missing: "Клиент с такой почтой не найден.",
   fields: "Проверьте заполнение полей.",
@@ -64,13 +68,18 @@ function RequestCard({
   order: o,
   admin,
   base,
-  detail = false,
+  detail = false, ready=false,
 }: {
-  order: Order;
+  ready?:boolean;
+  order: Order & {tochka?:{state:string;url?:string}};
   admin: boolean;
   base: string;
   detail?: boolean;
 }) {
+  const bankState=o.tochka?.state;
+  const locked=!!bankState && bankState!=="expired";
+  const paymentUrl=link(o.tochka?.url);
+  const eligible=!locked && !o.paid && ["new","confirmed","packing"].includes(o.status);
   const url = base + (admin ? "?" : "&") + "id=" + o.id;
   const current =
     o.tracking && ["new", "confirmed", "packing"].includes(o.status)
@@ -184,6 +193,8 @@ function RequestCard({
                 {o.paid ? "Заказ оплачен" : "Не оплачен"}
               </span>
             </div>
+            {!admin && !o.paid && bankState==="open" && paymentUrl && o.status!=="cancelled" &&
+              <a className="bankPay" href={paymentUrl} rel="noreferrer">Оплатить картой или СБП</a>}
             <section className="receipt">
               <strong>Доставка СДЭК</strong>
               <div>
@@ -264,17 +275,6 @@ function RequestCard({
             </select>
           </label>
           <label>
-            Доставка, ₽
-            <input
-              name="delivery"
-              type="number"
-              step="0.01"
-              min="0"
-              max="9999999"
-              defaultValue={o.delivery === null ? "" : o.delivery / 100}
-            />
-          </label>
-          <label>
             Трек СДЭК
             {o.shipment && (
               <small>
@@ -289,16 +289,15 @@ function RequestCard({
             <input name="tracking" maxLength={80} defaultValue={o.tracking} />
           </label>
           <label className="paid">
-            <input type="checkbox" name="paid" defaultChecked={o.paid} /> Оплата
+            <input type="checkbox" name="paid" disabled={locked} defaultChecked={o.paid} /> Оплата
             получена
           </label>
           <button>Сохранить</button>
-          <div>
-            <button type="button" disabled>
-              Выставить ссылку на оплату
-            </button>
-            <small>Интернет-эквайринг пока не подключён.</small>
-          </div>
+          <Delivery id={o.id} delivery={o.delivery} subtotal={Number(o.subtotal)} locked={locked}
+            enabled={eligible} ready={ready} quote={eligible && o.delivery===null && !!o.pickup}/>
+          {paymentUrl && locked && <CopyLink url={paymentUrl} paid={o.paid}/>}
+          {locked && !url && <small>Сверьте операцию в Точке перед повторным выставлением.</small>}
+          {bankState==="expired" && <small>Срок ссылки истёк.</small>}
         </form>
       )}
     </article>
@@ -381,6 +380,7 @@ export default async function Cabinet({
  ${status && tab === "orders" ? sql`and ${filterStatus}=${status}` : sql``}
  order by number desc limit ${tab === "overview" ? 2 : 21} offset ${tab === "orders" ? (page - 1) * 20 : 0}`
       : [];
+  const ready = !!(admin && id && orders.length && Object.hasOwn(orders[0],"tochka") && await credentials().catch(()=>null));
   const [stats] =
     tab === "overview" || admin
       ? await sql`select count(*) as total,count(*) filter(where status='new') as fresh,count(*) filter(where status not in ('done','cancelled')) as active from shop.orders where ${scope}`
@@ -545,7 +545,7 @@ export default async function Cabinet({
                 base={base}
                 order={o}
                 admin={admin}
-                detail={!!id}
+                ready={ready} detail={!!id}
               />
             ))}
           </div>
