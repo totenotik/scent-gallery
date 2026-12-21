@@ -23,20 +23,34 @@ export function IconHints() {
       if (!el || el === active || (event.type === "focusin" && !el.matches(":focus-visible"))) return;
       hide();
       const logo = el.dataset.logoHint;
-      const label = logo || el.dataset.rewardHint || el.title || (el.querySelector("svg") && el.ariaLabel);
+      const reward = el.dataset.rewardHint;
+      const label = logo || reward || el.title || (el.querySelector("svg") && el.ariaLabel);
       if (!label) return;
       active = el;
       title = el.title;
       box.classList.toggle("logoHint", !!logo);
+      box.classList.toggle("rewardHint", !!reward);
       box.textContent = label;
       if (title && (el.ariaLabel || el.textContent?.trim())) el.removeAttribute("title");
       timer = window.setTimeout(() => {
         if (!el.isConnected || !el.getClientRects().length) return hide();
-        const r = el.getBoundingClientRect();
+        const coin = reward && el.querySelector(".rewardAmount > span");
+        const r = (coin || el).getBoundingClientRect();
         box.showPopover();
         const w = box.offsetWidth, h = box.offsetHeight;
         let left = r.left + (r.width - w) / 2, top = r.top - h - 7;
-        if (logo && r.bottom + 6 + h <= innerHeight) top = r.bottom + 6;
+        if (reward) {
+          const field = el.getBoundingClientRect();
+          if (el.tagName === "SUMMARY" && r.right + 8 + w < field.right - 65) {
+            left = r.right + 8;
+            top = r.top + (r.height - h) / 2;
+          } else {
+            left = field.left;
+            if (el.tagName === "SUMMARY") left = r.left + (r.width - w) / 2;
+            top = field.bottom + h + 10 <= innerHeight ? field.bottom + 5 : field.top - h - 5;
+          }
+          top = Math.max(5, Math.min(innerHeight - h - 5, top));
+        } else if (logo && r.bottom + 6 + h <= innerHeight) top = r.bottom + 6;
         else if (top < 5) {
           left = r.left >= w + 12 ? r.left - w - 8 : r.right + 8;
           top = Math.max(5, r.top + (r.height - h) / 2);

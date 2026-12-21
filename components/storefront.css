@@ -726,15 +726,6 @@ body:has(.searchScreen[open]){overflow:hidden}
 [data-view=list] .cardPacks .packOptions button{
   min-width:0;min-height:30px;padding:0;border-radius:8px
 }
-[data-view=list] .listingCard:has(.materialTags){
-  display:grid;grid-template-columns:76px minmax(0,1fr) max(34%,244px);
-  grid-template-rows:auto auto;gap:5px 12px;align-content:center
-}
-[data-view=list] .listingCard:has(.materialTags) .coverLink{display:contents}
-[data-view=list] .listingCard:has(.materialTags) .cardPhoto{grid-area:1/1/3/2;width:100%}
-[data-view=list] .listingCard:has(.materialTags) h2{grid-area:1/2;align-self:end}
-[data-view=list] .materialTags{grid-area:2/2;align-self:start;padding:0;margin:0}
-[data-view=list] .listingCard:has(.materialTags) .cardPacks{grid-area:1/3/3/4;margin:0;min-width:0}
 @container product-list (min-width:701px) and (max-width:904px){
   [data-view=list] .packOptions[data-material] + .cardTotal{
     grid-template-columns:1fr auto auto;grid-template-rows:auto auto;column-gap:6px
@@ -742,10 +733,6 @@ body:has(.searchScreen[open]){overflow:hidden}
   [data-view=list] .packOptions[data-material] + .cardTotal>span{grid-area:2/1}
   [data-view=list] .packOptions[data-material] + .cardTotal .coverHeart{grid-area:1/2/3/3}
   [data-view=list] .packOptions[data-material] + .cardTotal :is(.coverBasket,.packStepper){grid-area:1/3/3/4}
-}
-@container product-list (max-width:700px){
-  [data-view=list] .listingCard:has(.materialTags){grid-template-columns:50px minmax(0,1fr);gap:6px 10px}
-  [data-view=list] .listingCard:has(.materialTags) .cardPacks{grid-area:3/1/4/-1;margin-top:4px}
 }
 
 /* Фасовки основ рядом с обложкой, цена и корзина на всю ширину. */

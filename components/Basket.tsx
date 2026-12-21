@@ -319,7 +319,7 @@ export function Basket({
           : <button title="Скопировать ссылку" aria-label="Скопировать ссылку" onClick={()=>copyList([p],qty)}><Copy/></button>}
         </div>
       </div>
-      {!favorite && p.rate>0 && <small className="lineReward"><RewardHint value={"≈"+Math.ceil(p.price*n*p.rate/1000000)} /></small>}
+      {p.rate>0 && <small className="lineReward"><RewardHint value={"≈"+Math.ceil(p.price*n*p.rate/1000000)} /></small>}
       {n>max && <small>Недостаточно товара в наличии</small>}
     </article>
   }

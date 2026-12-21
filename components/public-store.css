@@ -495,7 +495,9 @@ body:has(.storeBasket[open]) {
 @media(max-width:540px){.storeBasket .shopLine .lineReward{margin-left:-62px}}
 .storeBasket .lineReward button.rewardAmount,
 .storeBasket .shipping .redeem button.rewardAmount {
-  display:inline-flex;align-items:center;width:auto;min-height:26px;
+  display:inline-flex;align-items:center;width:auto;height:26px;min-height:26px;
   padding:0 3px;border:0;border-radius:6px;background:transparent;
   color:var(--plum);font:inherit;font-weight:700;cursor:help;
 }
+.iconHint.rewardHint:popover-open{width:max-content;white-space:pre-line;font-size:12px;line-height:1.3;padding:5px 8px;border-radius:7px}
+.storeBasket .shopLine .lineReward button.rewardAmount:hover{box-shadow:none}

@@ -108,7 +108,7 @@ export function TraitTabs({
   const filters = useContext(TraitFilters);
   const list = useContext(ListView);
   const [expanded, setExpanded] = useState(false);
-  if (!filters) return null;
+  if (!filters || list) return null;
   if (purpose.length) return (
     <div className="traitValues materialTags" role="group" aria-label="Назначение">
       {purpose.map(id => (
@@ -119,7 +119,7 @@ export function TraitTabs({
       ))}
     </div>
   );
-  if (list || (!family.length && !facet.length)) return null;
+  if (!family.length && !facet.length) return null;
   const tags = [
     ...family.slice(0, 2).map(id => ({kind:"family" as const, id})),
     ...facet.map(id => ({kind:"facet" as const, id})),
