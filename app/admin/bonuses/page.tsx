@@ -1,3 +1,4 @@
+import { RuleSearch } from "./RuleSearch";
 import { redirect } from "next/navigation";
 import { owner, accountAdmin } from "@/app/access";
 import { StaffHeader } from "@/app/account/StaffHeader";
@@ -126,51 +127,59 @@ export default async function Bonuses({
                 </label>
               ))}
             </details>
-            {data.products.map((p) => (
-              <div key={p.product_id} className="ruleRow">
-                <label>
-                  <input
-                    type="checkbox"
-                    name="product"
-                    value={p.product_id}
-                    defaultChecked={rules.products.includes(p.product_id)}
-                  />
-                  {p.name}
-                  {!p.visible ? " · скрыт" : ""}
-                </label>
-                <details>
-                  <summary>Фасовки и акции</summary>
-                  {p.variants.map((v) => (
-                    <div key={v.variant_id} className="sEntry">
-                      <label>
-                        <input
-                          type="checkbox"
-                          name="variant"
-                          value={v.variant_id}
-                          defaultChecked={rules.variants.includes(v.variant_id)}
-                        />
-                        {packLabel(v)} · {v.price / 100} ₽ ·{" "}
-                        {termsFor(rules, p, v).rate / 100}%
-                      </label>
-                      <label>
-                        Старая цена, ₽
-                        <input
-                          type="number"
-                          step=".01"
-                          min="0"
-                          name={"old-" + v.variant_id}
-                          defaultValue={
-                            rules.old[v.variant_id]
-                              ? rules.old[v.variant_id] / 100
-                              : ""
-                          }
-                        />
-                      </label>
-                    </div>
-                  ))}
-                </details>
-              </div>
-            ))}
+            <RuleSearch
+              rows={data.products.map((p) => ({
+                id: p.product_id,
+                text: [p.name, ...p.variants.map((v) => v.sku)].join(" "),
+                fields: (
+                  <>
+                    <label>
+                      <input
+                        type="checkbox"
+                        name="product"
+                        value={p.product_id}
+                        defaultChecked={rules.products.includes(p.product_id)}
+                      />
+                      {p.name}
+                      {!p.visible ? " · скрыт" : ""}
+                    </label>
+                    <details>
+                      <summary>Фасовки и акции</summary>
+                      {p.variants.map((v) => (
+                        <div key={v.variant_id} className="sEntry">
+                          <label>
+                            <input
+                              type="checkbox"
+                              name="variant"
+                              value={v.variant_id}
+                              defaultChecked={rules.variants.includes(
+                                v.variant_id,
+                              )}
+                            />
+                            {packLabel(v)} · {v.price / 100} ₽ ·{" "}
+                            {termsFor(rules, p, v).rate / 100}%
+                          </label>
+                          <label>
+                            Старая цена, ₽
+                            <input
+                              type="number"
+                              step=".01"
+                              min="0"
+                              name={"old-" + v.variant_id}
+                              defaultValue={
+                                rules.old[v.variant_id]
+                                  ? rules.old[v.variant_id] / 100
+                                  : ""
+                              }
+                            />
+                          </label>
+                        </div>
+                      ))}
+                    </details>
+                  </>
+                ),
+              }))}
+            />
             <button>Сохранить правила</button>
           </form>
         </section>

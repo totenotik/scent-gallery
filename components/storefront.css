@@ -662,24 +662,6 @@ body:has(.searchScreen[open]){overflow:hidden}
 @media(min-width:701px) and (max-width:1200px){
  .stickyNav header nav{gap:8px 12px;flex-wrap:wrap}
 }
-.shop .hero a{position:relative;container-type:inline-size}
-/* The original CandleScience banner has a printed button behind the link label. */
-.shop .hero a:has(> .heroAction)::before{
- content:"";position:absolute;left:2.9%;top:62.6%;width:17.3%;height:17%;
- background:linear-gradient(100deg,#f7e5d7,#f8e3d4 60%,#f6e2d1);
- mask:linear-gradient(to right,transparent,#000 4% 96%,transparent),
-      linear-gradient(transparent,#000 11% 89%,transparent);
- mask-composite:intersect;pointer-events:none
-}
-.heroAction{
- position:absolute;left:3.85%;top:71%;transform:translateY(-50%);
- width:max(13.5%,66px);height:max(10.8%,19px);display:grid;place-items:center;
- color:white;background:#322030;font-size:max(1.95cqw,10px);font-weight:600;line-height:1;
- border-radius:max(.75cqw,4px);cursor:pointer
-}
-@media(hover:hover){.heroAction:hover{background:#483148}}
-.heroAction:active,.hero a:focus-visible .heroAction{background:#483148}
-@media(prefers-reduced-motion:no-preference){.heroAction{transition:background-color .18s ease}}
 .shop :is(.quickFind,.facetFind,.oilSearch) input::-webkit-search-cancel-button{display:none}
 .shop :is(.quickFind,.facetFind,.oilSearch) button.searchClear{
  display:grid;place-items:center;width:34px;height:34px;flex:none;padding:0;

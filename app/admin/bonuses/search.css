@@ -1,0 +1,21 @@
+.cab .ruleSearch {
+  display: flex;
+  align-items: center;
+  position: relative;
+  gap: 12px;
+  margin: 8px 0 16px;
+}
+.cab .ruleSearch svg { position: absolute; left: 12px; color: var(--accent-cab); pointer-events: none; }
+.cab .ruleSearch input[type="search"] {
+  margin: 0;
+  min-width: 0;
+  padding-left: 38px;
+  font-size: 16px;
+}
+.cab .ruleSearch input:focus-visible { outline: 2px solid var(--accent-cab); }
+.ruleSearch span { white-space: nowrap; font-size: 13px; font-variant-numeric: tabular-nums; }
+.cab .ruleRow[hidden] { display: none; }
+@media (max-width: 520px) {
+  .cab .ruleSearch { flex-wrap: wrap; gap: 5px; }
+  .cab .ruleSearch svg { top: 13px; }
+}
