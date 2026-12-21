@@ -9,8 +9,10 @@ export function IconHints() {
     let active: HTMLElement | null = null;
     let title = "";
     let timer: number;
+    let frame = 0;
     function hide() {
       clearTimeout(timer);
+      cancelAnimationFrame(frame);
       if (box.matches(":popover-open")) box.hidePopover();
       if (active && title && !active.hasAttribute("title")) active.title = title;
       active = null;
@@ -34,12 +36,29 @@ export function IconHints() {
       if (title && (el.ariaLabel || el.textContent?.trim())) el.removeAttribute("title");
       timer = window.setTimeout(() => {
         if (!el.isConnected || !el.getClientRects().length) return hide();
-        const coin = reward && el.querySelector(".rewardAmount > span");
+        const coin = reward && el.tagName === "SUMMARY" && el.querySelector(".rewardAmount > span");
         const r = (coin || el).getBoundingClientRect();
         box.showPopover();
         const w = box.offsetWidth, h = box.offsetHeight;
         let left = r.left + (r.width - w) / 2, top = r.top - h - 7;
-        if (reward) {
+        const drawer = el.closest("dialog.storeBasket");
+        if (drawer) {
+          // Keep the hint beside its control even when the drawer reflows.
+          const bounds = drawer.getBoundingClientRect();
+          left = Math.max(bounds.left + 5, Math.min(bounds.right - w - 5, left));
+          const bottom = Math.min(innerHeight, bounds.bottom);
+          top = r.bottom + 5 + h <= bottom - 5 ? r.bottom + 5 : r.top - h - 5;
+          top = Math.max(bounds.top + 5, top);
+          const watch = () => {
+            if (active !== el) return;
+            const now = el.getBoundingClientRect();
+            if (!el.isConnected || !drawer.hasAttribute("open") ||
+                now.x !== r.x || now.y !== r.y || now.width !== r.width || now.height !== r.height)
+              return hide();
+            frame = requestAnimationFrame(watch);
+          };
+          frame = requestAnimationFrame(watch);
+        } else if (reward) {
           const field = el.getBoundingClientRect();
           if (el.tagName === "SUMMARY" && r.right + 8 + w < field.right - 65) {
             left = r.right + 8;

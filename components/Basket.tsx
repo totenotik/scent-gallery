@@ -12,7 +12,7 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
-import { ChevronDown, Heart, Share2, Plus, Minus, X, Copy, Trash2 } from "lucide-react";
+import { ChevronDown, Heart, Share2, Plus, Minus, X, Trash2 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import dynamic from "next/dynamic";
@@ -297,7 +297,6 @@ export function Basket({
       </Link>
       <div className="lineTotals">
         {favorite || opened ? <AnimatedSum sum={p.price*n} /> : <strong>{rub(p.price*n)}</strong>}
-        {p.rate>0 && <small className="lineReward"><RewardHint value={"≈"+Math.ceil(p.price*n*p.rate/1000000)} /></small>}
       </div>
       <button title="Удалить товар" className="lineRemove" aria-label={"Удалить · "+p.name} onClick={()=>{
         report("");
@@ -319,7 +318,7 @@ export function Basket({
             <button title="Увеличить количество" aria-label="Увеличить количество" disabled={n>=max} onClick={()=>step(1)}><Plus/></button>
           </div>
           {favorite ? <button className="lineBuy" title="Добавить в корзину" aria-label="Добавить в корзину" disabled={!max || n+(qty[p.id]||0)>max} onClick={()=>addSaved([p])}><ScentoryBasket/></button>
-          : <button title="Скопировать ссылку" aria-label="Скопировать ссылку" onClick={()=>copyList([p],qty)}><Copy/></button>}
+          : p.rate>0 && <small className="lineReward"><RewardHint value={"≈"+Math.ceil(p.price*n*p.rate/1000000)} /></small>}
         </div>
       </div>
       {n>max && <small>Недостаточно товара в наличии</small>}
@@ -380,7 +379,7 @@ export function Basket({
         </div>}
         {total > 0 && (
           <>
-            <h3 aria-live="polite">Товары {opened ? <AnimatedSum sum={sum} /> : rub(sum)}</h3>
+            <h3 className="basketSum" aria-live="polite">Сумма: {opened ? <AnimatedSum sum={sum} /> : rub(sum)}</h3>
             <div className="orderGoal" data-half={sum >= minimumOrder/2} data-reached={sum >= minimumOrder}>
               <div><span>Минимальный заказ</span><b>{rub(minimumOrder)}</b></div>
               <div className="goalTrack" role="progressbar" aria-label="Минимальный заказ"

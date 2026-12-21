@@ -2,7 +2,7 @@ import { normalize } from "@/lib/oil";
 import { searchForms } from "./layoutSearch";
 
 // One missing, extra, replaced or transposed letter. Never correct SKUs or numbers.
-function closeWord(a: string, b: string) {
+export function closeWord(a: string, b: string) {
   if (Math.abs(a.length - b.length) > 1 || b.length < 4) return false;
   let i = 0;
   while (i < a.length && a[i] === b[i]) i++;

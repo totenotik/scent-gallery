@@ -3,7 +3,7 @@ import { useMemo, Children, createContext, useState, type ReactNode } from "reac
 import { useRouter, useSearchParams } from "next/navigation";
 import { Search, Grid2X2, Grid3X3, List, SlidersHorizontal, X } from "lucide-react";
 import { terms, normalize, keys } from "@/lib/oil";
-import { traitSearch } from "./traitSearch";
+import { traitHighlights, traitSearch } from "./traitSearch";
 import { exactRows } from "./exactSearch";
 import { SearchClear } from "./SearchClear";
 import { similarQuery } from "./similar";
@@ -119,8 +119,7 @@ export function CatalogGrid({
     ...fields.flatMap(k => facets[i][k].map(id=>names[k][id])),
   ].join(" "))), [sortRows,facets]);
   const traits = traitSearch(quick);
-  const preset = typeof params.q === "string" ? traitSearch(params.q) : undefined;
-  const highlighted = (label: string) => !!(traits?.highlights(label) || preset?.highlights(label));
+  const highlighted = traitHighlights(quick, typeof params.q === "string" ? params.q : "");
   const words = traits ? [] : normalize(quick).split(" ").filter(Boolean).map(searchForms);
   const direct = words.length ? exactRows(sortRows, quick, row => row.skus) : undefined;
   const preferred = new Set(direct);

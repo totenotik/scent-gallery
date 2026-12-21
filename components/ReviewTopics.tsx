@@ -200,11 +200,8 @@ export function ReviewTopics({ product }: { product: Product }) {
   const [total, ...rows] = summary;
   return (
     <section className="reviewTopics">
-      <h2>На основе отзывов</h2>
-      <a href={product.manufacturer} target="_blank" rel="noopener noreferrer">
-        CandleScience ↗
-      </a>
-      <span> · Всего отзывов — {total}</span>
+      <h2>Оценки покупателей</h2>
+      <span>Всего отзывов — {total}</span>
       <ul>
         {rows.map(([Icon, label, count]) => (
           <li key={label}>

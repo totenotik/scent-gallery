@@ -360,7 +360,6 @@
   line-height: 1.4;
 }
 .oil .reviewTopics h2 { margin-bottom: 5px; color: var(--ink, #302637); }
-.reviewTopics a { color: #813e28; text-decoration: underline; text-underline-offset: 3px; }
 .reviewTopics ul { margin: 20px 0 16px; padding: 0; display: grid; gap: 14px; }
 .reviewTopics li {
   display: grid;
