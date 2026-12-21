@@ -1,5 +1,7 @@
 """Dedicated Scentory MAX worker. Credentials stay on the host outside the web root."""
 import re
+from decimal import Decimal
+from uuid import UUID
 import json
 import os
 import secrets
@@ -115,10 +117,7 @@ def write_private(path, data, mode):
 LABELS = {
     "connected":"MAX подключён. Теперь сюда будут приходить уведомления о ваших заказах и баллах.",
     "test":"Тестовое уведомление. Бот на связи, заказы и баланс не изменились.",
-    "new":"Заказ оформлен", "confirmed":"Заказ подтверждён", "packing":"Собираем заказ",
-    "shipped":"Заказ отправлен", "tracking":"Трек-номер доступен в кабинете",
-    "paid":"Оплата получена", "payment":"Ссылка на оплату доступна в кабинете",
-    "ready":"Заказ готов к выдаче", "done":"Заказ завершён", "cancelled":"Заказ отменён",
+    "cancelled":"Заказ отменён",
     "bonus_credit":"Начисление", "bonus_spend":"Списание", "bonus_cancel":"Возврат баллов",
     "bonus_revoke":"Отзыв начисления",
 }
@@ -158,34 +157,178 @@ def incoming(token, update):
             notify(token,uid,f"Код Scentory для подключения MAX\n{code}\nВведите в своём профиле в течение 10 минут. Никому не передавайте код.\n{SITE}/account?tab=profile#notifications")
 
 
-def message(row):
-    text = "СЭ́НТОРИ · " + LABELS[row["event"]]
-    if row["number"]:
-        text += " · №" + str(int(row["number"]))
-    if row["points"] is not None:
-        text += f"\n{int(row['points']):+d} S"
-    return text + "\n" + SITE + "/account?tab=" + ("bonuses" if row["points"] is not None else "orders")
+def clean(value):
+    return " ".join(str(value or "").split())
+
+
+def money(kopecks):
+    rub,frac=divmod(int(kopecks),100)
+    return f"{rub:,}".replace(",", " ") + (f",{frac:02d}" if frac else "") + " ₽"
+
+
+def pack(item):
+    size=int(item.get("ml") or item.get("mg") or 0)
+    if not size:
+        return ""
+    unit,scale=("л",1000) if item.get("ml") else (("кг",1000000) if size>=1000000 else ("г",1000))
+    return format((Decimal(size)/scale).normalize(),"f").replace(".",",")+" "+unit
+
+
+def payment(o,footer):
+    bank=o.get("bank") or {}
+    if not o["revision"] or o["paid"] or bank.get("state")!="open" or o["status"] in ("ready","done","cancelled"):
+        return None
+    url=bank.get("url") or ""
+    if not re.fullmatch(r"https://(?:merch\.securepaytb\.ru|pay\.tochka\.com)/[^\s<>]+",url):
+        raise ValueError("Invalid payment link")
+    total=int(o["subtotal"])+int(o["delivery"])
+    if bank["amount"]!=total:
+        raise ValueError("Payment mismatch")
+    gross=0
+    lines=[]
+    for item in o["items"]:
+        q,price=int(item["qty"]),int(item["price"])
+        gross+=q*price
+        name=" · ".join(filter(None,[clean(item["name"]),pack(item)]))
+        lines.append(f"• {name}\n  {q} × {money(price)} = {money(q*price)}")
+    discount=gross-int(o["subtotal"])
+    if discount<0:
+        raise ValueError("Order mismatch")
+    head="Можно оплатить\n\nМы проверили состав заказа и стоимость доставки.\n\n📦 В заказе\n"
+    end=f"\n\nТовары · {money(gross)}"
+    if discount:
+        end+=f"\nСкидка и сэ́нтрики · −{money(discount)}"
+    end+=f"\n🚚 Доставка СДЭК · {money(o['delivery'])}\nК оплате · {money(total)}\n\n💳 Перейти к оплате\n{url}"+footer
+    # Keep one notification even for a long cart. Preserve the total and both links.
+    while lines and len((head+"\n".join(lines)+end).encode("utf-16-le"))>7500:
+        lines.pop()
+    if len(lines)<len(o["items"]):
+        lines.append(f"Ещё позиций в кабинете · {len(o['items'])-len(lines)}")
+    return head+"\n".join(lines)+end
+
+
+def message(row,o):
+    event=row["event"]
+    if row["number"] is None:
+        return "СЭ́НТОРИ · "+LABELS[event]+f"\n{SITE}/account?tab=profile#notifications"
+    if not o.get("id"):
+        return None
+    header=f"SCENTORY · Заказ №{int(row['number'])} · "
+    footer=f"\n\nОткрыть заказ\n{SITE}/account?tab=orders&id={UUID(o['id'])}"
+    track=o["track"]
+    if event=="payment":
+        body=payment(o,footer)
+        return header+body if body else None
+    if event=="paid_track":
+        if not o["paid"] or not re.fullmatch("[0-9]+",track) or o["status"] in ("ready","done","cancelled"):
+            return None
+        text=("Оплата получена\n\n✅ Оплата подтверждена. Спасибо!\n📦 Накладная СДЭК создана."
+              f"\n\nТрек СДЭК · {track}\nОтследить отправление\nhttps://www.cdek.ru/ru/tracking?order_id={track}")
+    elif event=="ready" and o["status"]=="ready":
+        city,address=clean(o["city"]),clean(o["address"])
+        place=address if city.casefold() in address.casefold() else ", ".join(filter(None,[city,address]))
+        text="Готов к выдаче\n\nВаш заказ можно забрать в пункте выдачи СДЭК."
+        if place:
+            text+="\n\n📍 "+place
+        if re.fullmatch("[0-9]+",track):
+            text+="\nТрек СДЭК · "+track
+    elif event=="cancelled" and o["status"]=="cancelled":
+        text=LABELS[event]
+    elif event.startswith("bonus_"):
+        text=LABELS[event]+f" · {int(row['points']):+d} S"
+    else:
+        return None
+    return header+text+footer
+
+
+# The CDEK credentials remain inside the application container. Only the
+# registered provider UUID goes into this fixed read-only lookup.
+CDEK_READ = """
+const env=process.env;
+if(env.CDEK_ENABLED!=='true'||env.CDEK_MODE!=='live') process.exit(2);
+const call=async (path,options)=>{
+ const r=await fetch('https://api.cdek.ru/v2/'+path,{...options,signal:AbortSignal.timeout(9000),redirect:'error'});
+ if(!r.ok)throw Error();
+ return r.json();
+};
+const auth=await call('oauth/token',{method:'POST',body:new URLSearchParams({
+ grant_type:'client_credentials',client_id:env.CDEK_CLIENT_ID,client_secret:env.CDEK_CLIENT_SECRET})});
+if(!auth.access_token)throw Error();
+const {entity:e,requests}=await call('orders/'+process.argv[2],{headers:{Authorization:'Bearer '+auth.access_token}});
+console.log(JSON.stringify({uuid:e.uuid,number:e.number,track:e.cdek_number,point:e.delivery_point,
+ invalid:e.is_deleted||requests?.some(r=>r.state==='INVALID'||r.type==='DELETE'),
+ states:e.statuses?.map(s=>s.code)}));
+"""
+
+
+def shipment(o):
+    result = subprocess.run(["docker","exec","-i","scentory-app","node","--input-type=module",
+                             "-",str(UUID(o["uuid"]))],input=CDEK_READ.encode(),
+                            capture_output=True,check=True,timeout=24)
+    return json.loads(result.stdout)
+
+
+def matches(o, carrier):
+    states=carrier.get("states") or []
+    return (not carrier.get("invalid") and carrier.get("uuid")==o["uuid"]
+            and carrier.get("number")==o["reference"] and str(carrier.get("track"))==o["track"]
+            and o["point"] and carrier.get("point")==o["point"] and bool(states)
+            and not any(s in ("INVALID","DELETED","NOT_ACCEPTED","DELIVERED","REMOVED","CANCELLED")
+                        or "RETURN" in s for s in states))
+
+
+def current_order(eid,uid):
+    result=sql(f"""SELECT json_build_object('id',o.id,'status',o.status,'paid',o.paid,
+            'track',btrim(o.tracking),'city',o.city,'address',o.address,'items',o.items,
+            'subtotal',o.subtotal,'delivery',o.delivery,'bank',o.tochka,
+            'revision',v.id IS NOT NULL,'confirmed',v.confirmed,'registered',v.registered,
+            'uuid',v.carrier_uuid,'reference',v.merchant_number,'point',v.point)
+          FROM shop.max_events e JOIN shop.max_links l USING(customer)
+          LEFT JOIN shop.orders o ON o.customer=e.customer AND o.number=e.number
+          LEFT JOIN shop.max_verified v ON v.id=o.id
+          WHERE e.id={eid} AND l.enabled AND l.recipient={uid} AND e.state='checking'""")
+    return result[0] if result else None
 
 
 def flush(token):
     batch = sql("""WITH picks AS (
       SELECT e.id,l.recipient FROM shop.max_events e JOIN shop.max_links l USING(customer)
-      WHERE e.state='queued' AND l.enabled ORDER BY e.id LIMIT 15 FOR UPDATE OF e SKIP LOCKED)
-      UPDATE shop.max_events e SET state='sending' FROM picks p WHERE e.id=p.id
+      LEFT JOIN shop.orders o ON e.number=o.number AND o.customer=e.customer
+      WHERE e.state='queued' AND l.enabled AND (e.retry_at IS NULL OR e.retry_at<=now())
+      AND (e.event!='paid_track' OR o.status IN ('ready','done','cancelled')
+           OR (o.paid AND btrim(o.tracking) ~ '^[0-9]+$'))
+      ORDER BY e.id LIMIT 15 FOR UPDATE OF e SKIP LOCKED)
+      UPDATE shop.max_events e SET state='checking' FROM picks p WHERE e.id=p.id
       RETURNING json_build_object('id',e.id,'recipient',p.recipient,'number',e.number,'event',e.event,'points',e.points)""")
     for row in sorted(batch,key=lambda r:r["id"]):
         eid, uid = int(row["id"]), int(row["recipient"])
-        if not sql(f"""SELECT 1 FROM shop.max_events e JOIN shop.max_links l USING(customer)
-          WHERE e.id={eid} AND l.enabled AND l.recipient={uid} AND e.state='sending'"""):
+        try:
+            o=current_order(eid,uid)
+            body=message(row,o) if o else None
+            if body and row["event"] in ("paid_track","ready"):
+                if not o["confirmed"] or not o["registered"]:
+                    raise ValueError("unverified")
+                carrier=shipment(o)
+                if not matches(o,carrier) or current_order(eid,uid)!=o:
+                    raise ValueError("shipment_changed")
+        except Exception as exc:
+            print("MAX verification",eid,type(exc).__name__,flush=True)
+            sql(f"UPDATE shop.max_events SET state='queued',retry_at=now()+interval '5 minutes' WHERE id={eid} AND state='checking'")
+            continue
+        if not body:
+            sql(f"UPDATE shop.max_events SET state='cancelled' WHERE id={eid}")
+            continue
+        if not sql(f"""UPDATE shop.max_events e SET state='sending' FROM shop.max_links l
+         WHERE e.id={eid} AND e.state='checking' AND l.enabled AND l.customer=e.customer
+           AND l.recipient={uid} RETURNING 1"""):
             continue
         try:
-            notify(token,uid,message(row))
+            notify(token,uid,body)
             status = "sent"
         except Retry:
-            sql(f"UPDATE shop.max_events SET state='queued' WHERE state='sending' AND id>={eid}")
+            sql(f"UPDATE shop.max_events SET state='queued' WHERE state='checking' OR (state='sending' AND id={eid})")
             raise
         except Exception as exc:
-            # Unknown delivery is never resent automatically.
             print("MAX delivery",eid,type(exc).__name__,flush=True)
             status = "unknown"
         sql(f"UPDATE shop.max_events SET state='{status}' WHERE id={eid}")
@@ -209,7 +352,7 @@ def run(token):
         sys.exit("Бот изменился. Проверьте прежние привязки.")
     marker_file = ROOT/"profile.marker"
     marker = int(marker_file.read_text()) if marker_file.exists() else None
-    sql("UPDATE shop.max_events SET state='unknown' WHERE state='sending'")
+    sql("UPDATE shop.max_events SET state='unknown' WHERE state='sending'; UPDATE shop.max_events SET state='queued' WHERE state='checking'")
     while True:
         try:
             flush(token)
@@ -226,19 +369,30 @@ def run(token):
             time.sleep(1)
         except Exception as exc:
             print("MAX worker",type(exc).__name__,flush=True)
+            sql("UPDATE shop.max_events SET state='queued' WHERE state='checking'")
             time.sleep(60 if isinstance(exc,Retry) else 10)
 
 
 def install(token):
     name,bot = identity(token)
     base=Path(__file__).resolve().parent
-    sql((base/"schema.sql").read_text())
+    unit="scentory-profile-max.service"
+    active=subprocess.run(["systemctl","is-active","--quiet",unit]).returncode==0
+    if active:
+        subprocess.run(["systemctl","stop",unit],check=True)
+    try:
+        sql((base/"schema.sql").read_text())
+    except Exception:
+        if active:
+            subprocess.run(["systemctl","start",unit],check=True)
+        raise
     if sql(f"SELECT 1 FROM shop.max_bot WHERE bot<>{bot}"):
         sys.exit("Установлен другой бот")
     write_private(Path("/usr/local/sbin/scentory-profile-max.py"),Path(__file__).read_bytes(),0o700)
     write_private(Path("/etc/systemd/system/scentory-profile-max.service"),UNIT.encode(),0o644)
     subprocess.run(["systemctl","daemon-reload"],check=True)
     subprocess.run(["systemctl","enable","scentory-profile-max.service"],check=True)
+    sql("UPDATE shop.max_bot SET seen=to_timestamp(0)")
     subprocess.run(["systemctl","restart","scentory-profile-max.service"],check=True)
     for _ in range(25):
         time.sleep(1)

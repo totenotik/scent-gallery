@@ -27,7 +27,7 @@ BEGIN
  END IF;
  IF action='pause' THEN
    UPDATE shop.max_links SET enabled=false WHERE customer=uid;
-   UPDATE shop.max_events SET state='cancelled' WHERE customer=uid AND state='queued';
+   UPDATE shop.max_events SET state='cancelled' WHERE customer=uid AND state IN ('queued','checking');
    RETURN 'paused';
  END IF;
  IF NOT EXISTS(SELECT FROM shop.max_bot WHERE seen>now()-interval '2 minutes') THEN RETURN 'offline'; END IF;
@@ -51,16 +51,48 @@ END $$;
 REVOKE ALL ON FUNCTION shop.max_setting(uuid,text,text) FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION shop.max_setting(uuid,text,text) TO scentory_app;
 
+-- A change to tracking/status also bumps orders.version. Only financial and
+-- fulfilment fields belong to the immutable payment revision.
+CREATE TABLE IF NOT EXISTS shop.max_invoices(
+ purchase uuid PRIMARY KEY REFERENCES shop.orders ON DELETE CASCADE,
+ operation text UNIQUE NOT NULL, revision text NOT NULL, snapshot bytea NOT NULL);
+CREATE OR REPLACE FUNCTION shop.max_snapshot(o shop.orders) RETURNS bytea LANGUAGE sql STABLE
+ SET search_path=pg_catalog AS $$
+ SELECT sha256(convert_to(jsonb_build_array(o.customer,o.items,o.subtotal,o.delivery,o.pickup,
+    o.city,o.address,o.tochka->>'merchant',o.tochka->>'url')::text,'UTF8'))
+$$;
+ALTER TABLE shop.max_events ADD COLUMN IF NOT EXISTS retry_at timestamptz;
+CREATE OR REPLACE VIEW shop.max_verified AS
+ SELECT o.id, s.carrier_uuid, s.merchant_number, o.pickup->>'code' AS point,
+   (s.mode='live' AND s.state='registered' AND s.carrier_uuid IS NOT NULL AND
+    s.merchant_number='SCENTORY-'||o.number AND o.pickup->>'mode'='live'
+    AND btrim(o.tracking) ~ '^[0-9]+$') AS registered,
+   (o.paid AND o.tochka->>'state'='paid' AND o.checked_at IS NOT NULL AND EXISTS(
+      SELECT FROM shop.bank_history h WHERE h.purchase=o.id AND h.operation=i.operation
+        AND h.amount=o.subtotal+o.delivery AND h.state='paid')
+    AND NOT EXISTS(SELECT FROM shop.bank_history h WHERE h.operation=i.operation
+        AND h.state IN ('refunded','partial'))) AS confirmed
+ FROM shop.orders o JOIN shop.max_invoices i ON i.purchase=o.id
+    AND i.operation=o.tochka->>'operation' AND i.revision=o.tochka->>'paymentLinkId'
+    AND i.snapshot=shop.max_snapshot(o) AND (o.tochka->>'amount')=(o.subtotal+o.delivery)::text
+ LEFT JOIN shop.shipments s ON s.order_id=o.id;
+
 CREATE OR REPLACE FUNCTION shop.max_notify() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog AS $$
 DECLARE uid uuid; n bigint; kind text; amount bigint;
 BEGIN
  IF TG_TABLE_NAME='orders' THEN
    uid:=NEW.customer; n:=NEW.number;
-   IF TG_OP='INSERT' THEN kind:='new';
-   ELSIF NEW.status IS DISTINCT FROM OLD.status THEN kind:=NEW.status;
-   ELSIF NEW.paid AND NOT OLD.paid THEN kind:='paid';
-   ELSIF NEW.tochka->>'state'='open' AND OLD.tochka->>'state' IS DISTINCT FROM 'open' THEN kind:='payment';
-   ELSIF NEW.tracking<>'' AND NEW.tracking IS DISTINCT FROM OLD.tracking THEN kind:='tracking';
+   IF NEW.tochka->>'state'='open' AND OLD.tochka->>'state'='pending'
+       AND NEW.tochka->>'paymentLinkId' ~ ('^SC-'||n||'-[0-9]+$')
+       AND NEW.tochka->>'operation' IS NOT NULL THEN
+     INSERT INTO shop.max_invoices VALUES(NEW.id,NEW.tochka->>'operation',NEW.tochka->>'paymentLinkId',shop.max_snapshot(NEW))
+       ON CONFLICT(purchase) DO UPDATE SET operation=excluded.operation,revision=excluded.revision,snapshot=excluded.snapshot;
+     kind:='payment';
+   ELSIF NEW.status IS DISTINCT FROM OLD.status AND NEW.status IN ('ready','cancelled') THEN
+     kind:=NEW.status;
+   ELSIF NEW.status NOT IN ('ready','done','cancelled')
+     AND ((NEW.paid AND NOT OLD.paid) OR (NEW.tracking<>OLD.tracking AND btrim(NEW.tracking) ~ '^[0-9]+$')) THEN
+     kind:='paid_track';
    END IF;
  ELSE
    SELECT customer,number INTO uid,n FROM shop.orders WHERE id=NEW.purchase;
@@ -77,7 +109,9 @@ BEGIN
 END $$;
 REVOKE ALL ON FUNCTION shop.max_notify() FROM PUBLIC;
 DROP TRIGGER IF EXISTS max_order ON shop.orders;
-CREATE TRIGGER max_order AFTER INSERT OR UPDATE OF status,paid,tochka,tracking ON shop.orders FOR EACH ROW EXECUTE FUNCTION shop.max_notify();
+CREATE TRIGGER max_order AFTER UPDATE OF status,paid,tochka,tracking ON shop.orders FOR EACH ROW EXECUTE FUNCTION shop.max_notify();
 DROP TRIGGER IF EXISTS max_bonus ON shop.reward_log;
 CREATE TRIGGER max_bonus AFTER INSERT ON shop.reward_log FOR EACH ROW EXECUTE FUNCTION shop.max_notify();
+UPDATE shop.max_events SET state='cancelled' WHERE state='queued'
+ AND event IN ('new','confirmed','packing','paid','tracking','shipped','done');
 COMMIT;
