@@ -132,7 +132,7 @@ export default async function Storefront({
         )}
         {brand && (
           <div className="brandIntro" data-brand-banner>
-            <p>{page.description}</p>
+            {photo("82db0491-4afc-4aea-811d-50f820f457bf", "Канистры с маслами CandleScience", false, true)}
           </div>
         )}
       </main>
