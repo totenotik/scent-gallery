@@ -374,3 +374,41 @@
 .reviewTopics li div { grid-column: 2 / -1; height: 5px; background: #eee9f2; border-radius: 6px; }
 .reviewTopics li i { display: block; height: 100%; background: #70498a; border-radius: inherit; }
 .oil .reviewTopics small { display: block; font-size: 12px; }
+
+.oilDocs { min-width: 0; }
+.oil .oilImpression h2 { margin-bottom: 8px; }
+.oil .oilImpression p { margin: 0; font-size: 15px; }
+.oilPairsHead, .oilPairsHead > div { display: flex; align-items: center; gap: 6px; }
+.oilPairsHead { justify-content: space-between; margin-bottom: 16px; }
+.oil .oilPairsHead h2 { margin: 0; line-height: 1.25; }
+.oilPairsHead button {
+  display: grid; place-items: center; color: var(--plum);
+  width: 34px; height: 34px; border: 1px solid var(--sand);
+  border-radius: 10px; background: white; cursor: pointer;
+}
+.oilPairsHead button:disabled { opacity: .4; cursor: default; }
+.oilPairsHead button:enabled:hover { background: var(--warm); }
+.oilPairsTrack {
+  display: flex; gap: 12px; overflow-x: auto;
+  scroll-snap-type: x mandatory; scrollbar-width: none;
+}
+.oilPairsTrack::-webkit-scrollbar { display: none; }
+.oilPairsTrack a {
+  display: flex; flex-direction: column;
+  flex: 0 0 calc((100% - 24px) / 3); min-width: 0;
+  scroll-snap-align: start; font-size: 14px; line-height: 1.35;
+}
+.oilPairsTrack a:focus-visible { outline-offset: -2px; }
+.oilPairsTrack a:hover strong { color: var(--terracotta); }
+.oil .oilPairsTrack img {
+  display: block; width: 100%; aspect-ratio: 1; height: auto;
+  object-fit: cover; margin: 0 0 8px; border-radius: 12px;
+}
+.oilPairsTrack span { display: block; margin-top: auto; padding-top: 4px; color: #61565b; font-size: 12px; }
+@media (prefers-reduced-motion: no-preference) {
+  .oilPairsTrack { scroll-behavior: smooth; }
+}
+@media (max-width: 940px) {
+  .oilPairsTrack a { flex-basis: calc((100% - 12px) / 2); }
+  .oil .oilPairsHead h2 { font-size: 18px; }
+}
