@@ -244,7 +244,7 @@ export default function Studio({
                 {t}
               </button>
             ))}
-          <Link href="/admin/orders" prefetch={false}>Заказы</Link><Link href="/admin/users" prefetch={false}>Пользователи</Link></nav>
+          <Link href="/admin/orders" prefetch={false}>Заказы</Link><Link href="/admin/users" prefetch={false}>Пользователи</Link><Link href="/admin/seo" prefetch={false}>SEO · AI-аналитик</Link></nav>
           <a href="/" target="_blank">
             Витрина <ArrowUpRight />
           </a>

@@ -30,6 +30,7 @@ const profile = z.object({
     .max(250)
     .regex(/[\p{L}\d]/u),
 });
+const sessionSeconds = 14 * 24 * 60 * 60;
 const attempts = new Map<string, number>();
 let expires = 0,
   total = 0;
@@ -90,7 +91,11 @@ export async function authenticate(form: FormData) {
   }
   const token = randomBytes(32).toString("hex");
   await sql`delete from shop.sessions where expires<=now()`;
-  await sql`insert into shop.sessions(token,customer,expires) values(${digest(token)},${id},now()+interval '14 days')`;
+  // The signed admin proof must expire with this specific customer session.
+  const [session] = await sql<{ expires: Date }[]>`
+    insert into shop.sessions(token,customer,expires)
+    values(${digest(token)},${id},now()+${sessionSeconds}::int * interval '1 second')
+    returning expires`;
   const jar = await cookies();
   jar.delete("scent_owner");
   jar.delete("sc_staff");
@@ -99,16 +104,16 @@ export async function authenticate(form: FormData) {
     secure: process.env.SCENT_STUDIO_SECURE === "1",
     sameSite: "lax",
     path: "/",
-    maxAge: 1209600,
+    maxAge: sessionSeconds,
   });
   if (mode === "login" && id === adminId()) {
-    const exp = String(Date.now() + 8 * 3600000);
+    const exp = String(session.expires.getTime());
     jar.set("sc_staff", exp + "." + staffProof(id, token, exp), {
       httpOnly: true,
       secure: process.env.SCENT_STUDIO_SECURE === "1",
       sameSite: "strict",
       path: "/",
-      maxAge: 28800,
+      maxAge: sessionSeconds,
     });
     redirect("/admin/orders");
   }
