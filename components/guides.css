@@ -81,7 +81,35 @@
   text-decoration: underline;
   text-underline-offset: 4px;
 }
-.storeFaq > div {
+.oil .oilGrid:has(.oilDocuments) ~ .storeFaq {
+  margin-top: 12px;
+}
+.faqHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin-bottom: 16px;
+}
+:is(.shop, .oil) .storeFaq .faqHeading h2 {
+  margin: 0;
+}
+.faqHeading button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #603d80;
+  font:
+    600 14px/1.4 Manrope,
+    sans-serif;
+  min-height: 36px;
+  cursor: pointer;
+}
+.faqHeading button:hover {
+  text-decoration: underline;
+}
+.faqRows > div {
   border-top: 1px solid var(--sand, #e6dfd6);
 }
 .storeFaq h3 button {
@@ -99,10 +127,12 @@
 .storeFaq button[aria-expanded="true"] {
   color: #603d80;
 }
-.storeFaq button span {
+.faqRows button svg {
   color: #bb5535;
-  font-size: 22px;
-  line-height: 1;
+  flex: none;
+}
+.faqRows button[aria-expanded="true"] svg {
+  transform: rotate(180deg);
 }
 .storeFaq button:focus-visible {
   outline: 2px solid #69468a;
@@ -112,7 +142,7 @@
   color: #645e67;
 }
 .storeFaq p {
-  color: #554f59;
+  color: #212023;
   max-width: 80ch;
   white-space: pre-line;
   padding: 0 0 0 14px;

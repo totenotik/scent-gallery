@@ -274,7 +274,7 @@ body:has(.storeBasket[open]) {
 .pvzResults small{display:block;color:#69468a;margin-top:3px}
 :is(.storeBasket,.cab) .shipping .pvzResults button:is(:hover,:focus-visible){background:#eee8f5}
 .pickupInfo{display:grid;gap:6px}
-.footWord img {width:156px;height:auto;max-width:100%;display:block;background:var(--warm);padding:7px 10px;border-radius:6px}
+.footWord img {width:156px;height:auto;max-width:100%;display:block;background:var(--warm);padding:4px 10px;border-radius:6px}
 .footWord:has(img)::after {display:none}
 .basketNotice:not(:empty){display:grid;gap:8px;pointer-events:none}
 .noticeBody button{pointer-events:auto}

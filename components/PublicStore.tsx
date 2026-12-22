@@ -1,3 +1,4 @@
+import { contacts } from "./ProductSchema";
 import {policy} from "@/app/account/_points/data";
 import {termsFor} from "./points";
 import { SupportEmail } from "@/components/SupportEmail";
@@ -70,7 +71,7 @@ export async function PublicStore({
                 {photo(data.banners.header, "SCENTORY")}
               </Link>
               <p>Поставщик ароматических масел</p>
-              <p>г. Пермь, ул. Солдатова, 26А</p>
+              <p>г. {contacts.city}, {contacts.street}</p>
             </div>
             <div>
               <h2>Покупателям</h2>
@@ -80,7 +81,7 @@ export async function PublicStore({
             </div>
             <div>
               <h2>Связаться с нами</h2>
-              <a className="footNumber" href="tel:+79091019706">
+              <a className="footNumber" href={"tel:" + contacts.telephone}>
                 +7 (909) 101-97-06
               </a>
               <p>WhatsApp · Telegram · MAX</p>
