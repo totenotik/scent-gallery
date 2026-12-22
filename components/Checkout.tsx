@@ -7,22 +7,7 @@ import { placeOrder } from "@/app/account/actions";
 import Link from "next/link";
 
 import { DeliveryFields } from "./DeliveryFields";
-function mask(value: string) {
-  const digits = value.replace(/\D/g, "");
-  const d = (
-    (/^[78]/.test(digits) && digits.length !== 10) || value.startsWith("+7")
-      ? digits.slice(1)
-      : digits
-  ).slice(0, 10);
-  if (!d) return "";
-  return (
-    "+7 (" +
-    d.slice(0, 3) +
-    (d.length > 3 ? ") " + d.slice(3, 6) : "") +
-    (d.length > 6 ? "-" + d.slice(6, 8) : "") +
-    (d.length > 8 ? "-" + d.slice(8) : "")
-  );
-}
+import { maskPhone, PhoneField } from "./PhoneField";
 export function Checkout({
   total,
   mapKey,
@@ -73,7 +58,7 @@ export function Checkout({
         }
         setAccount(user.email);
         setName((old) => old || user.name);
-        setPhone((old) => old || mask(user.phone));
+        setPhone((old) => old || maskPhone(user.phone));
         setSaved({ city: user.city, address: user.address });
       })
       .catch(() => {});
@@ -164,18 +149,7 @@ export function Checkout({
         </label>
         <label>
           Телефон
-          <input
-            className="ym-disable-keys"
-            type="tel"
-            title="Укажите номер телефона из 11 цифр с кодом +7"
-            name="phone"
-            autoComplete="tel"
-            required
-            placeholder="+7 (___) ___-__-__"
-            pattern={String.raw`\+7 \(\d{3}\) \d{3}-\d{2}-\d{2}`}
-            value={phone}
-            onChange={(e) => setPhone(mask(e.target.value))}
-          />
+          <PhoneField phone={phone} setPhone={setPhone} />
         </label>
         <label>
           Электронная почта

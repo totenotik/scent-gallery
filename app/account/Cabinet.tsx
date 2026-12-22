@@ -1,3 +1,4 @@
+import { ProfilePhone } from "@/components/PhoneField";
 import Channels from "@/components/Channels";
 import { settings } from "./_mail/settings";
 import Invoice from "./_mail/Invoice";
@@ -619,19 +620,13 @@ export default async function Cabinet({
                       defaultValue={user.name}
                     />
                   </label>
-                  <label>
+                  <div>
                     Электронная почта
-                    <input readOnly value={user.email} />
-                  </label>
+                    <span className="profileValue">{user.email}</span>
+                  </div>
                   <label>
                     Телефон
-                    <input
-                      type="tel"
-                      name="phone"
-                      required
-                      placeholder="+7 (___) ___-__-__"
-                      defaultValue={user.phone}
-                    />
+                    <ProfilePhone initial={user.phone || ""} />
                   </label>
                 </fieldset>
                 {!preview && <div className="profileButtons">
