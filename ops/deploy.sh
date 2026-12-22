@@ -44,7 +44,7 @@ activate() {
 
 install -d -m 700 "$state"
 exec 9>"$state/lock"
-if [[ ${1:-} == --pack-removal || ${1:-} == --pickup-map || ${1:-} == --leaflet || ${1:-} == --faq || ${1:-} == --geo ]]; then
+if [[ ${1:-} == --pack-removal || ${1:-} == --pickup-map || ${1:-} == --leaflet || ${1:-} == --faq || ${1:-} == --geo || ${1:-} == --owner-seo ]]; then
   flock -w 120 9 || fail 'Deployment busy'
 else
   flock -n 9 || exit 0
@@ -66,6 +66,20 @@ fi
 extra=()
 faq=
 pickup=
+owner_seo=
+if [[ $# == 2 && $1 == --owner-seo ]]; then
+  [[ $2 == "$target" ]] || fail 'Unexpected owner SEO release'
+  [[ $old == "$target" ]] && exit 0
+  [[ $old == d19d6da93e38fe7429bae8a01552114f927c3357 ]] || fail 'Unexpected starting release'
+  current_verified || fail 'Unverified owner SEO release'
+  feature=d9658a704d29cc360470d75fae6ab8624aeb477f
+  git merge-base --is-ancestor "$feature" "$target" &&
+    git diff --quiet "$feature" "$target" -- . ':!ops/deploy.sh' ||
+    fail 'Unexpected changes in owner SEO release'
+  extra=(':!tests/admin-session.mjs' ':!tests/seo.mjs' ':!ops/seo.sql' ':!ops/deploy.sh')
+  owner_seo=1
+  shift 2
+fi
 if [[ $# == 2 && $1 == --geo ]]; then
   [[ $2 == "$target" ]] || fail 'Unexpected GEO release'
   [[ $old == "$target" ]] && exit 0
@@ -230,9 +244,20 @@ fi
 current_verified || fail 'Target changed during build'
 clean_main && [[ $(git rev-parse HEAD) == "$old" ]] || fail 'Checkout changed'
 [[ $(docker inspect -f '{{.Image}}' "$app") == "$running" ]] || fail 'Container changed'
+if [[ -n $owner_seo ]]; then
+  # Additive schema only. No private reports are shipped with the application.
+  git show "$target:ops/seo.sql" | docker exec -i scentory-db sh -ec     'exec psql -X -w -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"' || fail 'SEO migration failed'
+fi
 docker image tag "$running" "$previous"
 printf '%s %s\n' "$old" "$target" > "$state/pending"
 activate "$candidate" || fail 'Deployment failed health checks'
+if [[ -n $owner_seo ]]; then
+  docker exec "$app" node -e '
+    fetch("http://" + (process.env.HOSTNAME || "127.0.0.1") + ":3000/admin/seo/data",
+      {signal: AbortSignal.timeout(5000),redirect:"manual"})
+      .then(r=>{if(r.status!==403 || !r.headers.get("cache-control")?.includes("no-store"))process.exit(1)})
+      .catch(()=>process.exit(1))' || fail 'SEO guest access check failed'
+fi
 if [[ ${1:-} == --oil-cards ]]; then
   curl -fsS --max-time 15 https://scentory.ru/admin | grep -F 'Кабинет владельца' >/dev/null
   curl -fsS --max-time 15 https://scentory.ru/candlescience | grep -F 'CandleScience' >/dev/null
