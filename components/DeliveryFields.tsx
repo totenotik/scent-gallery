@@ -4,6 +4,11 @@ type City = { city: string; code: number; region: string };
 import dynamic from "next/dynamic";
 import { preconnect } from "react-dom";
 import { Search, X } from "lucide-react";
+
+const LeafletPickup = dynamic(() => import("./LeafletPickup"), {
+  ssr: false,
+  loading: () => <div className="pickupMap" role="status">Загружаем карту ПВЗ…</div>,
+});
 const PickupMap = dynamic(() => import("./PickupMap"), {
   ssr: false,
   loading: () => <div className="pickupMap" role="status">Загружаем карту ПВЗ…</div>,
@@ -20,6 +25,7 @@ export type Point = {
 import { searchForms } from "./layoutSearch";
 type Saved = { city: string; address: string };
 function warmPickupMap(key: string) {
+
   void import("./PickupMap").then(module => {
     if (key) module.warmPickupMap(key);
   }).catch(() => { /* The list remains usable without the map. */ });
@@ -39,6 +45,7 @@ export function DeliveryFields({
   disabled?: boolean;
   clearError?: () => void;
 }) {
+  const [leaflet, setLeaflet] = useState(true);
   const prefix = profile ? "profile-" : "";
   const [city, setCity] = useState(saved?.city || "");
   const [cities, setCities] = useState<City[]>([]);
@@ -59,22 +66,25 @@ export function DeliveryFields({
 
   const [searching, setSearching] = useState(false);
   const [status, message] = useState("");
-  if (opened && !disabled) {
+  if (opened && !disabled && !leaflet) {
     preconnect("https://api-maps.yandex.ru");
     preconnect("https://yandex.ru");
   }
   useEffect(() => {
     if (!opened || disabled) return;
+    // Only the chosen provider may load. Street tiles wait for the city selection.
+    if (leaflet) void import("./LeafletPickup").catch(() => {});
+    else warmPickupMap(key);
+  }, [opened, disabled, leaflet, key]);
+  useEffect(() => {
+    if (!opened || disabled) return;
     const controller = new AbortController();
-    // Load the small map module in parallel with the directory, before city selection.
-    warmPickupMap(mapKey);
     fetch("/api/pickup?cities=ru", { signal: controller.signal })
       .then((r) => (r.ok ? r.json() : null))
       .then((v) => {
         if (v?.cities && !controller.signal.aborted) {
           setCities(v.cities);
           setKey(v.mapKey || "");
-          if (v.mapKey && !mapKey) warmPickupMap(v.mapKey);
         }
       })
       .catch(() => {});
@@ -94,29 +104,43 @@ export function DeliveryFields({
     const ctrl = new AbortController();
     const restore = async () => {
       if (ctrl.signal.aborted || edited.current || !saved) return;
+      pick(undefined);
+      list(old => old.length ? [] : old);
       setCity(saved.city);
-      setAddress(saved.address);
-      setManual(!!saved.address);
+      const coded = !disabled && /^[A-Z]{2,}[A-Z0-9-]*\d[A-Z0-9-]*, /i.test(saved.address);
+      setAddress(coded ? "" : saved.address);
+      setManual(!!saved.address && !coded);
+      setCityCode(0);
+      setRegion("");
       if (disabled || (saved.address && !saved.address.includes(", "))) return;
       try {
         const r = await fetch(
           "/api/pickup?city=" + encodeURIComponent(saved.city),
           { signal: ctrl.signal },
         );
-        if (!r.ok) return;
+        if (!r.ok) throw Error();
         const data = await r.json();
         const current = data.points?.find(
           (p: Point) => p.code + ", " + p.address === saved.address,
         );
-        if ((!current && saved.address) || ctrl.signal.aborted || edited.current) return;
+        if (ctrl.signal.aborted || edited.current) return;
+        if (!current && saved.address) {
+          if (!coded) return;
+          setAddress("");
+          message("Сохранённый ПВЗ не найден по прежнему адресу. Выберите пункт заново.");
+        }
         if (data.mapKey) setKey(data.mapKey);
         list(data.points);
+        if (current) setAddress(saved.address);
         pick(current);
         setCityCode(data.cityCode || 0);
         setRegion(data.region || "");
         setManual(!data.points.length);
       } catch {
-        if (!ctrl.signal.aborted && !edited.current && !saved.address) setManual(true);
+        if (!ctrl.signal.aborted && !edited.current) {
+          setManual(true);
+          if (coded) message("Не удалось проверить сохранённый ПВЗ. Выберите его заново или укажите адрес вручную.");
+        }
         /* Keep saved manual address when offline. */
       }
     };
@@ -218,7 +242,6 @@ export function DeliveryFields({
     pending.current?.abort();
     const controller = new AbortController();
     pending.current = controller;
-    warmPickupMap(key);
     setSearching(true);
     if (!profile) filter("");
 
@@ -260,7 +283,7 @@ export function DeliveryFields({
       if (!controller.signal.aborted) {
         setManual(true);
         message(
-          "Список ПВЗ недоступен. Найдите пункт на карте и введите адрес вручную.",
+          "Список ПВЗ недоступен. Укажите адрес вручную для проверки менеджером.",
         );
       }
     } finally {
@@ -271,6 +294,7 @@ export function DeliveryFields({
     expand(null);
     highlight(-1);
     filter("");
+    edited.current = true;
     pick(p);
     setAddress(p.code + ", " + p.address);
     clearError?.();
@@ -445,9 +469,7 @@ export function DeliveryFields({
             onChange={(e) => {
               pick(undefined);
               setAddress("");
-              if (profile) {
-                edited.current = true;
-              }
+              edited.current = true;
               filter(e.target.value);
               highlight(-1);
               expand("point");
@@ -530,7 +552,8 @@ export function DeliveryFields({
           <small>Адрес проверит менеджер.</small>
         </label>
       )}
-      {showMap && (
+      {showMap && leaflet && <LeafletPickup points={points} selected={point} select={select} />}
+      {showMap && !leaflet && (
         <PickupMap
           key={key}
           apiKey={key}
@@ -552,6 +575,7 @@ export function DeliveryFields({
             type="button"
             onClick={() => {
               pick(undefined);
+              edited.current = true;
               pointInput.current?.focus();
               expand("point");
               setAddress("");
@@ -563,6 +587,11 @@ export function DeliveryFields({
         </div>
       )}
       <div className="pickupLinks">
+        {showMap && (
+          <button type="button" onClick={() => setLeaflet(v => !v)}>
+            {leaflet ? "Яндекс Карты" : "OpenStreetMap"}
+          </button>
+        )}
         {!point && (
           <button
             type="button"
@@ -583,7 +612,7 @@ export function DeliveryFields({
             {manual ? "Найти ПВЗ" : "Ввести адрес вручную"}
           </button>
         )}
-        {!showMap && <a
+        {!leaflet && !showMap && <a
           href={
             point && point.lat && point.lon
               ? "https://yandex.ru/maps/?z=17&pt=" + point.lon + "," + point.lat

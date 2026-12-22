@@ -22,6 +22,7 @@ for (const [path, method, status] of [
   for (const directive of ["frame-ancestors 'none'", "object-src 'none'", "base-uri 'none'", "form-action 'self'"]) {
     assert.ok(csp?.includes(directive), directive);
   }
+  if (path === "/") assert.ok(csp?.some(d => d.startsWith("img-src ") && d.split(" ").includes("https://tile.openstreetmap.org")));
   if (method === "GET" && status === 200) assert.match(await response.text(), /<main\b/);
   console.log(method, path, status, "OK");
 }
@@ -33,6 +34,7 @@ for (const path of ["/admin", "/admin/orders", "/admin/bonuses", "/admin/users"]
   });
   const policy = response.headers.get("content-security-policy") || "";
   assert.ok(policy.split(/;\s*/).includes("frame-src https://yandex.ru/map-widget/v1/"), path);
+  assert.ok(policy.split(/;\s*/).some(d => d.startsWith("img-src ") && d.split(" ").includes("https://tile.openstreetmap.org")), path);
   assert.doesNotMatch(policy, /api-maps\.yandex|mc\.yandex/);
   console.log("Pickup widget CSP", path, "OK");
 }

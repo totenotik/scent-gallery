@@ -213,10 +213,7 @@ export function Basket({
     if (!hasItems) return;
     // Load code only. Profile and address requests still require an open checkout.
     void import("./Checkout").catch(() => {});
-    if (mapKey) {
-      void import("./PickupMap").then(m => m.warmPickupMap(mapKey)).catch(() => {});
-    }
-  }, [hasItems, mapKey]);
+  }, [hasItems]);
   const total = lines.reduce((s, p) => s + qty[p.id], 0);
   const sum = lines.reduce((s, p) => s + qty[p.id] * p.price, 0);
   const limit = (id: string) => {

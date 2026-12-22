@@ -22,6 +22,7 @@ const nextConfig: NextConfig = {
         "script-src-attr 'none'",
         "style-src 'self' 'unsafe-inline'" + maps,
         "img-src 'self' data: blob:" +
+          (store || staff ? " https://tile.openstreetmap.org" : "") +
           metrics +
           maps +
           (store ? " https://*.maps.yandex.com https://*.yandex.net" : ""),
