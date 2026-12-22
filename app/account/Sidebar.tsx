@@ -2,6 +2,7 @@ import "@/components/role.css";
 import Link from "next/link";
 import {
   Coins,
+  ChartNoAxesCombined,
   BookOpen,
   ClipboardList,
   LayoutDashboard,
@@ -27,6 +28,7 @@ const management = [
   ["inbox", "Заявки и заказы", Inbox, "/admin/orders"],
   ["bonuses","Бонусная система",Coins,"/admin/bonuses"],
   ["users", "Пользователи", Users, "/admin/users"],
+  ["seo", "SEO · AI-аналитик", ChartNoAxesCombined, "/admin/seo"],
   ["studio", "Управление магазином", Store, "/admin"],
 ] as const;
 

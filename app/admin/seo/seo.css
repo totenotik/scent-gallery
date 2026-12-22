@@ -1,0 +1,331 @@
+.analyst {
+  --line: #b7cece;
+  --strong: #659397;
+  --ink: #163c41;
+  --sea: #057d81;
+  color: var(--ink);
+  font:
+    14px/1.45 Arial,
+    sans-serif;
+  background: #fff;
+  padding: 12px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  height: 100dvh;
+  min-height: 730px;
+  min-width: 0;
+}
+.analyst :is(button, input, select, textarea, a) {
+  color: inherit;
+  background: white;
+  border: 1px solid #c5d6d7;
+  border-radius: 8px;
+  min-height: 38px;
+  min-width: 0;
+  padding: 7px 12px;
+  font: inherit;
+}
+.analyst :is(button, select, a) {
+  cursor: pointer;
+}
+.analyst :is(button, a) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  text-decoration: none;
+}
+.analyst :is(a, button, select):hover:not(:disabled) {
+  border-color: var(--sea);
+  background: #effafa;
+  color: #00595b;
+}
+.analyst :disabled {
+  cursor: default;
+  opacity: 0.56;
+}
+.analyst :focus-visible {
+  outline: 2px solid #0c8289;
+  outline-offset: 1px;
+}
+.analyst svg {
+  width: 16px;
+  height: 16px;
+}
+.analyst .solid {
+  background: var(--sea);
+  color: white;
+  border-color: var(--sea);
+  font-weight: 600;
+}
+.analyst :is(.seoBar, .seoFilters, .seoTitle, .seoKey) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.seoBar {
+  border-bottom: 1px solid #dde7e7;
+  padding-bottom: 10px;
+}
+.seoBar .allCsv {
+  margin-left: auto;
+  color: #046b70;
+  border-color: #8fb5b6;
+}
+.seoBar select {
+  font-weight: bold;
+  background: #eef8f7;
+}
+.seoTitle {
+  justify-content: space-between;
+}
+.analyst h1 {
+  font-size: 21px;
+  font-weight: bold;
+  letter-spacing: -0.4px;
+}
+.analyst p {
+  color: #496469;
+  font-size: 13px;
+}
+.analyst [role="alert"] {
+  color: #a63619;
+}
+.analyst [role="status"] {
+  font-weight: bold;
+}
+.seoStats {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+}
+.seoStats > div {
+  border: 1px solid #d6e3e3;
+  border-radius: 13px;
+  padding: 12px;
+  color: #496469;
+  font-size: 13px;
+  box-shadow: 0 2px 6px #12383806;
+}
+.seoStats b {
+  display: block;
+  color: var(--ink);
+  font-size: 24px;
+}
+.seoStats > div:nth-child(3) {
+  background: #e5f6f3;
+  border-color: #b4dcd8;
+}
+.analyst aside,
+.seoImport {
+  background: #f0f9f8;
+  border-left: 3px solid var(--sea);
+  border-radius: 0 9px 9px 0;
+  padding: 11px 15px;
+}
+.analyst strong {
+  display: block;
+  font-weight: bold;
+}
+.seoImport textarea {
+  width: 100%;
+  display: block;
+  height: 84px;
+  margin: 6px 0;
+}
+.seoImport input {
+  max-width: 100%;
+}
+.analyst:has(.seoImport) {
+  min-height: 1060px;
+}
+.seoFilters label {
+  flex: 1;
+  min-width: 180px;
+  position: relative;
+}
+.seoFilters label svg {
+  position: absolute;
+  top: 11px;
+  left: 11px;
+}
+.seoFilters input {
+  width: 100%;
+  padding-left: 34px;
+}
+.seoFilters select {
+  max-width: 206px;
+}
+.seoKey {
+  font-size: 12px;
+}
+.seoKey span {
+  padding: 3px 7px;
+  border-radius: 5px;
+}
+.seoKey div {
+  margin-left: auto;
+}
+.seoKey button {
+  font-size: 18px;
+  min-height: 26px;
+  padding: 0 9px;
+}
+.seoGrid {
+  overflow: auto;
+  flex: 1;
+  min-height: 220px;
+  border: 1px solid var(--strong);
+  border-radius: 10px;
+  overscroll-behavior: contain;
+}
+.seoGrid table {
+  width: 100%;
+  border-spacing: 0;
+  border-collapse: separate;
+  font-size: 13px;
+}
+.seoGrid :is(td, th) {
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  min-width: 94px;
+  text-align: center;
+  padding: 10px 8px;
+  white-space: nowrap;
+  background: #fff;
+}
+.seoGrid tr:nth-child(even) > :is(th, td:not([class]), .missing) {
+  background: #f4f8f8;
+}
+.seoGrid th:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  text-align: left;
+  min-width: clamp(210px, 19vw, 286px);
+  max-width: 300px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  border-right: 2px solid var(--strong);
+  font-weight: 500;
+}
+.seoGrid thead th,
+.seoGrid thead th:first-child {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: #e6f2f2;
+  font-weight: bold;
+  border-color: var(--strong);
+  border-bottom-width: 2px;
+}
+.seoGrid thead th:first-child {
+  z-index: 3;
+}
+.seoGrid tr > :nth-child(3) {
+  border-right: 2px solid var(--strong);
+}
+.seoGrid tr:hover > :is(td, th) {
+  box-shadow: inset 0 -2px var(--sea);
+}
+.seoGrid sup {
+  font-weight: bold;
+  font-size: 10px;
+  margin-left: 2px;
+}
+.seoGrid .rise {
+  color: #00634c;
+}
+.seoGrid .fall {
+  color: #a12c23;
+}
+.analyst .three {
+  background: #d9eaff;
+}
+.analyst .ten {
+  background: #bcebdd;
+}
+.analyst .middle {
+  background: #e1f4ef;
+}
+.analyst .fifty {
+  background: #fff0c8;
+}
+.analyst .hundred {
+  background: #f6eeed;
+}
+.analyst .outside {
+  background: #ffdfdc;
+}
+.seoGrid p {
+  padding: 22px;
+}
+@media (max-width: 980px) {
+  .analyst {
+    padding: 10px;
+    gap: 9px;
+    font-size: 13px;
+    min-height: 990px;
+  }
+  .seoStats {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 5px;
+  }
+  .seoStats > div {
+    padding: 8px;
+    font-size: 12px;
+  }
+  .seoStats b {
+    font-size: 20px;
+  }
+  .seoBar .allCsv {
+    margin-left: 0;
+  }
+  .seoFilters label {
+    flex-basis: 100%;
+  }
+  .seoFilters :is(select, button) {
+    flex: 1 1 43%;
+    max-width: 100%;
+  }
+  .seoGrid th:first-child {
+    min-width: 132px;
+    max-width: 144px;
+  }
+  .seoGrid :is(td, th) {
+    font-size: 12px;
+    padding: 8px 6px;
+    min-width: 78px;
+  }
+  .seoKey {
+    gap: 4px;
+  }
+  .analyst .seoBar > * {
+    padding: 6px 8px;
+    flex: auto;
+  }
+  .analyst:has(.seoImport) {
+    min-height: 1400px;
+  }
+}
+@media (max-width: 980px) {
+  .analyst {
+    height: auto;
+    min-height: 100dvh;
+  }
+  .analyst .seoGrid {
+    flex: none;
+    height: 62dvh;
+    min-height: 340px;
+  }
+  .analyst .measured tr > :nth-child(2) {
+    display: none;
+  }
+  .analyst .measured tr > :nth-child(3) {
+    white-space: normal;
+    min-width: 76px;
+    width: 76px;
+  }
+}
