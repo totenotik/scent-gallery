@@ -86,6 +86,8 @@ function parse(params: Record<string, string | string[] | undefined>) {
   ) as Row;
 }
 export function CatalogGrid({
+  belowGrid,
+  afterCatalog,
   children,
   initial,
   params,
@@ -96,6 +98,8 @@ export function CatalogGrid({
   brandBanner,
   materials = false,
 }: {
+  belowGrid?: ReactNode;
+  afterCatalog?: ReactNode;
   children: ReactNode;
   initial: string;
   params: Record<string, string | string[] | undefined>;
@@ -201,6 +205,7 @@ export function CatalogGrid({
     typeQuick("");
   };
   return (
+    <>
     <div className="catalogArea" data-view={mode}>
       {banners.length ? (
         <section className="collectionHeroes" aria-label="Выбранные подборки">
@@ -394,5 +399,8 @@ export function CatalogGrid({
         </div>
       </div>
     </div>
+    {belowGrid}
+    {mode === "large" && !active.length && !quick.trim() && afterCatalog}
+    </>
   );
 }

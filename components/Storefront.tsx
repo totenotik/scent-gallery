@@ -1,3 +1,4 @@
+import { Questions, HomeGuide } from "./Guides";
 import { BrandBanner } from "./BrandBanner";
 import { CatalogName } from "./FilterGrid";
 import { productPurposes } from "./Bases";
@@ -105,6 +106,15 @@ export default async function Storefront({
                 <BrandBanner cover={page.cover} />
               </div>
             )}
+            belowGrid={brand && (
+              <div className="brandIntro" data-brand-banner>
+                {photo("82db0491-4afc-4aea-811d-50f820f457bf", "Канистры с маслами CandleScience", false, true)}
+              </div>
+            )}
+            afterCatalog={!filtered && !overview && !params.category &&
+              !params.family && !params.facet && !params.purpose && (
+                brand ? <Questions faq={page.faq} /> : <HomeGuide products={products} />
+              )}
             initial={view}
             params={params}
             sortRows={matches.map(p=>({
@@ -129,11 +139,6 @@ export default async function Storefront({
           >
             {cards(matches, !brand || filtered || overview)}
           </CatalogGrid>
-        )}
-        {brand && (
-          <div className="brandIntro" data-brand-banner>
-            {photo("82db0491-4afc-4aea-811d-50f820f457bf", "Канистры с маслами CandleScience", false, true)}
-          </div>
         )}
       </main>
     </PublicStore>

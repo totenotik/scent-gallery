@@ -2,7 +2,17 @@ import baseDefaults from "./bases-page.json";
 import { z } from "zod";
 const text = z.string().trim().max(5000);
 const name = z.string().trim().min(1).max(250);
+const faq = z.object({
+  title: name,
+  items: z.array(z.object({
+    question: name,
+    answer: text.min(1),
+    visible: z.boolean(),
+  })).max(50),
+});
+export type Faq = z.infer<typeof faq>;
 const common = {
+  faq: faq.optional(),
   previousSEO: z
     .object({ at: z.string(), title: text, description: text, keywords: text })
     .optional(),

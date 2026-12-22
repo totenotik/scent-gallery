@@ -629,3 +629,7 @@
   color: #665d6c;
 }
 .studio .packMeasure > span { pointer-events: none; }
+.studio .faqEditor fieldset { margin:20px 0; min-width:0; border:1px solid #e6dfd6; border-radius:12px; padding:16px; }
+.studio .faqEditor select { width:100%; min-width:0; padding:8px; border:1px solid #ddd; border-radius:8px; }
+.studio .faqEditor fieldset>div { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+.studio .faqEditor button:disabled { opacity:.4; }

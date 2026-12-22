@@ -1,4 +1,5 @@
 "use client";
+import { FaqEditor } from "./FaqEditor";
 import { packLabel } from "@/components/packLabel";
 import Link from "next/link";
 import { basesSection, withBases } from "@/components/Bases";
@@ -456,6 +457,7 @@ export default function Studio({
                             source: undefined,
                             visible: false,
                             product_id: crypto.randomUUID(),
+                            faq: undefined,
                             name: p.name + " · копия",
                             variants: p.variants.map((v) => {
                               const n = variant();
@@ -542,6 +544,7 @@ export default function Studio({
                       "Характеристики",
                     ]
                   : []),
+                ...(product || ("path" in edit && edit.path === "/candlescience") ? ["FAQ"] : []),
                 "SEO",
               ].map((t) => (
                 <button
@@ -601,6 +604,8 @@ export default function Studio({
                   Добавить раздел
                 </button>
               </>
+            ) : tab === "FAQ" ? (
+              <FaqEditor value={edit.faq} products={db.products} change={faq => change({ faq })} />
             ) : product && !["SEO", "Основное", "Фасовки"].includes(tab) ? (
               <OilFields tab={tab} p={product} change={change} />
             ) : tab === "SEO" ? (
