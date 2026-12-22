@@ -20,18 +20,30 @@ export function maskPhone(value: string) {
 
 export function PhoneField({phone, setPhone}: {phone: string; setPhone: (value: string) => void}) {
   return (
-    <input
-      className="ym-disable-keys"
-      type="tel"
-      title="Укажите номер телефона из 11 цифр с кодом +7"
-      name="phone"
-      autoComplete="tel"
-      required
-      placeholder="+7 (___) ___-__-__"
-      pattern={String.raw`\+7 \(\d{3}\) \d{3}-\d{2}-\d{2}`}
-      value={phone}
-      onChange={(e) => setPhone(maskPhone(e.target.value))}
-    />
+    <span className="ruPhone">
+      <span className="ruPhoneFlag" aria-hidden="true" />
+      <input
+        className="ym-disable-keys"
+        type="tel"
+        title="Введите 10 цифр после +7"
+        name="phone"
+        autoComplete="tel"
+        required
+        pattern={String.raw`\+7 \(\d{3}\) \d{3}-\d{2}-\d{2}`}
+        value={phone || "+7"}
+        onSelect={({currentTarget: input}) => {
+          if (input.selectionStart === input.selectionEnd && (input.selectionStart ?? 0) < 2)
+            input.setSelectionRange(2, 2);
+        }}
+        onChange={({currentTarget: input}) => {
+          const value = input.value;
+          const digits = value.replace(/\D/g, "");
+          // Pasting a complete number after the existing country code.
+          const full = value.startsWith("+7") && /^7[78]\d{10}$/.test(digits);
+          setPhone(maskPhone(full ? digits.slice(1) : value));
+        }}
+      />
+    </span>
   );
 }
 

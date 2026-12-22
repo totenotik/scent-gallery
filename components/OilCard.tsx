@@ -86,14 +86,7 @@ export function OilCard({
           {notes.length > 0 && (
             <section className="oilNotes">
               <h2 className="notesTitle">
-                <svg viewBox="0 0 48 44" width="38" height="35" aria-hidden="true">
-                  <path fill="#edaa82" d="M24 1 14 16l10 4Z"/>
-                  <path fill="#be5938" d="M24 1l10 15-10 4Z"/>
-                  <path fill="#d87950" d="m13 18-5 7 16 6v-9Z"/>
-                  <path fill="#914028" d="m35 18 5 7-16 6v-9Z"/>
-                  <path fill="#71516a" d="m7 27-6 8 23 9V33Z"/>
-                  <path fill="#302637" d="m41 27 6 8-23 9V33Z"/>
-                </svg>
+                <OilIcon name="pyramid" />
                 Пирамида нот
               </h2>
               {notes.map((k) => (

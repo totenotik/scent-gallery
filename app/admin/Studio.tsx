@@ -821,25 +821,27 @@ export default function Studio({
                           return (
                             <tr key={v.variant_id}>
                               <td>
-                                <input
-                                  aria-label={v.ml !== undefined ? "Объём, мл" : "Вес, г"}
-                                  type="number"
-                                  step=".001"
-                                  min=".001"
-                                  readOnly={saved}
-                                  key={v.ml !== undefined ? "ml" : "g"}
-                                  defaultValue={v.ml !== undefined ? v.ml || "" : v.mg / 1000 || ""}
-                                  onChange={(e) =>
-                                    update(i, v.ml !== undefined ? {ml: +e.target.value} : {
-                                      mg: Math.round(+e.target.value * 1000),
-                                    })
-                                  }
-                                />
-                                {saved ? (v.ml ? "мл" : "г") :
-                                  <select aria-label="Единица фасовки" value={v.ml !== undefined ? "ml" : "g"}
-                                    onChange={e => update(i, { mg: 0, ml: e.target.value === "ml" ? 0 : undefined })}>
-                                    <option value="g">г</option><option value="ml">мл</option>
-                                  </select>}
+                                <span className="packMeasure">
+                                  <input
+                                    aria-label={v.ml !== undefined ? "Объём, мл" : "Вес, г"}
+                                    type="number"
+                                    step=".001"
+                                    min=".001"
+                                    readOnly={saved}
+                                    key={v.ml !== undefined ? "ml" : "g"}
+                                    defaultValue={v.ml !== undefined ? v.ml || "" : v.mg / 1000 || ""}
+                                    onChange={(e) =>
+                                      update(i, v.ml !== undefined ? {ml: +e.target.value} : {
+                                        mg: Math.round(+e.target.value * 1000),
+                                      })
+                                    }
+                                  />
+                                  {saved ? <span>{v.ml !== undefined ? "мл" : "г"}</span> :
+                                    <select aria-label="Единица фасовки" value={v.ml !== undefined ? "ml" : "g"}
+                                      onChange={e => update(i, { mg: 0, ml: e.target.value === "ml" ? 0 : undefined })}>
+                                      <option value="g">г</option><option value="ml">мл</option>
+                                    </select>}
+                                </span>
                               </td>
                               <td>
                                 <input

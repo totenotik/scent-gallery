@@ -41,7 +41,7 @@ export async function OilPairs({ product }: { product: Product }) {
         <article key={item.product_id} itemProp="itemListElement" itemScope itemType="https://schema.org/ListItem">
           <meta itemProp="position" content={String(index + 1)} />
           <Link href={pathOf(item)} itemProp="url" prefetch={false}>
-            {cover(item.cover)}
+            <span className="pairCover">{cover(item.cover)}</span>
             <h3 itemProp="name">{item.name.split(" / ")[0]}</h3>
           </Link>
         </article>

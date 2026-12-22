@@ -98,3 +98,19 @@ body:has(.oil) {
  pointer-events:none;color:white;background:var(--plum);border-radius:8px;
  font:600 13px/1.35 Manrope,Arial,sans-serif;box-shadow:0 3px 12px #30263720;
 }
+
+.ruPhone { display: block; position: relative; min-width: 0; }
+.ruPhoneFlag {
+  position: absolute;
+  left: 13px;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+  width: 20px;
+  height: 13px;
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px #0001;
+  background: linear-gradient(white 33%, #1846a3 33% 66%, #d52b1e 66%);
+}
+.shipping .ruPhone input[type=tel],
+.cab .profileGrid .ruPhone input[type=tel] { padding-left: 42px; }

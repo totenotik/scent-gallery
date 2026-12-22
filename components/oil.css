@@ -247,10 +247,12 @@
   align-items: center;
   gap: 10px;
 }
-.oilGrid h2 > svg, .oilRelated h2 > svg {
+.oilGrid h2 > .oilIcon, .oilRelated h2 > .oilIcon {
   flex: none;
-  width: clamp(26px, 2.6vw, 36px);
-  height: auto;
+  width: clamp(21px, 2vw, 26px);
+  aspect-ratio: 1;
+  background: url("/oil-icons.webp") no-repeat 0 0 / 400% 200%;
+  mix-blend-mode: multiply;
 }
 .oilGrid h2, .oilPairsTrack h3 { overflow-wrap: anywhere; }
 .oil .weightHeading {
@@ -401,9 +403,14 @@
 .oilPairsTrack a { display: block; }
 .oil .oilPairsTrack h3, .oil .oilNotes h3 { margin: 0; font-size: inherit; line-height: inherit; font-weight: 700; }
 .oilPairsTrack a:hover h3 { color: var(--terracotta); }
+.oilPairsTrack .pairCover { display: block; overflow: hidden; border-radius: 12px; margin-bottom: 8px; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .pairCover img { transition: transform 240ms ease; }
+  .pairCover:hover img { transform: scale(1.05); }
+}
 .oil .oilPairsTrack img {
   display: block; width: 100%; aspect-ratio: 1; height: auto;
-  object-fit: cover; margin: 0 0 8px; border-radius: 12px;
+  object-fit: cover;
 }
 @media (prefers-reduced-motion: no-preference) {
   .oilPairsTrack { scroll-behavior: smooth; }
@@ -416,7 +423,7 @@
 .oilPairsTrack article:only-child a {
   display: flex; align-items: center; gap: 14px;
 }
-.oil .oilPairsTrack article:only-child img { width: 76px; flex: none; margin: 0; }
+.oil .oilPairsTrack article:only-child .pairCover { width: 76px; flex: none; margin: 0; }
 
 .oilDocuments { grid-column: 1 / -1; }
 @media (min-width: 1000px) {
@@ -437,7 +444,7 @@
   padding: 8px 0 0;
 }
 .oilRelated .oilPairsHead { gap: 12px; }
-.oil .oilRelated h2 > svg { width: 23px; }
+.oil .oilRelated h2 > .oilIcon { width: 19px; }
 .oilRelated .oilPairsHead span {
   font-size: 13px;
   font-variant-numeric: tabular-nums;
