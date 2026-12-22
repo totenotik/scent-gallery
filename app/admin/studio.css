@@ -609,3 +609,23 @@
 .studio .variantScroll th:last-child { width: max(14%, 86px); }
 .studio .relatedSettings h3 { margin: 24px 0 10px; }
 .studio .relatedSettings .chips { flex-wrap: wrap; }
+.studio .variantScroll table { min-width: 630px; }
+.studio td .packMeasure { position: relative; display: block; }
+.studio td .packMeasure input[type=number] {
+  padding-right: 43px;
+  appearance: textfield;
+}
+.studio td .packMeasure input:read-only { padding-right: 26px; }
+.studio .packMeasure input::-webkit-inner-spin-button { appearance: none; }
+.studio td .packMeasure > :is(span,select) {
+  position: absolute;
+  right: 3px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: auto;
+  border: none;
+  padding: 2px 3px;
+  font-size: 13px;
+  color: #665d6c;
+}
+.studio .packMeasure > span { pointer-events: none; }
