@@ -13,6 +13,8 @@ globalThis.fetch = async (input, opts) => {
     return Response.json([{type:"PVZ", code:"ORIGIN", is_reception:true, location:{city_code:123,address:"Солдатова, 29/2"}}]);
   if (u.pathname === "/v2/deliverypoints" && u.searchParams.get("code")==="TEST1")
     return Response.json([{type:"PVZ", code:"TEST1", is_handout:true, location:{city_code:123,city:"Пермь",address:"Ленина, 10"}}]);
+  if (u.pathname === "/v2/deliverypoints" && u.searchParams.get("code")==="TEST2")
+    return Response.json([]);
   if (u.pathname === "/v2/calculator/tarifflist")
     return Response.json({tariff_codes:[{delivery_mode:4,tariff_code:136,delivery_sum:250}]});
   if (u.pathname === "/v2/orders" && !shipment) {
@@ -37,7 +39,7 @@ globalThis.fetch = async (input, opts) => {
       city: "Москва",
       city_code: 44,
       region: "Москва",
-      latitude: 55,
+      latitude: 55+i*0.0001,
       longitude: 37,
       address: "Тестовая, " + i,
     },
@@ -52,7 +54,7 @@ globalThis.fetch = async (input, opts) => {
           city: "Пермь",
           region: "Пермский край",
           city_code: 123,
-          latitude: 58,
+          latitude: 58+i*0.02,
           longitude: 56,
           address,
         },

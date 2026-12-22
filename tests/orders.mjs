@@ -42,6 +42,7 @@ const password = randomUUID(),
   server = startStudio(3195, dir, password);
 const browser = await chromium.launch({ executablePath: "/usr/bin/chromium" });
 const p = await browser.newPage({ viewport: { width: 390, height: 850 } });
+await p.route("https://tile.openstreetmap.org/**", r => r.fulfill({contentType:"image/svg+xml", body:'<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256"/>'}));
 await p.route("https://yandex.ru/**", (r) =>
   r.fulfill({ contentType: "text/html", body: "fixture" }),
 );
@@ -100,10 +101,13 @@ try {
   const mobileAccount = p.locator(".stickyNav .basketTools a.mobileText");
   await mobileAccount.click();
   await popup.waitFor();
-  assert.equal(await popup.locator("nav a").count(), 4);
+  assert.equal(await popup.locator("nav a").count(), 5);
   assert.equal(await popup.locator(".roleChoice").count(), 0);
   await p.keyboard.press("Escape");
   await popup.waitFor({ state: "detached" });
+  await click("Изменить данные профиля");
+  await p.waitForURL(/edit=1/);
+  await p.locator("#profile-delivery-city").waitFor();
   for (const [key, val] of Object.entries({
     name: "Тестовый Клиент",
     phone: "+79000000000",
@@ -111,8 +115,11 @@ try {
     address: "Пункт тест 1",
   }))
     await fill(key, val);
-  await click("Сохранить профиль");
+  await click("Сохранить");
   await p.waitForURL(/saved=1/);
+  await click("Изменить данные профиля");
+  await p.waitForURL(/edit=1/);
+  await p.locator("#profile-delivery-city").waitFor();
   await p.setViewportSize({ width: 1440, height: 900 });
   const left = await p.locator(".profileContacts").boundingBox();
   const right = await p.locator(".profileDelivery").boundingBox();
@@ -122,9 +129,12 @@ try {
   await p.setViewportSize({ width: 390, height: 850 });
   await p.locator("#profile-delivery-city").fill("Мос");
   await p.locator('[aria-label="Города СДЭК"] button').first().click();
+  await p.locator(".profileDelivery .scCanvas.leaflet-container").waitFor();
+  await p.getByRole("button",{name:"Яндекс Карты",exact:true}).click();
   const map = p.locator(".profileDelivery iframe.pickupMap");
   await map.waitFor();
   assert.match(await map.getAttribute("src"), /pt=/);
+  await p.getByRole("button",{name:"OpenStreetMap",exact:true}).click();
   await p.locator("#profile-delivery-point").fill("Тест");
   for (const [label, field] of [["Очистить пункт выдачи","point"],["Очистить город","city"]]) {
     const clear = p.getByRole("button",{name:label,exact:true});
@@ -207,6 +217,7 @@ try {
   const order = await p.locator(".orderLink").first().getAttribute("href");
   const id = order.split("id=")[1];
   const guest = await browser.newPage();
+  await guest.route("https://tile.openstreetmap.org/**", r => r.fulfill({contentType:"image/svg+xml", body:'<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256"/>'}));
   await guest.route("https://yandex.ru/**", (r) =>
     r.fulfill({ contentType: "text/html", body: "fixture" }),
   );
@@ -268,8 +279,13 @@ try {
   assert.equal(await offices.count(), 501);
   await offices.last().click();
   await guest.getByText(/MSK500 · Москва/).waitFor();
+  await guest.locator(".scCanvas.leaflet-container").waitFor();
+  await guest.getByRole("button",{name:"Яндекс Карты",exact:true}).click();
   await guest.locator("iframe.pickupMap").waitFor();
   assert.equal(await guest.locator(".pickupLinks a").count(),0);
+  await guest.getByRole("button",{name:"OpenStreetMap",exact:true}).click();
+  await guest.locator(".scCanvas.leaflet-container").waitFor();
+  assert.equal(await guest.locator(".shipping [name=pointCode]").inputValue(),"MSK500");
   await city.fill("Пермь");
   assert.equal(
     await guest.locator(".shipping [name=pointCode]").inputValue(),
@@ -284,6 +300,10 @@ try {
   await guest
     .locator(".shipping fieldset:has(#delivery-city)")
     .screenshot({ path: "out/pickup23.png" });
+  await results.nth(1).click();
+  await guest.locator(".checkOrder").click();
+  await guest.getByText(/СДЭК не подтвердил/).waitFor({timeout:5000});
+  await guest.locator(".pickupInfo button").click();
   await guest.locator(".shipping [type=search]").fill("ленина 10");
   assert.equal(await results.count(), 1);
   await results.first().click();
@@ -327,7 +347,7 @@ try {
       .isDisabled(),
   );
   await p.locator("[name=status]").selectOption("shipped");
-  await fill("delivery", "300");
+  await p.getByRole("spinbutton", {name:"Доставка, ₽", exact:true}).fill("300");
   await fill("tracking", "TEST123");
   await p.locator("[name=paid]").check();
   await click("Сохранить");

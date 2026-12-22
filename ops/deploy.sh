@@ -44,7 +44,7 @@ activate() {
 
 install -d -m 700 "$state"
 exec 9>"$state/lock"
-if [[ ${1:-} == --pack-removal || ${1:-} == --pickup-map ]]; then
+if [[ ${1:-} == --pack-removal || ${1:-} == --pickup-map || ${1:-} == --leaflet ]]; then
   flock -w 120 9 || fail 'Deployment busy'
 else
   flock -n 9 || exit 0
@@ -65,6 +65,15 @@ if [[ ${1:-} == --check ]]; then
 fi
 extra=()
 pickup=
+if [[ $# == 2 && $1 == --leaflet ]]; then
+  [[ $2 == "$target" ]] || fail 'Unexpected Leaflet release'
+  [[ $old == "$target" ]] && exit 0
+  [[ $old == fe4ebe89ec3314c3b3811effc145b1c0fdde9d12 || $old == 52e89cdc2f74c641945fe4ef05743ade494ec289 ]] || fail 'Unexpected starting release'
+  current_verified || fail 'Unverified Leaflet release'
+  extra=(':!next.config.ts' ':!ops/check-headers.mjs' ':!ops/deploy.sh' ':!tests/orders.mjs' ':!tests/pickup-fixture.mjs')
+  pickup=leaflet
+  shift 2
+fi
 if [[ $# == 2 && $1 == --pickup-map ]]; then
   [[ $2 == "$target" ]] || fail 'Unexpected pickup release'
   [[ $old == "$target" ]] && exit 0
@@ -204,6 +213,11 @@ if [[ -n $pickup ]]; then
   curl -fsSI --max-time 15 --retry 2 https://scentory.ru/admin/orders |
     grep -i '^content-security-policy:' | grep -F 'frame-src https://yandex.ru/map-widget/v1/;' >/dev/null ||
     fail 'Public pickup widget CSP check failed'
+fi
+if [[ $pickup == leaflet ]]; then
+  curl -fsSI --max-time 15 --retry 2 https://scentory.ru/ |
+    grep -i '^content-security-policy:' | grep -F 'https://tile.openstreetmap.org' >/dev/null ||
+    fail 'Public Leaflet tile CSP check failed'
 fi
 git merge --ff-only "$target"
 rm -f "$state/pending" "$state/failed"

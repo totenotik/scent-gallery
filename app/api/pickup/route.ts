@@ -49,13 +49,13 @@ async function sync(mode: string) {
       const city = text(loc?.city).trim();
       if (
         row.type !== "PVZ" ||
-        row.is_handout === false ||
+        row.is_handout !== true ||
         !city ||
         !Number.isSafeInteger(code) ||
         code <= 0 ||
         (loc.country_code && loc.country_code !== "RU") ||
         !text(row.code) ||
-        !text(loc.address) ||
+        !text(loc.address).trim() ||
         row.code.length > 80 ||
         row.code.length + loc.address.length > 248 ||
         city.length > 80

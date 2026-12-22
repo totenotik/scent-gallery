@@ -1,4 +1,5 @@
 "use server";
+import { client as pickupClient } from "../api/pickup/client";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { randomBytes, scrypt, timingSafeEqual } from "node:crypto";
@@ -249,6 +250,22 @@ export async function placeOrder(input: unknown) {
       and p->>'code'=${result.data.pointCode} and (p->>'code')||', '||(p->>'address')=${address} limit 1`;
     if (process.env.CDEK_ENABLED !== "true" || !match)
       return { error: "Обновите список ПВЗ и выберите пункт заново." };
+    // The local directory can lag a closure or move. Never silently reroute an order.
+    try {
+      const { rows } = await pickupClient()(
+        "/deliverypoints?code=" + encodeURIComponent(result.data.pointCode),
+      );
+      const valid = Array.isArray(rows) && rows.filter(p =>
+        p?.code === result.data.pointCode && p.type === "PVZ" && p.is_handout === true &&
+        Number(p.location?.city_code) === result.data.cityCode &&
+        p.location?.city?.trim().toLowerCase() === city.toLowerCase() &&
+        p.code + ", " + p.location?.address?.trim() === address,
+      );
+      if (!valid || valid.length !== 1)
+        return { error: "СДЭК не подтвердил этот ПВЗ по указанному адресу. Выберите другой пункт." };
+    } catch {
+      return { error: "Не удалось проверить ПВЗ в СДЭК. Повторите попытку или введите адрес вручную для проверки менеджером." };
+    }
     pickup = sql.json(match.data);
   }
 

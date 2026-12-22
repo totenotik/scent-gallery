@@ -1,0 +1,9 @@
+.scMap .scCanvas{width:100%;height:100%;background:#f7f5f0;font-family:inherit}
+.scMap .scPin span{position:absolute;left:5px;top:3px;width:26px;height:26px;box-sizing:border-box;border:2px solid white;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:#69468a;box-shadow:0 2px 6px #30263750}
+.scMap .scPin span:after{content:"";position:absolute;inset:7px;background:white;border-radius:100%}
+.scMap .scChosen span{background:#be5938;transform:rotate(-45deg) scale(1.19);transform-origin:bottom left}
+.scMap .scGroup{display:grid;place-items:center;box-sizing:border-box;background:#69468a;color:white;font-size:14px;font-weight:700;border-radius:100%;border:2px solid white;box-shadow:0 0 0 5px #69468a40}
+.scMap .leaflet-control-zoom a{color:#302637;text-decoration:none}
+.scMap .leaflet-control-attribution a{color:#553873}
+.scMap .scOffline{position:absolute;inset:0;z-index:1100;display:grid;align-content:center;justify-items:center;gap:12px;background:#f7f5f0;text-align:center;padding:18px}
+.scMap .scOffline button{color:#69468a;text-decoration:underline}
