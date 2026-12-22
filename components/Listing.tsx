@@ -46,10 +46,11 @@ export function cover(id: string, alt = "", kind: "detail" | "mini" = "mini") {
   // eslint-disable-next-line @next/next/no-img-element
   return <img className="w-full max-w-md mx-auto object-cover rounded-xl mb-5" width={640} height={640} alt={alt} loading="lazy" decoding="async" src={url + "?w=144"} />;
 }
-export function cards(rows: Product[], prioritize = true) {
+export function cards(rows: Product[], prioritize = true, related = false) {
   return rows.map((p, index) => (
     <CatalogCard
       key={p.product_id}
+      position={related ? index + 1 : undefined}
       material={p.sections.includes("bases-additives")}
       path={pathOf(p)}
       name={p.name}

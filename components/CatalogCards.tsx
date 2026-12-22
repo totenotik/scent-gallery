@@ -27,6 +27,7 @@ export function CardPhoto({ id, alt, first }: { id: string; alt: string; first: 
 }
 
 type CardProps = {
+  position?: number;
   material: boolean;
   path: string;
   name: string;
@@ -35,7 +36,7 @@ type CardProps = {
   children: ReactNode;
 };
 
-export function CatalogCard({ path, name, photo, rows, material, children }: CardProps) {
+export function CatalogCard({ path, name, photo, rows, material, children, position }: CardProps) {
   const list = useContext(ListView);
   const [picked, pick] = useState<string>();
   const current =
@@ -44,11 +45,14 @@ export function CatalogCard({ path, name, photo, rows, material, children }: Car
     rows[0];
   const href = picked ? path + "?variant=" + current.variant_id : path;
   return (
-    <article className="listingCard">
+    <article className="listingCard" {...(position ? {
+      itemProp: "itemListElement", itemScope: true, itemType: "https://schema.org/ListItem",
+    } : {})}>
+      {position && <meta itemProp="position" content={String(position)} />}
       {!list && <Favorite id={current.variant_id} cover />}
-      <a className="coverLink" href={href}>
+      <a className="coverLink" href={href} itemProp={position ? "url" : undefined}>
         <div className="cardPhoto">{photo}</div>
-        <h2>{name}</h2>
+        {position ? <h3 itemProp="name">{name}</h3> : <h2>{name}</h2>}
       </a>
 
       {children}

@@ -431,12 +431,57 @@
 @media (min-width: 741px) {
   .oilGrid { row-gap: 0; }
 }
-.oilRelated .allBases { display: inline-block; margin-top: 16px; font-size: 15px; }
-.oilRelated .oilPairsTrack a { overflow-wrap: anywhere; }
-.oilRelated .oilPairsTrack span { display: block; font-size: 13px; margin-top: 5px; }
-@media (min-width: 741px) {
-  .oilRelated .oilPairsTrack article { flex-basis: calc((100% - 36px) / 4); }
+.oil .oilRelated {
+  background: transparent;
+  border: 0;
+  padding: 8px 0 0;
 }
-@media (min-width: 1000px) {
-  .oilRelated .oilPairsTrack article { flex-basis: calc((100% - 48px) / 5); }
+.oilRelated .oilPairsHead { gap: 12px; }
+.oil .oilRelated h2 > svg { width: 23px; }
+.oilRelated .oilPairsHead span {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: #61565b;
+}
+.oilRelated .allBases {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0 0 15px;
+  font-weight: 700;
+  font-size: 15px;
+}
+.oilRelated .allBases svg { width: 23px; height: 23px; }
+.oilRelated .allBases:hover { color: var(--terracotta); }
+.oilRelated .relatedTrack {
+  --visible: 4;
+  --space: 16px;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% + var(--space)) / var(--visible) - var(--space));
+  gap: var(--space);
+  min-height: 0;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.relatedTrack > article { scroll-snap-align: start; }
+.relatedTrack :focus-visible { outline-offset: -2px; }
+.relatedTrack .coverLink h3 { font-size: 16px; margin: 13px 0; line-height: 1.4; }
+.relatedTrack .coverLink:hover h3 { color: #974427; }
+.oilRelated .cardTotal .coverBasket svg { width: 14px; height: 14px; }
+@media (prefers-reduced-motion: no-preference) {
+  .relatedTrack { scroll-behavior: smooth; }
+}
+@media (max-width: 1050px) {
+  .oilRelated .relatedTrack { --visible: 3; --space: 12px; }
+}
+@media (max-width: 740px) {
+  .oilRelated .relatedTrack { --visible: 2; --space: 8px; }
+  .relatedTrack .coverLink h3 { font-size: 13px; margin: 9px 0; }
+}
+@media (max-width: 410px) {
+  .oilRelated .oilPairsHead span { display: none; }
+  .oil .oilRelated h2 { gap: 6px; font-size: 16px; }
 }

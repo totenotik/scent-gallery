@@ -1,11 +1,10 @@
 import Link from "next/link";
-import { Droplet } from "lucide-react";
-import { money, pathOf, type Product } from "@/lib/catalog";
+import { OilIcon } from "./OilIcon";
+import { type Product } from "@/lib/catalog";
 import { catalog } from "@/lib/store";
 import { bases, basesSection } from "./Bases";
-import { cover, listing } from "./Listing";
+import { cards, listing } from "./Listing";
 import { PairSlider } from "./PairSlider";
-import { packLabel } from "./packLabel";
 
 export async function RelatedProducts({ product }: { product: Product }) {
   const db = catalog();
@@ -22,25 +21,14 @@ export async function RelatedProducts({ product }: { product: Product }) {
       p.season?.some(id => key === "season:" + id)
     ));
   if (!items.length) return null;
+  const showBases = selected.includes("bases") && items.some(p => p.sections.includes(baseId));
   return (
-    <PairSlider related footer={selected.includes("bases") && items.some(p => p.sections.includes(baseId)) && (
-      <Link className="allBases" href="/bases">Основы и добавки →</Link>
-    )} key={product.product_id}>
-      {items.map((p, index) => {
-        const pack = p.variants.find(v => v.stock !== 0)!;
-        return (
-          <article key={p.product_id} itemProp="itemListElement" itemScope itemType="https://schema.org/ListItem">
-            <meta itemProp="position" content={String(index + 1)} />
-            <Link href={pathOf(p)} itemProp="url" prefetch={false}>
-              {cover(p.cover) || <Droplet aria-hidden />}
-              <div>
-                <h3 itemProp="name">{p.name}</h3>
-                <span>{money(pack.price)} · {packLabel(pack)}</span>
-              </div>
-            </Link>
-          </article>
-        );
-      })}
+    <PairSlider related key={product.product_id} subtitle={showBases && (
+      <Link className="allBases" href={bases.path} prefetch={false}>
+        <OilIcon name="flask" />Основы и добавки →
+      </Link>
+    )}>
+      {cards(items, false, true)}
     </PairSlider>
   );
 }
