@@ -251,9 +251,15 @@ try {
     }
     assert.ok(await p.evaluate(() => {
       const box = selector => document.querySelector(selector).getBoundingClientRect();
+      const docs = box(".oilDocuments");
+      const uses = box(".oilUses");
+      const reviews = box(".reviewTopics");
+      const notes = box(".oilNotes");
+      if (docs.top < Math.max(uses.bottom, reviews.bottom)) return false;
       return innerWidth <= 740
-        ? box(".oilDocs").top >= box(".oilData").bottom
-        : box(".oilDocs").top === box(".oilUses").top;
+        ? uses.top >= notes.bottom && reviews.top >= uses.bottom
+        : box(".oilDocs").top === notes.top && uses.top - notes.bottom === 20 &&
+          docs.left === box(".oilDocs").left && docs.right === uses.right;
     }));
   }
   for (const width of [320, 390, 430, 740, 768, 1440]) {

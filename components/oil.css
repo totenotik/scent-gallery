@@ -110,7 +110,7 @@
   letter-spacing: -0.02em;
 }
 .oilGrid {
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 22px;
   margin-top: 30px;
 }
@@ -234,25 +234,25 @@
   color: #000;
   font-size: 16px;
 }
-@media (min-width: 741px) {
-  .oilGrid {
-    grid-template-rows: max-content 1fr;
-    row-gap: 0;
-  }
-  .oilData {
-    display: contents;
-  }
-  .oilGrid { align-items: start; }
-  .oilNotes { grid-area: 1 / 2; }
-  .oilUses { grid-area: 2 / 2; }
-  .oilDocs { grid-area: 2 / 1;
-  }
+@media (max-width: 740px) {
+  .oilGrid { grid-template-columns: minmax(0, 1fr); }
+  .oilDocs, .oilData { display: contents; }
+  .oilNotes, .oilUses { order: 1; }
+  .oilImpression, .reviewTopics { order: 2; }
+  .oilPairs { order: 3; }
+  .oilDocuments { order: 4; }
 }
-.oil .notesTitle {
+.oilGrid h2, .oilRelated h2 {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
 }
+.oilGrid h2 > svg, .oilRelated h2 > svg {
+  flex: none;
+  width: clamp(26px, 2.6vw, 36px);
+  height: auto;
+}
+.oilGrid h2, .oilPairsTrack h3 { overflow-wrap: anywhere; }
 .oil .weightHeading {
   display: flex;
   gap: 6px 12px;
@@ -417,3 +417,61 @@
   display: flex; align-items: center; gap: 14px;
 }
 .oil .oilPairsTrack article:only-child img { width: 76px; flex: none; margin: 0; }
+
+.oilDocuments { grid-column: 1 / -1; }
+@media (min-width: 1000px) {
+  .oilDocuments {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: 14px;
+  }
+  .oil .oilDocuments h2 { grid-column: 1 / -1; margin-bottom: 4px; }
+  .oilDocuments .pdf i { align-self: stretch; display: grid; place-items: center; }
+}
+@media (min-width: 741px) {
+  .oilGrid { row-gap: 0; }
+}
+.oil .oilRelated {
+  background: transparent;
+  border: 0;
+  padding: 8px 0 0;
+}
+.oilRelated .oilPairsHead { gap: 12px; }
+.oil .oilRelated h2 > svg { width: 23px; }
+.oilRelated .oilPairsHead span {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: #61565b;
+}
+.oilRelated .relatedTrack {
+  --visible: 4;
+  --space: 16px;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% + var(--space)) / var(--visible) - var(--space));
+  gap: var(--space);
+  min-height: 0;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.relatedTrack > article { scroll-snap-align: start; }
+.relatedTrack :focus-visible { outline-offset: -2px; }
+.relatedTrack .coverLink h3 { font-size: 16px; margin: 13px 0; line-height: 1.4; }
+.relatedTrack .coverLink:hover h3 { color: #974427; }
+.oilRelated .cardTotal .coverBasket svg { width: 14px; height: 14px; }
+@media (prefers-reduced-motion: no-preference) {
+  .relatedTrack { scroll-behavior: smooth; }
+}
+@media (max-width: 1050px) {
+  .oilRelated .relatedTrack { --visible: 3; --space: 12px; }
+}
+@media (max-width: 740px) {
+  .oilRelated .relatedTrack { --visible: 2; --space: 8px; }
+  .relatedTrack .coverLink h3 { font-size: 13px; margin: 9px 0; }
+}
+@media (max-width: 410px) {
+  .oilRelated .oilPairsHead span { display: none; }
+  .oil .oilRelated h2 { gap: 6px; font-size: 16px; }
+}

@@ -102,6 +102,7 @@ export default function Studio({
     [busy, wait] = useState(false),
     [photo, setPhoto] = useState<File>(),
     [url, preview] = useState(""),
+    [related, setRelated] = useState(initial.related),
     [groups, setGroups] = useState(initial.sections);
   const dialog = useRef<HTMLDialogElement>(null);
   const winter = winterId(db.sections);
@@ -118,6 +119,7 @@ export default function Studio({
     setRemoved([]);
     setTab(t);
     setGroups(db.sections);
+    setRelated(db.related);
     dialog.current?.showModal();
   }
   function change(patch: Partial<Row>) {
@@ -173,7 +175,13 @@ export default function Studio({
     }
   }
   function submit(close: boolean) {
-    if (!edit) return persist({ ...db, sections: groups }, true);
+    if (!edit) {
+      const remaining = (keys: string[]) => keys.filter(key =>
+        !key.startsWith("section:") || groups.some(s => "section:" + s.id === key));
+      return persist({ ...db, sections: groups, related: related && {
+        oils: remaining(related.oils), bases: remaining(related.bases),
+      } }, true);
+    }
     if ("path" in edit)
       return persist(
         {
@@ -350,7 +358,7 @@ export default function Studio({
                   </option>
                 ))}
               </select>
-              <button className="bordered" onClick={() => open(null)}>
+              <button className="bordered" onClick={() => open(null, "Разделы")}>
                 <Layers />
                 Разделы
               </button>
@@ -514,6 +522,13 @@ export default function Studio({
               <X />
             </button>
           </div>
+          {!edit && (
+            <nav>
+              {["Разделы", "Смотрите также"].map(t => (
+                <button key={t} type="button" aria-pressed={tab === t} onClick={() => setTab(t)}>{t}</button>
+              ))}
+            </nav>
+          )}
           {edit && (
             <nav>
               {[
@@ -541,7 +556,9 @@ export default function Studio({
             </nav>
           )}
           <div className="body" key={tab}>
-            {!edit ? (
+            {!edit && tab === "Смотрите также" ? (
+              <RelatedSettings groups={groups} value={related ?? { oils: ["bases"], bases: [] }} change={setRelated} />
+            ) : !edit ? (
               <>
                 {groups.map((s) => (
                   <div className="group" key={s.id}>
@@ -931,6 +948,45 @@ export default function Studio({
           </footer>
         </form>
       </dialog>
+    </div>
+  );
+}
+
+
+function RelatedSettings({ groups, value, change }: {
+  groups: Catalog["sections"];
+  value: NonNullable<Catalog["related"]>;
+  change: (next: NonNullable<Catalog["related"]>) => void;
+}) {
+  const sources = { oils: "Ароматические масла", bases: "Основы и добавки" };
+  const winter = winterId(groups);
+  const options = [
+    ...Object.entries(sources),
+    ...groups.filter(s => s.id !== basesSection(groups)?.id && s.id !== winter && s.name.trim())
+      .map(s => ["section:" + s.id, tags[s.id] ?? s.name]),
+    ...Object.entries(tags).filter(([id]) => !["new", "hit"].includes(id))
+      .map(([id, label]) => ["season:" + id, label]),
+  ];
+  return (
+    <div className="relatedSettings">
+      <p>Выберите подборки для блока «Покупают вместе» внизу карточек каждого раздела. Чтобы скрыть блок, снимите все отметки.</p>
+      {(["oils", "bases"] as const).map(source => (
+        <div key={source}>
+          <h3>{sources[source]}</h3>
+          <div className="chips">
+            {options.map(([id, label]) => {
+              const selected = value[source].includes(id);
+              return (
+                <button key={id} type="button" aria-pressed={selected} onClick={() => change({
+                  ...value, [source]: selected ? value[source].filter(key => key !== id) : [...value[source], id],
+                })}>
+                  {selected && <Check />}{label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      ))}
     </div>
   );
 }

@@ -607,3 +607,5 @@
 .studio .variantScroll .removePack:hover:not(:disabled) { background: #fae9e3; }
 .studio .variantScroll .removePack:disabled { opacity: .35; cursor: not-allowed; }
 .studio .variantScroll th:last-child { width: max(14%, 86px); }
+.studio .relatedSettings h3 { margin: 24px 0 10px; }
+.studio .relatedSettings .chips { flex-wrap: wrap; }
