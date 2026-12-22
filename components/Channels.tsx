@@ -5,7 +5,7 @@ import {settings,preference,startMax} from "@/app/account/_mail/settings";
 import "./Channels.css";
 
 type State=Awaited<ReturnType<typeof settings>>;
-export default function Channels({mode,initial,open=true}:{mode:"cart"|"receipt"|"offer"|"profile";initial?:State;open?:boolean}) {
+export default function Channels({mode,initial,open=true,children}:{children?:React.ReactNode;mode:"cart"|"receipt"|"offer"|"profile";initial?:State;open?:boolean}) {
   const [s,set]=useState(initial);
   const [busy,lock]=useState(false);
   const [pending,wait]=useState(false);
@@ -60,6 +60,7 @@ export default function Channels({mode,initial,open=true}:{mode:"cart"|"receipt"
           onChange={()=>change("max",!s.max)}/>:<a href="/account?tab=profile#notifications" target="_blank" rel="noopener">Войти</a>}</label>
       <small>{pending?"Запустите бота в MAX. Уведомления включатся автоматически.":s.max?"Подключено":s.max===false?"На паузе":s.member?"Ссылка на оплату, трек СДЭК и готовность к выдаче.":mode==="receipt"?"Для следующих заказов подключите MAX в профиле.":"Войдите до заказа, чтобы получать сообщения в MAX."}</small>
     </>}
+    {mode==="profile" && s.max===false && children}
     {error&&<small role="alert">{error}</small>}
   </section>;
 }

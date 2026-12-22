@@ -501,3 +501,4 @@ body:has(.storeBasket[open]) {
 }
 .iconHint.rewardHint:popover-open{width:max-content;white-space:pre-line;font-size:12px;line-height:1.3;padding:5px 8px;border-radius:7px}
 .storeBasket .shopLine .lineReward button.rewardAmount:hover{box-shadow:none}
+.iconHint.shareHint:popover-open{width:max-content;white-space:nowrap;font-size:12px;padding:4px 8px}

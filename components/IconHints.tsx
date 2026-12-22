@@ -30,6 +30,7 @@ export function IconHints() {
       if (!label) return;
       active = el;
       title = el.title;
+      box.classList.toggle("shareHint", el.classList.contains("shareCart"));
       box.classList.toggle("logoHint", !!logo);
       box.classList.toggle("rewardHint", !!reward);
       box.textContent = label;
