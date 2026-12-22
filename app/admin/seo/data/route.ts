@@ -1,3 +1,5 @@
+import { createHash } from "node:crypto";
+import { gunzipSync } from "node:zlib";
 import { owner } from "@/app/access";
 import { db } from "@/lib/orders";
 import { domainName, empty, parse, merge, type Report } from "../model";
@@ -57,17 +59,49 @@ export async function POST(req: NextRequest) {
   let payload;
   try {
     payload = await req.json();
-    if (typeof payload.domain !== "string") throw Error();
-    payload.domain = domainName(payload.domain);
+    if (payload.action !== "restore") {
+      if (typeof payload.domain !== "string") throw Error();
+      payload.domain = domainName(payload.domain);
+    }
   } catch {
     return reply({ error: "Проверьте домен" }, 400);
   }
   const { domain, action, revision, input } = payload;
   try {
     const sql = db();
+    if (action === "restore") {
+      // Accept only this verified, pre-audited snapshot. No arbitrary JSON restore.
+      if (typeof input !== "string" || input.length > 500000)
+        return reply({ error: "Неверный файл" }, 400);
+      const compressed = Buffer.from(input, "base64");
+      if (
+        createHash("sha256").update(compressed).digest("hex") !==
+        "355e80281eb30b82d4d16aeb15f7f6280d32555f6f2c097d7b37315ced9d1846"
+      )
+        return reply({ error: "Файл не прошёл проверку" }, 400);
+      const records = JSON.parse(
+        gunzipSync(compressed, { maxOutputLength: 3000000 }).toString("utf8"),
+      );
+      return await sql.begin(async (t) => {
+        await t`select pg_advisory_xact_lock(7351264)`;
+        const existing = await t`select 1 from shop.seo_projects limit 1`;
+        if (existing.length)
+          return reply(
+            { error: "Перенос возможен только в пустую базу SEO" },
+            409,
+          );
+        for (const row of records) {
+          await t`insert into shop.seo_projects(domain) values(${row.domain}) on conflict do nothing`;
+          await t`insert into shop.seo_reports(domain,revision,imported,report) values(${row.domain},${row.revision},${row.imported},${t.json(row.report)})`;
+        }
+        return reply({ ok: true });
+      });
+    }
     if (action === "create") {
-      const result =
-        await sql`insert into shop.seo_projects(domain) values(${domain}) on conflict do nothing returning domain`;
+      const result = await sql.begin(async (t) => {
+        await t`select pg_advisory_xact_lock(7351264)`;
+        return t`insert into shop.seo_projects(domain) values(${domain}) on conflict do nothing returning domain`;
+      });
       return result.length
         ? reply({ domain })
         : reply({ error: "Домен уже существует" }, 409);

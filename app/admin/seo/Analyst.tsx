@@ -1,4 +1,5 @@
 "use client";
+import Transfer from "./Transfer";
 import { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, Download, Plus, Upload, Search } from "lucide-react";
 import {
@@ -110,6 +111,14 @@ export default function Analyst() {
   return (
     <main className="analyst">
       {error && <p role="alert">{error}</p>}
+      {snapshot && !snapshot.domains.length && (
+        <Transfer
+          restore={async (input) => {
+            await api("", { action: "restore", input });
+            set(await api(""));
+          }}
+        />
+      )}
       {snapshot ? (
         <Dashboard
           key={snapshot.domain}
