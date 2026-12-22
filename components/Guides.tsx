@@ -2,7 +2,8 @@ import Link from "next/link";
 import { type Product, type Faq, pathOf } from "@/lib/catalog";
 import { catalog } from "@/lib/store";
 import { cover } from "./Listing";
-import { Question } from "./Question";
+import { JsonLd } from "./ProductSchema";
+import { QuestionList } from "./Question";
 import "./guides.css";
 
 export function Questions({ faq }: { faq?: Faq }) {
@@ -17,26 +18,45 @@ export function Questions({ faq }: { faq?: Faq }) {
   function answer(text: string) {
     return text.split(/(\[[^\]\n]+\]\([^)\n]+\))/g).map((part, i) => {
       const match = /^\[([^\]\n]+)\]\(([^)\n]+)\)$/.exec(part);
-      if (!match) return part;
+      if (!match) return { text: part, node: part };
       const [, label, href] = match;
-      return paths.has(href) ? (
+      const node = paths.has(href) ? (
         <Link key={i} href={href} prefetch={false}>
           {label}
         </Link>
       ) : (
         label
       );
+      return { text: label, node };
     });
   }
+  const pairs = rows.map((row) => ({
+    question: row.question,
+    parts: answer(row.answer),
+  }));
   return (
-    <section className="storeFaq">
-      <h2>{faq.title}</h2>
-      {rows.map(({ question, answer: body }, i) => (
-        <Question key={i} title={question}>
-          {answer(body)}
-        </Question>
-      ))}
-    </section>
+    <>
+      <JsonLd
+        value={{
+          "@type": "FAQPage",
+          mainEntity: pairs.map(({ question, parts }) => ({
+            "@type": "Question",
+            name: question,
+            acceptedAnswer: {
+              "@type": "Answer",
+              text: parts.map((part) => part.text).join(""),
+            },
+          })),
+        }}
+      />
+      <QuestionList
+        title={faq.title}
+        rows={pairs.map(({ question, parts }) => ({
+          question,
+          answer: parts.map((part) => part.node),
+        }))}
+      />
+    </>
   );
 }
 

@@ -1,4 +1,4 @@
-import { BreadcrumbSchema } from "@/components/ProductSchema";
+import { BreadcrumbSchema, CatalogSchema } from "@/components/ProductSchema";
 import { connection } from "next/server";
 import Link from "next/link";
 import { catalog } from "@/lib/store";
@@ -27,6 +27,7 @@ export default async function BasesPage({searchParams}: {
   return (
     <PublicStore active={bases.id}>
       <main className="shop">
+        {!sort && !purpose && <CatalogSchema products={items} name={page.name} />}
         <BreadcrumbSchema links={[["Главная", "/"], [page.name, bases.path]]} />
         <nav className="crumbs" aria-label="Хлебные крошки">
           <Link href="/">Главная</Link>

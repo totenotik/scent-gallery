@@ -79,6 +79,13 @@ export function OilCard({
             <section>
               <h2><OilIcon name="description" />Описание</h2>
               <p>{p.description}</p>
+              {p.sections.includes("cs") && (
+                <small className="oilSource">
+                  {p.manufacturer ? <a href={p.manufacturer} target="_blank" rel="noreferrer">CandleScience ↗</a> : "CandleScience"}
+                  {" · США"}
+                  {p.checked && <> · Проверено <time dateTime={p.checked}>{p.checked.split("-").reverse().join(".")}</time></>}
+                </small>
+              )}
             </section>
           )}
           <ReviewTopics product={p} />

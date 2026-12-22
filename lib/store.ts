@@ -5,10 +5,11 @@ import {
   mkdirSync,
   renameSync,
 } from "node:fs";
-import { randomUUID, createHmac, timingSafeEqual } from "node:crypto";
+import { createHash, randomUUID, createHmac, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
 import { cache } from "react";
 import { join } from "node:path";
+import originals from "./faq-original-hashes.json";
 import defaults from "./faq-defaults.json";
 import { type Catalog, initial, schema, seo, pathOf } from "./catalog";
 export const dir = process.env.SCENT_STUDIO_DIR || ".studio";
@@ -28,8 +29,18 @@ export function read() {
   // An explicitly empty list means the editor removed all questions.
   for (const row of [...data.pages, ...data.products]) {
     const path = pathOf(row);
-    if (!row.faq && Object.hasOwn(defaults, path))
-      row.faq = structuredClone(defaults[path as keyof typeof defaults]);
+    if (!Object.hasOwn(defaults, path)) continue;
+    const block = defaults[path as keyof typeof defaults];
+    if (!row.faq) {
+      row.faq = structuredClone(block);
+    } else if (Object.hasOwn(originals, path)) {
+      // Only revise the original unedited answer. Preserve visibility and order.
+      const revised = block.items[0];
+      const saved = row.faq.items.find(item => item.question === revised.question);
+      if (saved && saved.answer !== revised.answer &&
+          createHash("sha256").update(saved.answer).digest("hex") === originals[path as keyof typeof originals])
+        saved.answer = revised.answer;
+    }
   }
   const retired = new Set(data.retiredVariantIds);
   for (const product of data.products) {
