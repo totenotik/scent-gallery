@@ -1,0 +1,2 @@
+PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+5,20,35,50 * * * * root ( /usr/bin/timeout 600 /bin/bash /usr/local/sbin/scentory-quarter.sh || echo 'BACKUP FAILED' ) 2>&1 | /usr/bin/logger -t scentory-quarter
