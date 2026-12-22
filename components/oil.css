@@ -404,7 +404,6 @@
   display: block; width: 100%; aspect-ratio: 1; height: auto;
   object-fit: cover; margin: 0 0 8px; border-radius: 12px;
 }
-.oilPairsTrack span { display: block; margin-top: auto; padding-top: 4px; color: #61565b; font-size: 12px; }
 @media (prefers-reduced-motion: no-preference) {
   .oilPairsTrack { scroll-behavior: smooth; }
 }
@@ -412,3 +411,7 @@
   .oilPairsTrack a { flex-basis: calc((100% - 12px) / 2); }
   .oil .oilPairsHead h2 { font-size: 18px; }
 }
+.oilPairsTrack a:only-child {
+  flex-basis: 100%; flex-direction: row; align-items: center; gap: 14px;
+}
+.oil .oilPairsTrack a:only-child img { width: 76px; flex: none; margin: 0; }
