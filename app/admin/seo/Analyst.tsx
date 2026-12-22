@@ -664,14 +664,14 @@ function ReportGrid({
   hasRows: boolean;
 }) {
   const end = useRef<HTMLDivElement>(null);
-  const [visible, extend] = useState(batchSize);
+  const [visible, extend] = useState(72);
   useEffect(() => {
     if (!end.current) return;
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) extend((n) => n + batchSize);
       },
-      { rootMargin: "1200px 0px" },
+      { rootMargin: "480px 0px" },
     );
     observer.observe(end.current);
     return () => observer.disconnect();
