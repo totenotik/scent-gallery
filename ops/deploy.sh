@@ -44,7 +44,7 @@ activate() {
 
 install -d -m 700 "$state"
 exec 9>"$state/lock"
-if [[ ${1:-} == --pack-removal || ${1:-} == --pickup-map || ${1:-} == --leaflet || ${1:-} == --faq ]]; then
+if [[ ${1:-} == --pack-removal || ${1:-} == --pickup-map || ${1:-} == --leaflet || ${1:-} == --faq || ${1:-} == --geo ]]; then
   flock -w 120 9 || fail 'Deployment busy'
 else
   flock -n 9 || exit 0
@@ -66,7 +66,20 @@ fi
 extra=()
 faq=
 pickup=
-if [[ $# == 2 && $1 == --faq ]]; then
+if [[ $# == 2 && $1 == --geo || ${1:-} == --geo ]]; then
+  [[ $2 == "$target" ]] || fail 'Unexpected GEO release'
+  [[ $old == "$target" ]] && exit 0
+  [[ $old == 7e2a8dc868b3ff374122c0e558f225b36f43c8a6 ]] || fail 'Unexpected starting release'
+  current_verified || fail 'Unverified GEO release'
+  feature=32e537de23c0b4218491694f4b9657001cb10661
+  git merge-base --is-ancestor "$feature" "$target" &&
+    git diff --quiet "$feature" "$target" -- . ':!ops/deploy.sh' ':!PROGRESS.md' ||
+    fail 'Unexpected changes in GEO release'
+  extra=(':!lib/store.ts' ':!lib/faq-defaults.json' ':!lib/faq-original-hashes.json' ':!tests/faq.mjs' ':!ops/deploy.sh')
+  faq=1
+  shift 2
+fi
+if [[ $# == 2 && $1 == --faq || ${1:-} == --geo ]]; then
   [[ $2 == "$target" ]] || fail 'Unexpected FAQ release'
   [[ $old == "$target" ]] && exit 0
   [[ $old == 660882b0e9c4d76db6bd45035929c8620d1bb5e0 ]] || fail 'Unexpected starting release'
