@@ -216,14 +216,14 @@ export function ReviewTopics({ product }: { product: Product }) {
   const [total, impression, ...rows] = summary;
   return (
     <>
-      <section className="oilImpression">
-        <h2>Что отмечают покупатели</h2>
-        <p>{impression}</p>
+      <section className="oilImpression" itemScope itemType="https://schema.org/WebPageElement" aria-labelledby="oilImpression-title">
+        <h2 id="oilImpression-title" itemProp="name">Что отмечают покупатели</h2>
+        <p itemProp="text">{impression}</p>
       </section>
-      <section className="reviewTopics">
-        <h2>Оценки покупателей</h2>
+      <section className="reviewTopics" itemScope itemType="https://schema.org/WebPageElement" aria-labelledby="reviewTopics-title">
+        <h2 id="reviewTopics-title" itemProp="name">Оценки покупателей</h2>
         <span>Всего отзывов — {total}</span>
-        <ul>
+        <ul itemProp="text">
           {rows.map(([Icon, label, count]) => (
             <li key={label}>
               <Icon size={18} strokeWidth={1.7} aria-hidden />

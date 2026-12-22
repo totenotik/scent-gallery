@@ -393,13 +393,14 @@
   scroll-snap-type: x mandatory; scrollbar-width: none;
 }
 .oilPairsTrack::-webkit-scrollbar { display: none; }
-.oilPairsTrack a {
-  display: flex; flex-direction: column;
+.oilPairsTrack article {
   flex: 0 0 calc((100% - 24px) / 3); min-width: 0;
   scroll-snap-align: start; font-size: 14px; line-height: 1.35;
 }
 .oilPairsTrack a:focus-visible { outline-offset: -2px; }
-.oilPairsTrack a:hover strong { color: var(--terracotta); }
+.oilPairsTrack a { display: block; }
+.oil .oilPairsTrack h3, .oil .oilNotes h3 { margin: 0; font-size: inherit; line-height: inherit; font-weight: 700; }
+.oilPairsTrack a:hover h3 { color: var(--terracotta); }
 .oil .oilPairsTrack img {
   display: block; width: 100%; aspect-ratio: 1; height: auto;
   object-fit: cover; margin: 0 0 8px; border-radius: 12px;
@@ -408,10 +409,11 @@
   .oilPairsTrack { scroll-behavior: smooth; }
 }
 @media (max-width: 940px) {
-  .oilPairsTrack a { flex-basis: calc((100% - 12px) / 2); }
+  .oilPairsTrack article { flex-basis: calc((100% - 12px) / 2); }
   .oil .oilPairsHead h2 { font-size: 18px; }
 }
-.oilPairsTrack a:only-child {
-  flex-basis: 100%; flex-direction: row; align-items: center; gap: 14px;
+.oilPairsTrack article:only-child { flex-basis: 100%; }
+.oilPairsTrack article:only-child a {
+  display: flex; align-items: center; gap: 14px;
 }
-.oil .oilPairsTrack a:only-child img { width: 76px; flex: none; margin: 0; }
+.oil .oilPairsTrack article:only-child img { width: 76px; flex: none; margin: 0; }

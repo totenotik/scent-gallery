@@ -95,7 +95,7 @@ export function OilCard({
               </h2>
               {notes.map((k) => (
                 <div className="pairLine" key={k}>
-                  <b>{levels[k]}</b>
+                  <h3>{levels[k]}</h3>
                   <span>
                     {p[k]?.map((id, i) => (
                       <span key={id}>
