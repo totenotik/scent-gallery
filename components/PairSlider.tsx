@@ -31,9 +31,9 @@ export function PairSlider({ children }: { children: ReactNode }) {
   }
 
   return (
-    <section className="oilPairs">
+    <section className="oilPairs" itemScope itemType="https://schema.org/ItemList" aria-labelledby="pair-title">
       <div className="oilPairsHead">
-        <h2>Хорошо сочетается с</h2>
+        <h2 id="pair-title" itemProp="name">Хорошо сочетается с</h2>
         {!(edges.start && edges.end) && (
           <div>
             <button type="button" aria-label="Предыдущий аромат" disabled={edges.start} onClick={() => move(-1)}><ChevronLeft size={17}/></button>

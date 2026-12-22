@@ -32,12 +32,20 @@ export async function OilPairs({ product }: { product: Product }) {
   const matches = group.flatMap(id => {
     const item = products.find(p => p.product_id === id);
     if (!item?.cover || !item.sections.includes("cs") || !item.variants.some(v => v.stock !== 0)) return [];
-    return (
-      <Link key={id} href={pathOf(item)} prefetch={false}>
-        {cover(item.cover)}
-        <strong>{item.name.split(" / ")[0]}</strong>
-      </Link>
-    );
+    return [item];
   });
-  return matches.length ? <PairSlider key={product.product_id}>{matches}</PairSlider> : null;
+  if (!matches.length) return null;
+  return (
+    <PairSlider key={product.product_id}>
+      {matches.map((item, index) => (
+        <article key={item.product_id} itemProp="itemListElement" itemScope itemType="https://schema.org/ListItem">
+          <meta itemProp="position" content={String(index + 1)} />
+          <Link href={pathOf(item)} itemProp="url" prefetch={false}>
+            {cover(item.cover)}
+            <h3 itemProp="name">{item.name.split(" / ")[0]}</h3>
+          </Link>
+        </article>
+      ))}
+    </PairSlider>
+  );
 }
