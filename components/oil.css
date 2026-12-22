@@ -441,7 +441,7 @@
 .oil .oilRelated {
   background: transparent;
   border: 0;
-  padding: 8px 0 0;
+  padding: 20px 0 0;
 }
 .oilRelated .oilPairsHead { gap: 12px; }
 .oil .oilRelated h2 > .oilIcon { width: clamp(24px, 2vw, 28px); }
