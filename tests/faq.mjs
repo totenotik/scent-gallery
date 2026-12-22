@@ -80,6 +80,12 @@ try {
     (await page.locator(".footNumber").getAttribute("href")).slice(4),
   );
   assert.equal((await schemas("FAQPage")).length, 0);
+  assert.equal((await schemas("WebSite"))[0].publisher["@id"], org["@id"]);
+  const [list] = await schemas("ItemList");
+  assert.equal(list.numberOfItems, list.itemListElement.length);
+  await html("/guide");
+  assert.equal(await page.locator("h1").count(), 1);
+  assert.equal(await page.locator("main article h2").count(), 6);
   for (const [path, block] of Object.entries(blocks)) {
     await html(path);
     assert.equal(await page.locator("h1").count(), 1);
@@ -105,6 +111,7 @@ try {
     if (path.startsWith("/oils/")) {
       const [product] = await schemas("Product");
       assert.ok(product.offers.length);
+      assert.ok(product.additionalProperty.length);
       assert.ok(
         product.offers.every((offer) => offer.seller["@id"] === org["@id"]),
       );
@@ -122,6 +129,7 @@ try {
   products.find((p) => p.product_id === id).visible = false;
   save();
   await html("/");
+  assert.ok(!JSON.stringify(await schemas("ItemList")).includes(id));
   assert.equal(await page.locator(".guidePair").count(), 0);
   await html("/candlescience");
   assert.equal(

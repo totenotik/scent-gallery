@@ -75,6 +75,7 @@ export async function PublicStore({
             </div>
             <div>
               <h2>Покупателям</h2>
+              <Link href="/guide" prefetch={false}>Гид по ароматам</Link>
               <Link href="/paydelivery">Оплата и доставка</Link>
               <Link href="/helpreturn">Условия возврата</Link>
               <Link href="/privacy">Политика конфиденциальности</Link>

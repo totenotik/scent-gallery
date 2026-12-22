@@ -25,6 +25,17 @@ const pairs: Record<string, string[]> = {
   [sel_de_mer]: [cashmere_plum],
 };
 
+// Describe notes to compare, without claiming a tested blend or dosage.
+const blendNotes: Record<string,string> = {
+  [blue_spruce]: "Хвоя и мята для прохладного лесного акцента.",
+  [christmas_hearth]: "Корица и имбирь добавят хвое пряное тепло.",
+  [cashmere_plum]: "Слива и ваниль смягчат композицию.",
+  [black_cherry_merlot]: "Черешня подчеркнёт фруктовый характер сливы.",
+  [brandied_pear]: "Груша поддержит фруктовые ноты выпечки.",
+  [black_raspberry_vanilla]: "Малина и ваниль добавят ягодную сладость.",
+  [strudel_spice]: "Тёплые ноты выпечки и пряностей для фруктовой композиции.",
+};
+
 export async function OilPairs({ product }: { product: Product }) {
   const group = pairs[product.product_id];
   if (!group || !product.sections.includes("cs")) return null;
@@ -42,7 +53,9 @@ export async function OilPairs({ product }: { product: Product }) {
           <meta itemProp="position" content={String(index + 1)} />
           <Link href={pathOf(item)} itemProp="url" prefetch={false}>
             <span className="pairCover">{cover(item.cover)}</span>
-            <h3 itemProp="name">{item.name.split(" / ")[0]}</h3>
+            <div><h3 itemProp="name">{item.name.split(" / ")[0]}</h3>
+              <small>{blendNotes[item.product_id]}</small>
+            </div>
           </Link>
         </article>
       ))}

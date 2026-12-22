@@ -8,6 +8,7 @@ export const dynamic = "force-dynamic";
 export default function sitemap(): MetadataRoute.Sitemap {
   const { pages, products } = catalog();
   const urls = new Set([
+    "https://scentory.ru/guide",
     ...pages.map((page) => seo(page).alternates.canonical),
     ...products.filter((p) => p.visible).map((p) => seo(p).alternates.canonical),
   ]);

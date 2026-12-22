@@ -482,3 +482,6 @@
   .oilRelated .oilPairsHead span { display: none; }
   .oil .oilRelated h2 { gap: 6px; font-size: 16px; }
 }
+
+.oil section small.oilSource {display:block;margin-top:14px}
+.oil .oilPairsTrack article small {display:block;margin-top:5px;line-height:1.45;color:#554f59}

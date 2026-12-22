@@ -2,7 +2,7 @@ import { Questions, HomeGuide } from "./Guides";
 import { BrandBanner } from "./BrandBanner";
 import { CatalogName } from "./FilterGrid";
 import { productPurposes } from "./Bases";
-import { BreadcrumbSchema, OrganizationSchema } from "./ProductSchema";
+import { BreadcrumbSchema, OrganizationSchema, WebsiteSchema, CatalogSchema } from "./ProductSchema";
 import { PublicStore } from "./PublicStore";
 import { Collections } from "./Collections";
 import { photo } from "./ShopHeader";
@@ -40,7 +40,9 @@ export default async function Storefront({
   return (
     <PublicStore q={q} active="catalog">
       <main className="shop">
-        {!brand && !filtered && <OrganizationSchema logo={banners.header} />}
+        {!brand && !filtered && <><WebsiteSchema /><OrganizationSchema logo={banners.header} /></>}
+        {!filtered && !overview && !params.sort && !params.category && !params.family &&
+          !params.facet && !params.purpose && <CatalogSchema name={page.name} products={matches} />}
         {!brand && filtered && !q && <BreadcrumbSchema links={crumbs} />}
         {params.category === "oils" && !params.group && !params.season && (
           <>
