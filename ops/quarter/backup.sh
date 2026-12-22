@@ -21,12 +21,19 @@ hash=$(sha256sum "$src/catalog.json")
 (
 ulimit -f 32768
 python3 -I - "$src" <<'PY' | /opt/scentory/age/age -R /opt/scentory/recipient.txt >"$tmp"
-import io,json,sys,tarfile,pathlib,subprocess,resource
-resource.setrlimit(resource.RLIMIT_AS,(192<<20,192<<20))
+import io,json,sys,tarfile,pathlib,subprocess
 root=pathlib.Path(sys.argv[1])
 json.loads((root/'catalog.json').read_bytes())
-dump=subprocess.check_output(['docker','exec','scentory-db','sh','-ec',
-'exec pg_dump -w -Fc -U "$POSTGRES_USER" -d "$POSTGRES_DB"'])
+# Bound the dump itself. Docker's Go runtime reserves a large virtual address range.
+limit=32*1024**2
+with subprocess.Popen(['docker','exec','scentory-db','sh','-ec',
+'exec pg_dump -w -Fc -U "$POSTGRES_USER" -d "$POSTGRES_DB"'],stdout=subprocess.PIPE) as proc:
+    dump=proc.stdout.read(limit+1)
+    if len(dump)>limit:
+        proc.kill()
+        raise SystemExit('STOP: database dump exceeds 32 MiB')
+    if proc.wait()!=0 or not dump:
+        raise SystemExit('STOP: pg_dump failed or returned no data')
 subprocess.run(['docker','exec','-i','scentory-db','pg_restore','-l'],
 input=dump,check=True,stdout=subprocess.DEVNULL)
 def regular(f):
