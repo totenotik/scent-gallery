@@ -634,3 +634,11 @@ body:has(.cab) {
   .cab .sBalance p{color:#f5eef7}
   .cab .sBalance .walletCoin{background-image:url(/reward-cream.svg)}
 }
+
+.cab .shelfHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 20px;
+}

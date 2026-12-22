@@ -18,8 +18,8 @@ import { logout } from "../admin/actions";
 export const tabs = [
   ["overview", "Обзор", LayoutDashboard],
   ["orders", "Заказы", ClipboardList],
-  ["bonuses","Бонусная система",Coins],
   ["shelf", "Моя полка", BookOpen],
+  ["bonuses","Бонусная система",Coins],
   ["profile", "Профиль", UserRound],
 ] as const;
 

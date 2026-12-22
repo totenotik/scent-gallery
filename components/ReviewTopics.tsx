@@ -1,3 +1,4 @@
+import { OilIcon } from "./OilIcon";
 import type { Product } from "@/lib/catalog";
 import {
   TreePine,
@@ -217,11 +218,11 @@ export function ReviewTopics({ product }: { product: Product }) {
   return (
     <>
       <section className="oilImpression" itemScope itemType="https://schema.org/WebPageElement" aria-labelledby="oilImpression-title">
-        <h2 id="oilImpression-title" itemProp="name">Что отмечают покупатели</h2>
+        <h2 id="oilImpression-title" itemProp="name"><OilIcon name="impression" />Что отмечают покупатели</h2>
         <p itemProp="text">{impression}</p>
       </section>
       <section className="reviewTopics" itemScope itemType="https://schema.org/WebPageElement" aria-labelledby="reviewTopics-title">
-        <h2 id="reviewTopics-title" itemProp="name">Оценки покупателей</h2>
+        <h2 id="reviewTopics-title" itemProp="name"><OilIcon name="ratings" />Оценки покупателей</h2>
         <span>Всего отзывов — {total}</span>
         <ul itemProp="text">
           {rows.map(([Icon, label, count]) => (

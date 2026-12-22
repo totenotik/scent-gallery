@@ -76,7 +76,9 @@ const item = z.object({
     .max(100),
 });
 const basePage = { ...baseDefaults, path: "/bases" as const, cover: "" };
+const selections = z.array(name).refine(ids => new Set(ids).size === ids.length);
 export const schema = z.object({
+  related: z.object({ oils: selections, bases: selections }).optional(),
   banners: z
     .object({
       winter: z.uuid().optional(),

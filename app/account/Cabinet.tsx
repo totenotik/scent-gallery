@@ -465,7 +465,7 @@ export default async function Cabinet({
                   ", рады видеть вас в SCENTORY"
                 : "Добро пожаловать в SCENTORY"}
             </h2>
-            <p>Здесь собраны ваши заказы и ароматы из прошлых покупок.</p>
+            <p>Здесь собраны ваши заказы и товары из прошлых покупок.</p>
             <Droplet size={100} strokeWidth={0.75} aria-hidden />
             <Link href="/?catalog=1">Открыть каталог →</Link>
           </section>
@@ -583,9 +583,14 @@ export default async function Cabinet({
         )}
         {(tab === "shelf" || tab === "overview") && (
           <section className="sheet">
-            <h2>Моя полка</h2>
-            <p>Ароматы из оплаченных заказов</p>
-            {shelf.length ? (
+            <div className="shelfHeading">
+              <div>
+                <h2>Моя полка</h2>
+                <p>Товары из оплаченных заказов</p>
+              </div>
+              <Link href="/?catalog=1">Выбрать товары →</Link>
+            </div>
+            {shelf.length > 0 && (
               <div className="shelf">
                 {shelf
                   .slice(0, tab === "overview" ? 4 : undefined)
@@ -596,8 +601,6 @@ export default async function Cabinet({
                     </div>
                   ))}
               </div>
-            ) : (
-              <Link href="/?catalog=1">Выбрать ароматы →</Link>
             )}
           </section>
         )}

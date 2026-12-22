@@ -1,9 +1,11 @@
 "use client";
 
+import { OilIcon } from "./OilIcon";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
-export function PairSlider({ children }: { children: ReactNode }) {
+export function PairSlider({ children, related = false, footer }: { children: ReactNode; footer?: ReactNode; related?: boolean }) {
+  const titleId = related ? "related-title" : "pair-title";
   const track = useRef<HTMLDivElement>(null);
   const [edges, setEdges] = useState({ start: true, end: true });
 
@@ -31,17 +33,21 @@ export function PairSlider({ children }: { children: ReactNode }) {
   }
 
   return (
-    <section className="oilPairs" itemScope itemType="https://schema.org/ItemList" aria-labelledby="pair-title">
+    <section className={related ? "oilPairs oilRelated" : "oilPairs"} itemScope itemType="https://schema.org/ItemList" aria-labelledby={titleId}>
       <div className="oilPairsHead">
-        <h2 id="pair-title" itemProp="name">Хорошо сочетается с</h2>
+        <h2 id={titleId} itemProp="name">
+          <OilIcon name={related ? "basket" : "blends"} />
+          {related ? "Покупают вместе" : "Хорошо сочетается с маслами:"}
+        </h2>
         {!(edges.start && edges.end) && (
           <div>
-            <button type="button" aria-label="Предыдущий аромат" disabled={edges.start} onClick={() => move(-1)}><ChevronLeft size={17}/></button>
-            <button type="button" aria-label="Следующий аромат" disabled={edges.end} onClick={() => move(1)}><ChevronRight size={17}/></button>
+            <button type="button" aria-label={related ? "Предыдущий товар" : "Предыдущий аромат"} disabled={edges.start} onClick={() => move(-1)}><ChevronLeft size={17}/></button>
+            <button type="button" aria-label={related ? "Следующий товар" : "Следующий аромат"} disabled={edges.end} onClick={() => move(1)}><ChevronRight size={17}/></button>
           </div>
         )}
       </div>
       <div className="oilPairsTrack" ref={track}>{children}</div>
+      {footer}
     </section>
   );
 }

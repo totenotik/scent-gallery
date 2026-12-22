@@ -1,3 +1,5 @@
+import { RelatedProducts } from "./RelatedProducts";
+import { OilIcon } from "./OilIcon";
 import { OilPairs } from "./OilPairs";
 import { OilDocument } from "./OilDocument";
 import { ReviewTopics } from "./ReviewTopics";
@@ -71,13 +73,14 @@ export function OilCard({
         </div>
       </div>
       <div className="oilGrid">
-        <div>
+        <div className="oilDocs">
           {p.description && (
             <section>
-              <h2>Описание</h2>
+              <h2><OilIcon name="description" />Описание</h2>
               <p>{p.description}</p>
             </section>
           )}
+          <ReviewTopics product={p} />
         </div>
         <div className="oilData">
           {notes.length > 0 && (
@@ -111,9 +114,10 @@ export function OilCard({
               ))}
             </section>
           )}
+          <OilPairs product={p} />
           {doses?.length || limit != null || p.reedWarning || diffuser ? (
             <section className="oilUses">
-              <h2>Рекомендуемые концентрации</h2>
+              <h2><OilIcon name="doses" />Рекомендуемые концентрации</h2>
               {doses?.map((u) => (
                 <div className="pairLine" key={u.kind}>
                   <span>{applications[u.kind]}</span>
@@ -183,36 +187,33 @@ export function OilCard({
             </section>
           ) : null}
         </div>
-        <div className="oilDocs">
-          <ReviewTopics product={p} />
-          <OilPairs product={p} />
-          {docs.length > 0 && (
-            <section>
-              <h2>Документы</h2>
-              {docs.map((k) => {
-                const Icon = {
-                  SDS: File,
-                  IFRA: ShieldCheck,
-                  Allergen: FileText,
-                }[k];
-                return (
-                  <OilDocument
-                    kind={k}
-                    key={k}
-                    href={preview ? p.docs![k]! : `/oils/document?id=${p.product_id}&type=${k}`}
-                  >
-                    <i>
-                      <Icon />
-                    </i>
-                    {files[k]}
-                    <ArrowUpRight size={17} />
-                  </OilDocument>
-                );
-              })}
-            </section>
-          )}
-        </div>
+        {docs.length > 0 && (
+          <section className="oilDocuments">
+            <h2><OilIcon name="documents" />Документы</h2>
+            {docs.map((k) => {
+              const Icon = {
+                SDS: File,
+                IFRA: ShieldCheck,
+                Allergen: FileText,
+              }[k];
+              return (
+                <OilDocument
+                  kind={k}
+                  key={k}
+                  href={preview ? p.docs![k]! : `/oils/document?id=${p.product_id}&type=${k}`}
+                >
+                  <i>
+                    <Icon />
+                  </i>
+                  {files[k]}
+                  <ArrowUpRight size={17} />
+                </OilDocument>
+              );
+            })}
+          </section>
+        )}
       </div>
+      <RelatedProducts product={p} />
     </main>
   );
 }
