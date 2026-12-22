@@ -119,31 +119,33 @@ export default function Analyst() {
     }
   }
   return (
-    <main className="analyst">
-      {error && <p role="alert">{error}</p>}
-      {snapshot && !snapshot.domains.length && (
-        <Transfer
-          restore={async (input) => {
-            await api("", { action: "restore", input });
-            set(await api(""));
-          }}
-        />
-      )}
-      {snapshot ? (
-        <Dashboard
-          key={snapshot.domain}
-          data={snapshot}
-          busy={busy}
-          open={open}
-          refresh={set}
-        />
-      ) : (
-        <p>
-          <a href="/admin/orders">← Назад в меню</a>{" "}
-          {!error && "Загружаем проекты…"}
-        </p>
-      )}
-    </main>
+    <div className="seoViewport">
+      <main className="analyst">
+        {error && <p role="alert">{error}</p>}
+        {snapshot && !snapshot.domains.length && (
+          <Transfer
+            restore={async (input) => {
+              await api("", { action: "restore", input });
+              set(await api(""));
+            }}
+          />
+        )}
+        {snapshot ? (
+          <Dashboard
+            key={snapshot.domain}
+            data={snapshot}
+            busy={busy}
+            open={open}
+            refresh={set}
+          />
+        ) : (
+          <p>
+            <a href="/admin/orders">← Назад в меню</a>{" "}
+            {!error && "Загружаем проекты…"}
+          </p>
+        )}
+      </main>
+    </div>
   );
 }
 function Dashboard({
@@ -446,88 +448,82 @@ function Dashboard({
       )}
       {domain && (
         <>
-          <div className="seoSummary" data-open={details}>
-            {dates.length > 0 ? (
-              <div className="seoStats">
-                {[
-                  "Проверено",
-                  "ТОП-3",
-                  "ТОП-10",
-                  "11–30",
-                  "31–100",
-                  "За ТОП-100",
-                ].map((s, i) => (
-                  <div key={s}>
-                    {s}
-                    <b>{stats[i]}</b>
-                    <span>
-                      {!i
-                        ? "из " + rows.length
-                        : stats[0]
-                          ? ((100 * stats[i]) / stats[0]).toFixed(1) + "%"
-                          : "—"}
+          {dates.length > 0 && (
+            <>
+              <div className="seoSummary" data-open={details}>
+                <div className="seoStats">
+                  {[
+                    "Проверено",
+                    "ТОП-3",
+                    "ТОП-10",
+                    "11–30",
+                    "31–100",
+                    "За ТОП-100",
+                  ].map((s, i) => (
+                    <div key={s}>
+                      {s}
+                      <b>{stats[i]}</b>
+                      <span>
+                        {!i
+                          ? "из " + rows.length
+                          : stats[0]
+                            ? ((100 * stats[i]) / stats[0]).toFixed(1) + "%"
+                            : "—"}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+                <button
+                  type="button"
+                  aria-expanded={details}
+                  aria-controls="seo-details"
+                  onClick={() => setDetails(!details)}
+                >
+                  {details ? "Свернуть" : "Подробнее"}
+                  <ChevronDown />
+                </button>
+              </div>
+              <div id="seo-details" hidden={!details}>
+                <div className="seoTitle">
+                  <b>
+                    Яндекс · {report.region || "Регион не указан"} · ТОП-100
+                  </b>
+                  <button disabled title="Нет данных Google">
+                    Google
+                  </button>
+                </div>
+                <p>
+                  {date(dates[0])}
+                  {dates[1] && " / сравнение с " + date(dates[1])} · Дат{" "}
+                  {dates.length} · Без замера на последнюю дату{" "}
+                  {rows.length - stats[0]}
+                </p>
+                {dates.length > 1 && (
+                  <aside>
+                    <strong>Что проверить</strong>Вышли из ТОП-10 —{" "}
+                    {rows.filter((r) => matches(r, "lost")).length}, вошли —{" "}
+                    {rows.filter((r) => matches(r, "entered")).length}. На
+                    местах 11–20 —{" "}
+                    {rows.filter((r) => matches(r, "near")).length}. Проверьте
+                    страницы и CTR в Вебмастере.
+                  </aside>
+                )}
+                <p>
+                  Вордстат · регион и период выгрузки неизвестны. Прочерк
+                  означает отсутствие данных.
+                </p>
+
+                <div className="seoKey">
+                  {ranges.map(([k, t]) => (
+                    <span className={k} key={k}>
+                      {t}
                     </span>
-                  </div>
-                ))}
+                  ))}{" "}
+                  — нет замера
+                </div>
               </div>
-            ) : (
-              <div className="seoTotals">
-                <b>{rows.length}</b> фраз · с частотностью{" "}
-                <b>{rows.filter((r) => r.count !== null).length}</b>
-              </div>
-            )}
-            <button
-              type="button"
-              aria-expanded={details}
-              aria-controls="seo-details"
-              onClick={() => setDetails(!details)}
-            >
-              {details ? "Свернуть" : "Подробнее"}
-              <ChevronDown />
-            </button>
-          </div>
-          <div id="seo-details" hidden={!details}>
-            <div className="seoTitle">
-              <b>Яндекс · {report.region || "Регион не указан"} · ТОП-100</b>
-              <button disabled title="Нет данных Google">
-                Google
-              </button>
-            </div>
-            <p>
-              {dates.length
-                ? date(dates[0]) +
-                  (dates[1] ? " / сравнение с " + date(dates[1]) : "") +
-                  " · Дат " +
-                  dates.length
-                : "Замеров пока нет"}{" "}
-              {dates.length > 0 && (
-                <>· Без замера на последнюю дату {rows.length - stats[0]}</>
-              )}
-            </p>
-            {dates.length > 1 && (
-              <aside>
-                <strong>Что проверить</strong>Вышли из ТОП-10 —{" "}
-                {rows.filter((r) => matches(r, "lost")).length}, вошли —{" "}
-                {rows.filter((r) => matches(r, "entered")).length}. На местах
-                11–20 — {rows.filter((r) => matches(r, "near")).length}.
-                Проверьте страницы и CTR в Вебмастере.
-              </aside>
-            )}
-            <p>
-              Вордстат · регион и период выгрузки неизвестны. Прочерк означает
-              отсутствие данных.
-            </p>
-            {dates.length > 0 && (
-              <div className="seoKey">
-                {ranges.map(([k, t]) => (
-                  <span className={k} key={k}>
-                    {t}
-                  </span>
-                ))}{" "}
-                — нет замера
-              </div>
-            )}
-          </div>
+            </>
+          )}{" "}
           <div className="seoFilters">
             <label>
               <Search />
@@ -679,7 +675,6 @@ function ReportGrid({
   shown: string[];
   hasRows: boolean;
 }) {
-  const container = useRef<HTMLDivElement>(null);
   const end = useRef<HTMLDivElement>(null);
   const [visible, extend] = useState(batchSize);
   useEffect(() => {
@@ -688,7 +683,7 @@ function ReportGrid({
       ([entry]) => {
         if (entry.isIntersecting) extend((n) => n + batchSize);
       },
-      { root: container.current, rootMargin: "1200px 0px" },
+      { rootMargin: "1200px 0px" },
     );
     observer.observe(end.current);
     return () => observer.disconnect();
@@ -696,7 +691,6 @@ function ReportGrid({
   return (
     <div
       className={"seoGrid" + (shown.length ? " measured" : "")}
-      ref={container}
       tabIndex={0}
       aria-label="Позиции по датам"
       role="region"
@@ -718,9 +712,7 @@ function ReportGrid({
           ))}
         </tbody>
       </table>
-      {visible < result.length && (
-        <div ref={end} style={{ height: 1, position: "sticky", left: 0 }} />
-      )}
+      {visible < result.length && <div ref={end} style={{ height: 1 }} />}
       {!result.length && (
         <p>{hasRows ? "Нет совпадений" : "Загрузите первую подборку фраз"}</p>
       )}

@@ -1,25 +1,37 @@
+.seoViewport {
+  container-type: inline-size;
+}
 .analyst {
-  --line: #b7cece;
-  --strong: #659397;
-  --ink: #163c41;
-  --sea: #057d81;
+  --line: #cdbdaa;
+  --strong: #92735d;
+  --ink: #302637;
+  --accent: #69468a;
+  --brown: #744326;
   color: var(--ink);
   font:
     13px/1.4 Arial,
     sans-serif;
   background: #fff;
-  padding: 8px 10px;
+  --gutter: 10px;
+  padding: 8px var(--gutter);
   display: flex;
   flex-direction: column;
   gap: 7px;
-  height: 100dvh;
-  min-height: 420px;
-  min-width: 0;
+  min-height: 100dvh;
+}
+.analyst:has(.measured) {
+  min-width: min-content;
+}
+/* Keep the controls in view when the document scrolls across dates. */
+.analyst > :not(.seoGrid) {
+  position: sticky;
+  left: var(--gutter);
+  width: calc(100cqw - 2 * var(--gutter));
 }
 .analyst :is(button, input, select, textarea, a) {
   color: inherit;
   background: white;
-  border: 1px solid #c5d6d7;
+  border: 1px solid #d9ccbf;
   border-radius: 8px;
   min-height: 32px;
   min-width: 0;
@@ -37,16 +49,16 @@
   text-decoration: none;
 }
 .analyst :is(a, button, select):hover:not(:disabled) {
-  border-color: var(--sea);
-  background: #effafa;
-  color: #00595b;
+  border-color: var(--accent);
+  background: #f4eff9;
+  color: #603d80;
 }
 .analyst :disabled {
   cursor: default;
   opacity: 0.56;
 }
 .analyst :focus-visible {
-  outline: 2px solid #0c8289;
+  outline: 2px solid var(--accent);
   outline-offset: 1px;
 }
 .analyst svg {
@@ -54,9 +66,9 @@
   height: 16px;
 }
 .analyst .solid {
-  background: var(--sea);
+  background: var(--accent);
   color: white;
-  border-color: var(--sea);
+  border-color: var(--accent);
   font-weight: 600;
 }
 .analyst :is(.seoBar, .seoFilters, .seoTitle, .seoKey) {
@@ -66,17 +78,17 @@
   flex-wrap: wrap;
 }
 .seoBar {
-  border-bottom: 1px solid #dde7e7;
+  border-bottom: 1px solid #e7dcd1;
   padding-bottom: 6px;
 }
 .seoBar .allCsv {
   margin-left: auto;
-  color: #046b70;
-  border-color: #8fb5b6;
+  color: var(--brown);
+  border-color: #ba9b80;
 }
 .seoBar select {
   font-weight: bold;
-  background: #eef8f7;
+  background: #f1ebf6;
 }
 .seoTitle {
   justify-content: space-between;
@@ -87,7 +99,7 @@
   letter-spacing: -0.4px;
 }
 .analyst p {
-  color: #496469;
+  color: #665757;
   font-size: 13px;
 }
 .analyst [role="alert"] {
@@ -101,7 +113,7 @@
   max-width: 22vw;
 }
 .seoContext {
-  color: #496469;
+  color: #665757;
   font-size: 12px;
 }
 .seoHead .seoUpload {
@@ -117,12 +129,11 @@
   align-items: center;
 }
 .seoSummary {
-  border: 1px solid #d6e3e3;
+  border: 1px solid #e4d7cb;
   border-radius: 8px;
-  background: #f7fbfb;
+  background: #fbf7f1;
 }
-.seoStats,
-.seoTotals {
+.seoStats {
   flex: 1;
 }
 .seoStats > div {
@@ -130,25 +141,22 @@
   justify-content: center;
   gap: 7px;
   min-height: 36px;
-  border-right: 1px solid #d6e3e3;
+  border-right: 1px solid #e4d7cb;
   font-size: 12px;
 }
 .seoStats > div:nth-child(3) {
-  background: #def4ef;
+  background: #ece1f6;
 }
 .seoStats span {
-  color: #496469;
+  color: #665757;
 }
 .seoSummary b {
   font-size: 16px;
 }
-.seoTotals {
-  padding: 5px 10px;
-}
 .seoSummary button {
   border: 0;
   background: transparent;
-  color: #046b70;
+  color: var(--brown);
   font-weight: bold;
 }
 .seoSummary button[aria-expanded="true"] svg {
@@ -160,8 +168,8 @@
 }
 .analyst aside,
 .seoImport {
-  background: #f0f9f8;
-  border-left: 3px solid var(--sea);
+  background: #f9f3ea;
+  border-left: 3px solid var(--accent);
   border-radius: 0 9px 9px 0;
   padding: 11px 15px;
 }
@@ -178,10 +186,7 @@
 .seoImport input {
   max-width: 100%;
 }
-.analyst:has(.seoImport, #seo-details:not([hidden])) {
-  height: auto;
-  min-height: 100dvh;
-}
+
 .seoFilters label {
   flex: 1;
   min-width: 0;
@@ -203,7 +208,7 @@
   top: 50%;
   transform: translateY(-50%);
   font-size: 12px;
-  color: #496469;
+  color: #665757;
   pointer-events: none;
 }
 .seoFilters select {
@@ -228,12 +233,9 @@
   font-size: 12px;
 }
 .seoGrid {
-  overflow: auto;
-  flex: 1;
   min-height: 220px;
   border: 1px solid var(--strong);
   border-radius: 10px;
-  overscroll-behavior: contain;
 }
 .seoGrid table {
   width: 100%;
@@ -251,7 +253,7 @@
   background: #fff;
 }
 .seoGrid tr:nth-child(even) > :is(th, td:not([class]), .missing) {
-  background: #f4f8f8;
+  background: #fcf8f1;
 }
 .seoGrid th:first-child {
   position: sticky;
@@ -270,7 +272,8 @@
   position: sticky;
   top: 0;
   z-index: 2;
-  background: #e6f2f2;
+  color: #593923;
+  background: #f2e3cd;
   font-weight: bold;
   border-color: var(--strong);
   border-bottom-width: 2px;
@@ -282,7 +285,7 @@
   border-right: 2px solid var(--strong);
 }
 .seoGrid tr:hover > :is(td, th) {
-  box-shadow: inset 0 -2px var(--sea);
+  box-shadow: inset 0 -2px var(--accent);
 }
 .seoGrid sup {
   font-weight: bold;
@@ -296,22 +299,22 @@
   color: #a12c23;
 }
 .analyst .three {
-  background: #d9eaff;
+  background: #d5bced;
 }
 .analyst .ten {
-  background: #bcebdd;
+  background: #e9dcf5;
 }
 .analyst .middle {
-  background: #e1f4ef;
+  background: #f4eef9;
 }
 .analyst .fifty {
-  background: #fff0c8;
+  background: #f6e5bb;
 }
 .analyst .hundred {
-  background: #f6eeed;
+  background: #f2dfd0;
 }
 .analyst .outside {
-  background: #ffdfdc;
+  background: #f5cfc4;
 }
 .seoGrid p {
   padding: 22px;
@@ -325,6 +328,7 @@
 }
 @media (max-width: 980px) {
   .analyst {
+    --gutter: 6px;
     padding: 6px;
     gap: 6px;
   }
@@ -416,13 +420,6 @@
   .seoSummary[data-open="true"] .seoStats span {
     display: block;
   }
-  .seoTotals {
-    font-size: 12px;
-    padding: 4px;
-  }
-  .seoTotals b {
-    font-size: 13px;
-  }
   .seoKey {
     gap: 4px;
   }
@@ -433,13 +430,13 @@
   border-radius: 14px;
   color: var(--ink);
   background: white;
-  box-shadow: 0 12px 54px #11333333;
+  box-shadow: 0 12px 54px #30263733;
   width: min(940px, 96vw);
   max-height: 94dvh;
   padding: 0;
 }
 .seoCalendar::backdrop {
-  background: #102e3840;
+  background: #30263740;
 }
 .seoCalendar > div {
   padding: 16px;
@@ -496,7 +493,7 @@
   line-height: 32px;
 }
 .seoMonth span {
-  color: #496469;
+  color: #665757;
   font-size: 12px;
   padding: 5px 0;
 }
@@ -516,10 +513,10 @@
   background: currentColor;
 }
 .seoMonth [data-range="true"] {
-  background: #e5f6f3;
+  background: #eadff4;
 }
 .seoCalendar [aria-pressed="true"] {
-  background: var(--sea);
+  background: var(--accent);
   color: white;
 }
 .analyst .seoDate {
