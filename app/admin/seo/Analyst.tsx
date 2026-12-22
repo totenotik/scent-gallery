@@ -119,31 +119,33 @@ export default function Analyst() {
     }
   }
   return (
-    <main className="analyst">
-      {error && <p role="alert">{error}</p>}
-      {snapshot && !snapshot.domains.length && (
-        <Transfer
-          restore={async (input) => {
-            await api("", { action: "restore", input });
-            set(await api(""));
-          }}
-        />
-      )}
-      {snapshot ? (
-        <Dashboard
-          key={snapshot.domain}
-          data={snapshot}
-          busy={busy}
-          open={open}
-          refresh={set}
-        />
-      ) : (
-        <p>
-          <a href="/admin/orders">← Назад в меню</a>{" "}
-          {!error && "Загружаем проекты…"}
-        </p>
-      )}
-    </main>
+    <div className="seoViewport">
+      <main className="analyst">
+        {error && <p role="alert">{error}</p>}
+        {snapshot && !snapshot.domains.length && (
+          <Transfer
+            restore={async (input) => {
+              await api("", { action: "restore", input });
+              set(await api(""));
+            }}
+          />
+        )}
+        {snapshot ? (
+          <Dashboard
+            key={snapshot.domain}
+            data={snapshot}
+            busy={busy}
+            open={open}
+            refresh={set}
+          />
+        ) : (
+          <p>
+            <a href="/admin/orders">← Назад в меню</a>{" "}
+            {!error && "Загружаем проекты…"}
+          </p>
+        )}
+      </main>
+    </div>
   );
 }
 function Dashboard({
@@ -328,6 +330,27 @@ function Dashboard({
               Яндекс · {report.region || "Регион не указан"}{" "}
               {dates.length > 0 && <>· {date(dates[0])}</>}
             </div>
+            {dates.length > 0 && (
+              <button
+                className="seoSummary"
+                onClick={() => setDetails(!details)}
+                type="button"
+                aria-controls="seo-details"
+                aria-expanded={details}
+                aria-label={
+                  details ? "Свернуть статистику" : "Показать статистику"
+                }
+                title={details ? "Свернуть статистику" : "Показать статистику"}
+              >
+                <span>
+                  ТОП-3 <b>{stats[1]}</b>
+                </span>
+                <strong>
+                  ТОП-10 <b>{stats[2]}</b>
+                </strong>
+                <ChevronDown />
+              </button>
+            )}
             <button
               className="seoUpload"
               title="Загрузить подборку"
@@ -446,8 +469,8 @@ function Dashboard({
       )}
       {domain && (
         <>
-          <div className="seoSummary" data-open={details}>
-            {dates.length > 0 ? (
+          {dates.length > 0 && (
+            <div id="seo-details" hidden={!details}>
               <div className="seoStats">
                 {[
                   "Проверено",
@@ -470,54 +493,15 @@ function Dashboard({
                   </div>
                 ))}
               </div>
-            ) : (
-              <div className="seoTotals">
-                <b>{rows.length}</b> фраз · с частотностью{" "}
-                <b>{rows.filter((r) => r.count !== null).length}</b>
-              </div>
-            )}
-            <button
-              type="button"
-              aria-expanded={details}
-              aria-controls="seo-details"
-              onClick={() => setDetails(!details)}
-            >
-              {details ? "Свернуть" : "Подробнее"}
-              <ChevronDown />
-            </button>
-          </div>
-          <div id="seo-details" hidden={!details}>
-            <div className="seoTitle">
-              <b>Яндекс · {report.region || "Регион не указан"} · ТОП-100</b>
-              <button disabled title="Нет данных Google">
-                Google
-              </button>
-            </div>
-            <p>
-              {dates.length
-                ? date(dates[0]) +
-                  (dates[1] ? " / сравнение с " + date(dates[1]) : "") +
-                  " · Дат " +
-                  dates.length
-                : "Замеров пока нет"}{" "}
-              {dates.length > 0 && (
-                <>· Без замера на последнюю дату {rows.length - stats[0]}</>
+              {dates.length > 1 && (
+                <aside>
+                  <strong>Что проверить</strong>Вышли из ТОП-10 —{" "}
+                  {rows.filter((r) => matches(r, "lost")).length}, вошли —{" "}
+                  {rows.filter((r) => matches(r, "entered")).length}. На местах
+                  11–20 — {rows.filter((r) => matches(r, "near")).length}.
+                  Проверьте страницы и CTR в Вебмастере.
+                </aside>
               )}
-            </p>
-            {dates.length > 1 && (
-              <aside>
-                <strong>Что проверить</strong>Вышли из ТОП-10 —{" "}
-                {rows.filter((r) => matches(r, "lost")).length}, вошли —{" "}
-                {rows.filter((r) => matches(r, "entered")).length}. На местах
-                11–20 — {rows.filter((r) => matches(r, "near")).length}.
-                Проверьте страницы и CTR в Вебмастере.
-              </aside>
-            )}
-            <p>
-              Вордстат · регион и период выгрузки неизвестны. Прочерк означает
-              отсутствие данных.
-            </p>
-            {dates.length > 0 && (
               <div className="seoKey">
                 {ranges.map(([k, t]) => (
                   <span className={k} key={k}>
@@ -526,8 +510,8 @@ function Dashboard({
                 ))}{" "}
                 — нет замера
               </div>
-            )}
-          </div>
+            </div>
+          )}
           <div className="seoFilters">
             <label>
               <Search />
@@ -679,16 +663,15 @@ function ReportGrid({
   shown: string[];
   hasRows: boolean;
 }) {
-  const container = useRef<HTMLDivElement>(null);
   const end = useRef<HTMLDivElement>(null);
-  const [visible, extend] = useState(batchSize);
+  const [visible, extend] = useState(72);
   useEffect(() => {
     if (!end.current) return;
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) extend((n) => n + batchSize);
       },
-      { root: container.current, rootMargin: "1200px 0px" },
+      { rootMargin: "480px 0px" },
     );
     observer.observe(end.current);
     return () => observer.disconnect();
@@ -696,7 +679,6 @@ function ReportGrid({
   return (
     <div
       className={"seoGrid" + (shown.length ? " measured" : "")}
-      ref={container}
       tabIndex={0}
       aria-label="Позиции по датам"
       role="region"
@@ -718,9 +700,7 @@ function ReportGrid({
           ))}
         </tbody>
       </table>
-      {visible < result.length && (
-        <div ref={end} style={{ height: 1, position: "sticky", left: 0 }} />
-      )}
+      {visible < result.length && <div ref={end} style={{ height: 1 }} />}
       {!result.length && (
         <p>{hasRows ? "Нет совпадений" : "Загрузите первую подборку фраз"}</p>
       )}
