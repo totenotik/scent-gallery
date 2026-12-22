@@ -81,8 +81,7 @@ export function OilCard({
               <p>{p.description}</p>
               {p.sections.includes("cs") && (
                 <small className="oilSource">
-                  {p.manufacturer ? <a href={p.manufacturer} target="_blank" rel="noreferrer">CandleScience ↗</a> : "CandleScience"}
-                  {" · США"}
+                  CandleScience · США
                   {p.checked && <> · Проверено <time dateTime={p.checked}>{p.checked.split("-").reverse().join(".")}</time></>}
                 </small>
               )}
@@ -177,13 +176,8 @@ export function OilCard({
                 сертификат IFRA
                 {p.ifraDate
                   ? " от " + p.ifraDate.split("-").reverse().join(".")
-                  : ""}
-                .{" "}
-                {p.manufacturer && (
-                  <a target="_blank" rel="noreferrer" href={p.manufacturer}>
-                    Рекомендации производителя ↗
-                  </a>
-                )}
+                  : ""}.
+                {p.manufacturer && " Учитывайте рекомендации производителя."}
               </small>
             </section>
           ) : null}
