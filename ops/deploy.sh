@@ -44,7 +44,7 @@ activate() {
 
 install -d -m 700 "$state"
 exec 9>"$state/lock"
-if [[ ${1:-} == --pack-removal ]]; then
+if [[ ${1:-} == --pack-removal || ${1:-} == --pickup-map ]]; then
   flock -w 120 9 || fail 'Deployment busy'
 else
   flock -n 9 || exit 0
@@ -64,6 +64,20 @@ if [[ ${1:-} == --check ]]; then
   exit 0
 fi
 extra=()
+pickup=
+if [[ $# == 2 && $1 == --pickup-map ]]; then
+  [[ $2 == "$target" ]] || fail 'Unexpected pickup release'
+  [[ $old == "$target" ]] && exit 0
+  [[ $old == 52e89cdc2f74c641945fe4ef05743ade494ec289 ]] || fail 'Unexpected starting release'
+  current_verified || fail 'Unverified pickup release'
+  feature=a557fbb8d511d556ef7655fa6c5cc458c84a4a96
+  git merge-base --is-ancestor "$feature" "$target" &&
+    git diff --quiet "$feature" "$target" -- . ':!ops/deploy.sh' ':!PROGRESS.md' ':!CHANGELOG.md' ||
+    fail 'Unexpected changes in pickup release'
+  extra=(':!next.config.ts' ':!ops/check-headers.mjs' ':!ops/deploy.sh')
+  pickup=1
+  shift 2
+fi
 if [[ $# == 2 && $1 == --pack-removal ]]; then
   [[ $2 == "$target" ]] || fail 'Unexpected catalog release'
   [[ $old == "$target" ]] && exit 0
@@ -171,6 +185,9 @@ docker run -d --network none --name "$trial" -e HOSTNAME=127.0.0.1 \
   -e DB_USER=test -e DB_PASSWORD=test -e DB_NAME=test "$candidate" \
   node --import ./scripts/database-url.mjs server.js >/dev/null
 probe "$trial" || fail 'Candidate failed'
+if [[ -n $pickup ]]; then
+  git show "$target:ops/check-headers.mjs" | docker exec -i "$trial" node --input-type=module
+fi
 "$backup"
 current_verified || fail 'Target changed during build'
 clean_main && [[ $(git rev-parse HEAD) == "$old" ]] || fail 'Checkout changed'
@@ -182,6 +199,11 @@ if [[ ${1:-} == --oil-cards ]]; then
   curl -fsS --max-time 15 https://scentory.ru/admin | grep -F 'Кабинет владельца' >/dev/null
   curl -fsS --max-time 15 https://scentory.ru/candlescience | grep -F 'CandleScience' >/dev/null
   [[ $(curl -fsS --max-time 15 https://scentory.ru/api/search) == '[]' ]]
+fi
+if [[ -n $pickup ]]; then
+  curl -fsSI --max-time 15 --retry 2 https://scentory.ru/admin/orders |
+    grep -i '^content-security-policy:' | grep -F 'frame-src https://yandex.ru/map-widget/v1/;' >/dev/null ||
+    fail 'Public pickup widget CSP check failed'
 fi
 git merge --ff-only "$target"
 rm -f "$state/pending" "$state/failed"

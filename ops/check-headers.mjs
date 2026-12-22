@@ -25,3 +25,14 @@ for (const [path, method, status] of [
   if (method === "GET" && status === 200) assert.match(await response.text(), /<main\b/);
   console.log(method, path, status, "OK");
 }
+
+// Redirects to the login page also carry the policy for the requested path.
+for (const path of ["/admin", "/admin/orders", "/admin/bonuses", "/admin/users"]) {
+  const response = await fetch(new URL(path, base), {
+    method: "HEAD", redirect: "manual", signal: AbortSignal.timeout(5000),
+  });
+  const policy = response.headers.get("content-security-policy") || "";
+  assert.ok(policy.split(/;\s*/).includes("frame-src https://yandex.ru/map-widget/v1/"), path);
+  assert.doesNotMatch(policy, /api-maps\.yandex|mc\.yandex/);
+  console.log("Pickup widget CSP", path, "OK");
+}

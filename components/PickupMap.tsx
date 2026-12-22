@@ -27,6 +27,12 @@ declare global {
     ymaps?: SDK;
   }
 }
+// A client-side route change retains the original document's CSP.
+// Admin documents allow the isolated widget only, never the third-party SDK.
+function widgetOnly() {
+  const navigation = performance.getEntriesByType("navigation")[0];
+  return /^\/admin(?:\/|$)/.test(new URL(navigation?.name || location.href).pathname);
+}
 let request: Promise<SDK> | undefined;
 let retryAfter = 0;
 function load(key: string) {
@@ -79,13 +85,14 @@ function load(key: string) {
   return request;
 }
 export function warmPickupMap(key: string) {
+  if (widgetOnly()) return;
   void load(key).catch(() => { /* The mounted map can retry or use the iframe. */ });
 }
 const coords = (p: Point): Coordinates => [p.lat, p.lon];
 export default function PickupMap({
   points,
   selected,
-  apiKey,
+  apiKey: browserKey,
   allowRetry,
   select,
 }: {
@@ -95,6 +102,7 @@ export default function PickupMap({
   allowRetry: boolean;
   select: (p: Point) => void;
 }) {
+  const apiKey = widgetOnly() ? "" : browserKey;
   const host = useRef<HTMLDivElement>(null);
   const [attempt, retry] = useState(0);
   const [failed, setFailed] = useState(false);

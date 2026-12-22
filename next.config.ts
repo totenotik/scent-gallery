@@ -7,7 +7,7 @@ const nextConfig: NextConfig = {
     if (process.env.NODE_ENV !== "production") return [];
 
     // Static Next.js pages use inline scripts for hydration.
-    const policy = (store: boolean) => {
+    const policy = (store: boolean, staff = false) => {
       const scripts = store ? " https://mc.yandex.ru" : "";
       const maps = store
         ? " https://api-maps.yandex.ru https://*.api-maps.yandex.ru https://*.maps.yandex.com https://*.maps.yandex.ru https://*.maps.yandex.net https://yastatic.net"
@@ -29,7 +29,8 @@ const nextConfig: NextConfig = {
         "object-src 'none'",
         "base-uri 'none'",
         "form-action 'self'",
-        store ? "frame-src https://mc.yandex.ru https://yandex.ru/map-widget/" : "frame-src 'none'",
+        store ? "frame-src https://mc.yandex.ru https://yandex.ru/map-widget/"
+          : staff ? "frame-src https://yandex.ru/map-widget/v1/" : "frame-src 'none'",
         "frame-ancestors 'none'",
       ].join("; ");
     };
@@ -47,6 +48,11 @@ const nextConfig: NextConfig = {
           },
           { key: "Strict-Transport-Security", value: "max-age=86400" },
         ],
+      },
+      {
+        // The basket can open after client navigation from any admin document.
+        source: "/admin/:path*",
+        headers: [{ key: "Content-Security-Policy", value: policy(false, true) }],
       },
       {
         source: "/((?!admin|api|_next|media).*)",
