@@ -4,7 +4,7 @@ import { OilIcon } from "./OilIcon";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
-export function PairSlider({ children, related = false, subtitle }: { children: ReactNode; subtitle?: ReactNode; related?: boolean }) {
+export function PairSlider({ children, related = false }: { children: ReactNode; related?: boolean }) {
   const titleId = related ? "related-title" : "pair-title";
   const track = useRef<HTMLDivElement>(null);
   const [edges, setEdges] = useState({ start: true, end: true, page: 1, count: 1 });
@@ -52,7 +52,6 @@ export function PairSlider({ children, related = false, subtitle }: { children: 
           </div>
         )}
       </div>
-      {subtitle}
       <div className={related ? "relatedTrack shop" : "oilPairsTrack"}
         data-view={related ? "large" : undefined} ref={track}>{children}</div>
     </section>

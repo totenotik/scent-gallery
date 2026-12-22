@@ -1,5 +1,3 @@
-import Link from "next/link";
-import { OilIcon } from "./OilIcon";
 import { type Product } from "@/lib/catalog";
 import { catalog } from "@/lib/store";
 import { bases, basesSection } from "./Bases";
@@ -21,13 +19,8 @@ export async function RelatedProducts({ product }: { product: Product }) {
       p.season?.some(id => key === "season:" + id)
     ));
   if (!items.length) return null;
-  const showBases = selected.includes("bases") && items.some(p => p.sections.includes(baseId));
   return (
-    <PairSlider related key={product.product_id} subtitle={showBases && (
-      <Link className="allBases" href={bases.path} prefetch={false}>
-        <OilIcon name="flask" />Основы и добавки →
-      </Link>
-    )}>
+    <PairSlider related key={product.product_id}>
       {cards(items, false, true)}
     </PairSlider>
   );

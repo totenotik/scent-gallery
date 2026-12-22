@@ -444,16 +444,6 @@
   white-space: nowrap;
   color: #61565b;
 }
-.oilRelated .allBases {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  margin: 0 0 15px;
-  font-weight: 700;
-  font-size: 15px;
-}
-.oilRelated .allBases svg { width: 23px; height: 23px; }
-.oilRelated .allBases:hover { color: var(--terracotta); }
 .oilRelated .relatedTrack {
   --visible: 4;
   --space: 16px;

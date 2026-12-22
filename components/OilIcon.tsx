@@ -45,17 +45,6 @@ const drawings = {
       <path stroke="white" strokeWidth="2" d="M17 30h6m-9 5h7"/>
     </>
   ),
-  flask: (
-    <>
-      <path fill="#d2bccf" d="M17 4h14v11a16 16 0 1 1-14 0Z"/>
-      <path fill="#71516a" d="M24 4h7v11a16 16 0 0 1-7 30Z"/>
-      <path fill="#edaa82" d="M11 26q6-5 13-1t13 0a13.6 13.6 0 1 1-26 1Z"/>
-      <path fill="#be5938" d="M24 25q7 4 13 0A13.6 13.6 0 0 1 24 42Z"/>
-      <rect x="14" y="2" width="20" height="5" rx="2" fill="#302637"/>
-      <path d="M15 30q0 5 5 7" fill="none" stroke="#fff4e8" strokeWidth="3" strokeLinecap="round"/>
-      <circle cx="27" cy="21" r="2" fill="white"/>
-    </>
-  ),
   basket: (
     <>
       <path d="M10 21L19 5m19 16L29 5" stroke="#71516a" strokeWidth="4" strokeLinecap="round"/>
