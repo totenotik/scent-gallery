@@ -280,6 +280,9 @@ try {
   await offices.last().click();
   await guest.getByText(/MSK500 · Москва/).waitFor();
   await guest.locator(".scCanvas.leaflet-container").waitFor();
+  const pickupActions = guest.locator(".pickupLinks button");
+  assert.deepEqual(await pickupActions.allTextContents(), ["Изменить", "Яндекс Карты"]);
+  assert.equal(await pickupActions.evaluateAll(buttons => buttons[0].offsetTop === buttons[1].offsetTop), true);
   await guest.getByRole("button",{name:"Яндекс Карты",exact:true}).click();
   await guest.locator("iframe.pickupMap").waitFor();
   assert.equal(await guest.locator(".pickupLinks a").count(),0);
@@ -303,7 +306,7 @@ try {
   await results.nth(1).click();
   await guest.locator(".checkOrder").click();
   await guest.getByText(/СДЭК не подтвердил/).waitFor({timeout:5000});
-  await guest.locator(".pickupInfo button").click();
+  await guest.locator(".pickupLinks").getByRole("button", {name:"Изменить", exact:true}).click();
   await guest.locator(".shipping [type=search]").fill("ленина 10");
   assert.equal(await results.count(), 1);
   await results.first().click();
@@ -322,7 +325,7 @@ try {
     .evaluate((el) => (el.value = "TEST1, другой адрес"));
   await guest.locator(".checkOrder").click();
   await guest.getByText(/Обновите список ПВЗ/).waitFor({ timeout: 4000 });
-  await guest.locator(".pickupInfo button").click();
+  await guest.locator(".pickupLinks").getByRole("button", {name:"Изменить", exact:true}).click();
   await results.first().click();
   await guest.locator(".checkOrder").click();
   await guest.getByText(/Заявка №.*принята/).waitFor();

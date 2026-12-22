@@ -267,6 +267,7 @@ body:has(.storeBasket[open]) {
 .shipping .ack input{accent-color:var(--plum);width:18px;height:18px;flex:none}
 .shipping .pickupLinks,.orderAmount{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .shipping .pickupLinks{font-size:14px}
+.shipping .pickupInfo + .pickupLinks{justify-content:flex-start;gap:4px 18px;margin-top:-6px}
 :is(.storeBasket,.cab) .shipping button:not(.basketBack){width:auto;height:auto;min-height:40px;padding:8px 14px;border-radius:10px;background:var(--plum);color:white}
 :is(.storeBasket,.cab) .shipping .pvzResults button{display:block;color:var(--plum);text-align:left;background:var(--warm);width:100%;margin-bottom:4px}
 .pvzResults{max-height:265px;overflow:auto;overscroll-behavior:contain}

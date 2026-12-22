@@ -1,3 +1,4 @@
+import { Questions } from "./Guides";
 import { RelatedProducts } from "./RelatedProducts";
 import { OilIcon } from "./OilIcon";
 import { OilPairs } from "./OilPairs";
@@ -206,6 +207,7 @@ export function OilCard({
           </section>
         )}
       </div>
+      <Questions faq={p.faq} />
       <RelatedProducts product={p} />
     </main>
   );

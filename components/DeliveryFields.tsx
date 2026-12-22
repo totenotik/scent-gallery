@@ -571,6 +571,10 @@ export function DeliveryFields({
           {point.directions && <p>{point.directions}</p>}
           {point.hours && <p>Время работы — {point.hours}</p>}
           {!!point.phones.length && <p>Телефоны — {point.phones.join(", ")}</p>}
+        </div>
+      )}
+      <div className="pickupLinks">
+        {point && (
           <button
             type="button"
             onClick={() => {
@@ -584,9 +588,7 @@ export function DeliveryFields({
           >
             Изменить
           </button>
-        </div>
-      )}
-      <div className="pickupLinks">
+        )}
         {showMap && (
           <button type="button" onClick={() => setLeaflet(v => !v)}>
             {leaflet ? "Яндекс Карты" : "OpenStreetMap"}

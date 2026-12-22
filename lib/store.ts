@@ -9,6 +9,7 @@ import { randomUUID, createHmac, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
 import { cache } from "react";
 import { join } from "node:path";
+import defaults from "./faq-defaults.json";
 import { type Catalog, initial, schema, seo, pathOf } from "./catalog";
 export const dir = process.env.SCENT_STUDIO_DIR || ".studio";
 const file = join(dir, "catalog.json");
@@ -24,6 +25,12 @@ const discontinued = new Set([
 export function read() {
   if (!existsSync(file)) return structuredClone(initial);
   const data = schema.parse(JSON.parse(readFileSync(file, "utf8")));
+  // An explicitly empty list means the editor removed all questions.
+  for (const row of [...data.pages, ...data.products]) {
+    const path = pathOf(row);
+    if (!row.faq && Object.hasOwn(defaults, path))
+      row.faq = structuredClone(defaults[path as keyof typeof defaults]);
+  }
   const retired = new Set(data.retiredVariantIds);
   for (const product of data.products) {
     const active = product.variants.filter(v => !discontinued.has(v.variant_id));

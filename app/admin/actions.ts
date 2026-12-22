@@ -51,8 +51,9 @@ export async function save(
   const result = schema.safeParse(data);
   if (!result.success)
     return {
-      error:
-        "Проверьте поля карточки. Ссылки должны начинаться с https://, а диапазоны — идти от меньшего к большему (до 100%).",
+      error: result.error.issues.some(issue => issue.path.includes("faq"))
+        ? "Заполните заголовок FAQ, вопросы и ответы. В ответе допускается до 5000 символов."
+        : "Проверьте поля карточки. Ссылки должны начинаться с https://, а диапазоны — идти от меньшего к большему (до 100%).",
     };
   const next = result.data;
   const removal = target && removed.length ? { product: target, ids: removed } : undefined;
