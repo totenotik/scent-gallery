@@ -1,3 +1,4 @@
+import { OilPairs } from "./OilPairs";
 import { OilDocument } from "./OilDocument";
 import { ReviewTopics } from "./ReviewTopics";
 import { CatalogBack } from "./CatalogBack";
@@ -184,6 +185,7 @@ export function OilCard({
         </div>
         <div className="oilDocs">
           <ReviewTopics product={p} />
+          <OilPairs product={p} />
           {docs.length > 0 && (
             <section>
               <h2>Документы</h2>
