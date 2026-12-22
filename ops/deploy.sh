@@ -66,7 +66,7 @@ fi
 extra=()
 faq=
 pickup=
-if [[ $# == 2 && $1 == --geo || ${1:-} == --geo ]]; then
+if [[ $# == 2 && $1 == --geo ]]; then
   [[ $2 == "$target" ]] || fail 'Unexpected GEO release'
   [[ $old == "$target" ]] && exit 0
   [[ $old == 7e2a8dc868b3ff374122c0e558f225b36f43c8a6 ]] || fail 'Unexpected starting release'
@@ -79,7 +79,7 @@ if [[ $# == 2 && $1 == --geo || ${1:-} == --geo ]]; then
   faq=1
   shift 2
 fi
-if [[ $# == 2 && $1 == --faq || ${1:-} == --geo ]]; then
+if [[ $# == 2 && $1 == --faq ]]; then
   [[ $2 == "$target" ]] || fail 'Unexpected FAQ release'
   [[ $old == "$target" ]] && exit 0
   [[ $old == 660882b0e9c4d76db6bd45035929c8620d1bb5e0 ]] || fail 'Unexpected starting release'
