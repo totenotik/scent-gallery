@@ -330,6 +330,27 @@ function Dashboard({
               Яндекс · {report.region || "Регион не указан"}{" "}
               {dates.length > 0 && <>· {date(dates[0])}</>}
             </div>
+            {dates.length > 0 && (
+              <button
+                className="seoSummary"
+                onClick={() => setDetails(!details)}
+                type="button"
+                aria-controls="seo-details"
+                aria-expanded={details}
+                aria-label={
+                  details ? "Свернуть статистику" : "Показать статистику"
+                }
+                title={details ? "Свернуть статистику" : "Показать статистику"}
+              >
+                <span>
+                  ТОП-3 <b>{stats[1]}</b>
+                </span>
+                <strong>
+                  ТОП-10 <b>{stats[2]}</b>
+                </strong>
+                <ChevronDown />
+              </button>
+            )}
             <button
               className="seoUpload"
               title="Загрузить подборку"
@@ -449,81 +470,48 @@ function Dashboard({
       {domain && (
         <>
           {dates.length > 0 && (
-            <>
-              <div className="seoSummary" data-open={details}>
-                <div className="seoStats">
-                  {[
-                    "Проверено",
-                    "ТОП-3",
-                    "ТОП-10",
-                    "11–30",
-                    "31–100",
-                    "За ТОП-100",
-                  ].map((s, i) => (
-                    <div key={s}>
-                      {s}
-                      <b>{stats[i]}</b>
-                      <span>
-                        {!i
-                          ? "из " + rows.length
-                          : stats[0]
-                            ? ((100 * stats[i]) / stats[0]).toFixed(1) + "%"
-                            : "—"}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-                <button
-                  type="button"
-                  aria-expanded={details}
-                  aria-controls="seo-details"
-                  onClick={() => setDetails(!details)}
-                >
-                  {details ? "Свернуть" : "Подробнее"}
-                  <ChevronDown />
-                </button>
-              </div>
-              <div id="seo-details" hidden={!details}>
-                <div className="seoTitle">
-                  <b>
-                    Яндекс · {report.region || "Регион не указан"} · ТОП-100
-                  </b>
-                  <button disabled title="Нет данных Google">
-                    Google
-                  </button>
-                </div>
-                <p>
-                  {date(dates[0])}
-                  {dates[1] && " / сравнение с " + date(dates[1])} · Дат{" "}
-                  {dates.length} · Без замера на последнюю дату{" "}
-                  {rows.length - stats[0]}
-                </p>
-                {dates.length > 1 && (
-                  <aside>
-                    <strong>Что проверить</strong>Вышли из ТОП-10 —{" "}
-                    {rows.filter((r) => matches(r, "lost")).length}, вошли —{" "}
-                    {rows.filter((r) => matches(r, "entered")).length}. На
-                    местах 11–20 —{" "}
-                    {rows.filter((r) => matches(r, "near")).length}. Проверьте
-                    страницы и CTR в Вебмастере.
-                  </aside>
-                )}
-                <p>
-                  Вордстат · регион и период выгрузки неизвестны. Прочерк
-                  означает отсутствие данных.
-                </p>
-
-                <div className="seoKey">
-                  {ranges.map(([k, t]) => (
-                    <span className={k} key={k}>
-                      {t}
+            <div id="seo-details" hidden={!details}>
+              <div className="seoStats">
+                {[
+                  "Проверено",
+                  "ТОП-3",
+                  "ТОП-10",
+                  "11–30",
+                  "31–100",
+                  "За ТОП-100",
+                ].map((s, i) => (
+                  <div key={s}>
+                    {s}
+                    <b>{stats[i]}</b>
+                    <span>
+                      {!i
+                        ? "из " + rows.length
+                        : stats[0]
+                          ? ((100 * stats[i]) / stats[0]).toFixed(1) + "%"
+                          : "—"}
                     </span>
-                  ))}{" "}
-                  — нет замера
-                </div>
+                  </div>
+                ))}
               </div>
-            </>
-          )}{" "}
+              {dates.length > 1 && (
+                <aside>
+                  <strong>Что проверить</strong>Вышли из ТОП-10 —{" "}
+                  {rows.filter((r) => matches(r, "lost")).length}, вошли —{" "}
+                  {rows.filter((r) => matches(r, "entered")).length}. На местах
+                  11–20 — {rows.filter((r) => matches(r, "near")).length}.
+                  Проверьте страницы и CTR в Вебмастере.
+                </aside>
+              )}
+              <div className="seoKey">
+                {ranges.map(([k, t]) => (
+                  <span className={k} key={k}>
+                    {t}
+                  </span>
+                ))}{" "}
+                — нет замера
+              </div>
+            </div>
+          )}
           <div className="seoFilters">
             <label>
               <Search />
