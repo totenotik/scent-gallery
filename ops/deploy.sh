@@ -70,6 +70,7 @@ if [[ $# == 2 && $1 == --pack-removal ]]; then
   [[ $old == 4054971ff99a858bbd92dad0cb954260ba11eafb || $old == 2986339dcbd79c35c2a0ed7d53cb3fbb32880d1c || $old == 8ec7b92c2a95b3f27517e1d33a03772d90654d28 ]] || fail 'Unexpected starting release'
   current_verified || fail 'Unverified catalog release'
   extra=(':!lib/catalog.ts' ':!lib/store.ts' ':!ops/deploy.sh')
+  if [[ $old == 4054971ff99a858bbd92dad0cb954260ba11eafb ]]; then extra+=(':!tests/studio.mjs'); fi
   shift 2
 fi
 reviewed=
