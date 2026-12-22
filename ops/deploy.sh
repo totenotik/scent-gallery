@@ -44,7 +44,7 @@ activate() {
 
 install -d -m 700 "$state"
 exec 9>"$state/lock"
-if [[ ${1:-} == --pack-removal || ${1:-} == --pickup-map || ${1:-} == --leaflet ]]; then
+if [[ ${1:-} == --pack-removal || ${1:-} == --pickup-map || ${1:-} == --leaflet || ${1:-} == --faq ]]; then
   flock -w 120 9 || fail 'Deployment busy'
 else
   flock -n 9 || exit 0
@@ -64,7 +64,21 @@ if [[ ${1:-} == --check ]]; then
   exit 0
 fi
 extra=()
+faq=
 pickup=
+if [[ $# == 2 && $1 == --faq ]]; then
+  [[ $2 == "$target" ]] || fail 'Unexpected FAQ release'
+  [[ $old == "$target" ]] && exit 0
+  [[ $old == 660882b0e9c4d76db6bd45035929c8620d1bb5e0 ]] || fail 'Unexpected starting release'
+  current_verified || fail 'Unverified FAQ release'
+  feature=34bf4e2ff4c90daa9673d1250b18820bdad6850c
+  git merge-base --is-ancestor "$feature" "$target" &&
+    git diff --quiet "$feature" "$target" -- . ':!ops/deploy.sh' ':!PROGRESS.md' ||
+    fail 'Unexpected changes in FAQ release'
+  extra=(':!lib/catalog.ts' ':!lib/store.ts' ':!lib/faq-defaults.json' ':!tests/faq.mjs' ':!tests/orders.mjs' ':!ops/deploy.sh')
+  faq=1
+  shift 2
+fi
 if [[ $# == 2 && $1 == --leaflet ]]; then
   [[ $2 == "$target" ]] || fail 'Unexpected Leaflet release'
   [[ $old == "$target" ]] && exit 0
@@ -177,9 +191,11 @@ cleanup() {
 trap cleanup EXIT
 trap 'exit 1' INT TERM
 # Only tracked files, no server secrets or checkout metadata in the build context.
-if [[ ${1:-} == --oil-cards ]]; then
+if [[ ${1:-} == --oil-cards || -n $faq ]]; then
   [[ -d /var/lib/scentory-studio && ! -L /var/lib/scentory-studio ]] || fail 'Missing studio'
-  snapshot=$(mktemp /root/backups/studio-before-oils-XXXXXXXX.tar.gz)
+  label=oils
+  if [[ -n $faq ]]; then label=faq; fi
+  snapshot=$(mktemp "/root/backups/studio-before-$label-XXXXXXXX.tar.gz")
   tar -C /var/lib -czf "$snapshot" scentory-studio
   tar -tzf "$snapshot" >/dev/null
   echo "Studio backup $snapshot"
