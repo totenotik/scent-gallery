@@ -223,7 +223,6 @@ export function ReviewTopics({ product }: { product: Product }) {
       </section>
       <section className="reviewTopics" itemScope itemType="https://schema.org/WebPageElement" aria-labelledby="reviewTopics-title">
         <h2 id="reviewTopics-title" itemProp="name"><OilIcon name="ratings" />Оценки покупателей</h2>
-        <span>Всего отзывов — {total}</span>
         <ul itemProp="text">
           {rows.map(([Icon, label, count]) => (
             <li key={label}>
