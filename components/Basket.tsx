@@ -466,10 +466,11 @@ function CartButton({total,sum,open,drawer}:{total:number;sum:number;open:()=>vo
   );
 }
 
-export function BasketButton() {
+export function BasketButton({ quickOrder }: { quickOrder?: React.ReactNode }) {
   const cart = useContext(Context);
   return cart ? (
     <div className="basketTools">
+      {quickOrder}
       <button
         type="button"
         title="Избранное" className="savedIcon"
