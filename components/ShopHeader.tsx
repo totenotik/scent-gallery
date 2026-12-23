@@ -64,6 +64,12 @@ function QuickOrder({ mobile = false }: { mobile?: boolean }) {
 function OilSections({ group }: { group: string }) {
   return <>
     <Link prefetch={false} href="/?catalog=1&category=oils"><Droplets aria-hidden />Все ароматические масла</Link>
+    <OilGroups group={group} />
+  </>;
+}
+
+function OilGroups({ group }: { group: string }) {
+  return <>
     <details name={group}>
       <summary><Tags aria-hidden />Бренды<ChevronRight className="sideArrow" aria-hidden /></summary>
       <div className="oilFlyout">
@@ -106,6 +112,9 @@ export function ShopHeader({
             <aside>
               <Link prefetch={false} href="/?catalog=1"><Grid2X2 aria-hidden />Все товары</Link>
               <Link prefetch={false} className="desktopOils" href="/?catalog=1&category=oils"><Droplets aria-hidden />Ароматические масла</Link>
+              <div className="desktopOils">
+                <OilGroups group="catalog-oils" />
+              </div>
               <details className="mobileCatalog">
                 <summary><Droplets aria-hidden />Ароматические масла</summary>
                 <OilSections group="mobile-oils" />
