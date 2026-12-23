@@ -1,4 +1,4 @@
-import { Pipette, TestTubes } from "lucide-react";
+import { Beaker, TestTubes } from "lucide-react";
 import { Factors } from "./Factors";
 import Link from "next/link";
 import { connection } from "next/server";
@@ -112,7 +112,7 @@ export default async function Article() {
               Повторите взвешивание через одинаковое число полных суток.
             </li>
           </ol>
-          <aside className="testNotes" aria-labelledby="notesHeading">
+          <div className="testNotes" role="note" aria-labelledby="notesHeading">
             <h3 id="notesHeading">Что записать в журнал</h3>
             <p>
               Для каждого интервала отметьте массу в начале и конце, состояние
@@ -128,9 +128,9 @@ export default async function Article() {
               компонентов, поэтому по первой неделе трудно предсказать дату,
               когда флакон опустеет.
             </p>
-          </aside>
+          </div>
           <h2 className="methodTitle">
-            <Pipette aria-hidden="true" />
+            <Beaker aria-hidden="true" />
             Как доработать авторскую базу
           </h2>
           <p>
