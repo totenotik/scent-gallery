@@ -4,7 +4,7 @@ import { catalog } from "@/lib/store";
 import { cover } from "./Listing";
 import { JsonLd } from "./ProductSchema";
 import { QuestionList } from "./Question";
-import guide from "@/lib/bases-guide.json";
+import guide from "@/app/bases/guide.json";
 import "./guides.css";
 
 function linkedText() {

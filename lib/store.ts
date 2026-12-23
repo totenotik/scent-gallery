@@ -10,11 +10,8 @@ import { cookies } from "next/headers";
 import { cache } from "react";
 import { join } from "node:path";
 import originals from "./faq-original-hashes.json";
-import candleDefaults from "./faq-defaults.json";
-import basesGuide from "./bases-guide.json";
-import basesPage from "./bases-page.json";
+import defaults from "./faq-defaults.json";
 import { type Catalog, initial, schema, seo, pathOf } from "./catalog";
-const defaults = { ...candleDefaults, "/bases": basesGuide.faq };
 export const dir = process.env.SCENT_STUDIO_DIR || ".studio";
 const file = join(dir, "catalog.json");
 // Apply catalog retirements on existing installations and older backups.
@@ -29,10 +26,6 @@ const discontinued = new Set([
 export function read() {
   if (!existsSync(file)) return structuredClone(initial);
   const data = schema.parse(JSON.parse(readFileSync(file, "utf8")));
-  // Upgrade only the original metadata, leaving editorial changes intact.
-  const bases = data.pages[2];
-  if (bases.title === "Основы для диффузоров и добавки для парфюмерии | SCENTORY") bases.title = basesPage.title;
-  if (bases.summary === "Выберите основу для диффузора MMB Kuraray или DOWANOL DPM, растворители DPG и DEP, древесный компонент Iso E Super. Цены и фасовки с доставкой по России.") bases.summary = basesPage.summary;
   // An explicitly empty list means the editor removed all questions.
   for (const row of [...data.pages, ...data.products]) {
     const path = pathOf(row);

@@ -1,3 +1,4 @@
+import { basesContent } from "./content";
 import { BasesGuide } from "@/components/Guides";
 import { BreadcrumbSchema, CatalogSchema } from "@/components/ProductSchema";
 import { connection } from "next/server";
@@ -13,7 +14,7 @@ import { photo } from "@/components/ShopHeader";
 
 export async function generateMetadata() {
   await connection();
-  return seo(catalog().pages[2]);
+  return seo(basesContent(catalog().pages[2]));
 }
 
 export default async function BasesPage({searchParams}: {
@@ -22,7 +23,7 @@ export default async function BasesPage({searchParams}: {
   const {view, sort, purpose} = await searchParams;
   await connection();
   const data = catalog();
-  const page = data.pages[2];
+  const page = basesContent(data.pages[2]);
   const section = basesSection(data.sections);
   const items = data.products.filter(p => p.visible && section && p.sections.includes(section.id));
   return (

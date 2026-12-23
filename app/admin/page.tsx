@@ -1,3 +1,4 @@
+import { basesContent } from "../bases/content";
 import { notFound } from "next/navigation";
 import { enabled, read } from "@/lib/store";
 import { owner } from "@/app/access";
@@ -32,5 +33,7 @@ export default async function Admin({ searchParams }: PageProps<"/admin">) {
       </main>
     );
   const note = typeof query.note === "string" ? query.note : "";
-  return <Studio key={note} initial={read()} note={note} showProducts={query.products === "1"} />;
+  const data = read();
+  data.pages[2] = basesContent(data.pages[2]);
+  return <Studio key={note} initial={data} note={note} showProducts={query.products === "1"} />;
 }
