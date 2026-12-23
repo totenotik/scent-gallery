@@ -168,3 +168,142 @@
 .guideHub h2 {
   font-weight: 650;
 }
+.shop nav.articleCrumbs {
+  width: min(92%, 860px);
+  margin: 16px auto 0;
+}
+.deliveryInfo.guideArticle {
+  margin-top: 16px;
+}
+.guideArticle .factors {
+  background: #fff;
+  border: 1px solid var(--sand);
+  border-radius: 18px;
+  overflow: hidden;
+}
+.factorTrack {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+.factorTrack:focus-visible {
+  outline-offset: -3px;
+}
+.factorTrack > div {
+  flex: 0 0 100%;
+  scroll-snap-align: start;
+  padding: 22px 24px 0;
+}
+.factorTrack > div {
+  display: grid;
+  grid-template-columns: clamp(112px, 17vw, 144px) 1fr;
+  grid-template-rows: auto 1fr;
+  column-gap: 22px;
+  min-height: 178px;
+}
+.factorDrawing {
+  position: relative;
+  grid-row: 1/3;
+  background: #faf3ec;
+  border-radius: 16px;
+  overflow: hidden;
+}
+.factorDrawing .flask,
+.factorDrawing .reeds {
+  position: absolute;
+  width: 100%;
+  left: 0;
+  bottom: 0;
+  height: auto;
+}
+.factorDrawing .reeds {
+  top: 0;
+  height: calc(100% - 74cqw + 2px);
+}
+.factorDrawing {
+  container-type: inline-size;
+}
+.factorDrawing path {
+  vector-effect: non-scaling-stroke;
+  stroke-width: 2;
+}
+.guideArticle .factorTrack h3 {
+  margin: 0 0 8px;
+}
+.guideArticle .factorTrack p {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.55;
+}
+.factorControls {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 8px 16px 14px;
+  color: #684481;
+  font-size: 14px;
+}
+.factorControls button {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #f2ecf6;
+  display: grid;
+  place-items: center;
+}
+.shop .factorControls svg {
+  width: 19px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .factorTrack {
+    scroll-behavior: smooth;
+  }
+}
+@media (max-width: 600px) {
+  .factorTrack > div {
+    padding: 16px 16px 0;
+  }
+  .factorTrack > div {
+    grid-template-columns: 26% 1fr;
+    column-gap: 12px;
+  }
+  .guideArticle .factorTrack h3 {
+    font-size: 18px;
+  }
+  .guideArticle .factorTrack p {
+    font-size: 15px;
+  }
+  .factorControls {
+    justify-content: center;
+  }
+}
+.guideArticle #test {
+  scroll-margin-top: 144px;
+}
+.guideArticle .methodTitle {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.38em;
+}
+.guideArticle .methodTitle svg {
+  flex: none;
+  width: 1.08em;
+  height: 1.08em;
+  margin-top: 0.09em;
+  stroke-width: 1.55;
+  color: #684481;
+}
+.guideArticle .testNotes {
+  margin-top: 24px;
+  padding: clamp(16px, 2vw, 26px);
+  border: 1px solid #d5c8dc;
+  border-radius: 16px;
+  background: #f9f6fb;
+}
+.guideArticle .testNotes h3 {
+  margin: 0;
+  color: #604077;
+}

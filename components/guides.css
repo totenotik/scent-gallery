@@ -200,3 +200,8 @@
 }
 .basesGuide p { max-width: 90ch; color: #302637; }
 .basesGuide p + p { margin-top: 14px; }
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .guidePair a img { transition: transform 240ms ease-out; }
+  .guidePair a:hover img { transform: scale(1.05); }
+}
