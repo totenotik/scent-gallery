@@ -1,4 +1,4 @@
-import { Beaker, TestTubes } from "lucide-react";
+import { TestTubes } from "lucide-react";
 import { Factors } from "./Factors";
 import Link from "next/link";
 import { connection } from "next/server";
@@ -130,7 +130,18 @@ export default async function Article() {
             </p>
           </div>
           <h2 className="methodTitle">
-            <Beaker aria-hidden="true" />
+            <svg
+              aria-hidden="true"
+              className="reedIcon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M11 10 5 3m7 7V1.5M13 10l6-7M9 10h6M10 10v2l-4 2v6a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-6l-4-2v-2" />
+              <path d="M6 17c4-2 8 2 12 0" />
+            </svg>
             Как доработать авторскую базу
           </h2>
           <p>
