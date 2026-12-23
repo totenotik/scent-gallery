@@ -1,0 +1,170 @@
+.guideHub {
+  width: 94%;
+  margin: 24px auto 80px;
+  font:
+    500 16px/1.55 Manrope,
+    Arial,
+    sans-serif;
+}
+.guideTabs,
+.guideActions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin: 20px 0;
+}
+.guideTabs button,
+.guideActions a:first-child {
+  padding: 9px 14px;
+  border: 1px solid var(--sand);
+  border-radius: 11px;
+  background: white;
+  font-size: 15px;
+}
+.guideTabs button[aria-pressed="true"],
+.guideActions a:first-child {
+  background: #684481;
+  color: white;
+  text-decoration: none;
+}
+.guideHero,
+.guideEntries details {
+  background: white;
+  border: 1px solid var(--sand);
+  border-radius: 18px;
+}
+.guideHero {
+  display: grid;
+  grid-template-columns: min(26%, 300px) 1fr;
+  overflow: hidden;
+  background: #f6ebdf;
+  align-items: center;
+  gap: 4%;
+}
+.guideHero > div {
+  padding: 22px 5% 22px 0;
+  max-width: 760px;
+}
+.guideHero .guideActions {
+  margin: 18px 0 0;
+  gap: 18px;
+}
+.guideHero img {
+  height: 100%;
+  object-fit: cover;
+  max-height: 320px;
+}
+.guideHub small {
+  display: block;
+  color: #9a4126;
+  font-size: 14px;
+  font-weight: 650;
+  margin-bottom: 8px;
+}
+.guideHub h2 {
+  font-size: clamp(22px, 2.2vw, 32px);
+  line-height: 1.26;
+  margin: 0;
+}
+.guideHub p {
+  margin: 12px 0 0;
+}
+.guideHub a,
+.guideArticle a {
+  color: #a74424;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.guideEntries {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 18px;
+  align-items: start;
+}
+.guideEntries details {
+  padding: 20px 24px;
+}
+.guideEntries summary {
+  justify-content: space-between;
+  gap: 14px;
+  list-style: none;
+}
+.guideEntries summary::-webkit-details-marker {
+  display: none;
+}
+.guideEntries summary:after {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border: solid #ad492b;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+  flex: none;
+}
+.guideEntries details[open] summary:after {
+  transform: rotate(225deg);
+}
+.guideEntries h2 {
+  font-size: 18px;
+}
+@media (max-width: 760px) {
+  .guideEntries {
+    grid-template-columns: 1fr;
+  }
+  .guideHero {
+    grid-template-columns: 32% auto;
+    gap: 14px;
+    padding: 14px;
+  }
+  .guideHero > div {
+    display: contents;
+  }
+  .guideHero img {
+    height: auto;
+    border-radius: 12px;
+    grid-row: 1;
+  }
+  .guideHero small,
+  .guideHero h2 {
+    grid-area: 1/2;
+  }
+  .guideHero small {
+    align-self: start;
+    font-size: 12px;
+  }
+  .guideHero h2 {
+    margin-top: 24px;
+    font-size: 18px;
+  }
+  .guideHero p,
+  .guideHero .guideActions {
+    grid-column: 1/-1;
+    margin: 0;
+    gap: 12px;
+  }
+  .guideTabs button,
+  .guideHero .guideActions a {
+    font-size: 13px;
+    padding: 7px;
+  }
+  .guideEntries details {
+    padding: 16px;
+  }
+}
+.guideArticle li + li {
+  margin-top: 12px;
+}
+.guideArticle h3 {
+  margin: 22px 0 8px;
+  font-size: 19px;
+}
+.guideHub h1 {
+  font-size: clamp(28px, 3vw, 38px);
+  font-weight: 700;
+  line-height: 1.22;
+}
+.guideHub h2 {
+  font-weight: 650;
+}

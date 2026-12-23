@@ -1,3 +1,4 @@
+import { Comparison } from "./Comparison";
 import { basesContent } from "./content";
 import { BasesGuide } from "@/components/Guides";
 import { BreadcrumbSchema, CatalogSchema } from "@/components/ProductSchema";
@@ -63,7 +64,7 @@ export default async function BasesPage({searchParams}: {
             </section>
           )}
         </div>
-      {items.length > 0 && <BasesGuide faq={page.faq} />}
+      {items.length > 0 && <BasesGuide faq={page.faq}><Comparison /></BasesGuide>}
       </main>
     </PublicStore>
   );
