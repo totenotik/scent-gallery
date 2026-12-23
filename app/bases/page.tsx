@@ -1,3 +1,4 @@
+import { BasesGuide } from "@/components/Guides";
 import { BreadcrumbSchema, CatalogSchema } from "@/components/ProductSchema";
 import { connection } from "next/server";
 import Link from "next/link";
@@ -61,6 +62,7 @@ export default async function BasesPage({searchParams}: {
             </section>
           )}
         </div>
+      {items.length > 0 && <BasesGuide faq={page.faq} />}
       </main>
     </PublicStore>
   );

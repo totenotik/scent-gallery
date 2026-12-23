@@ -81,6 +81,7 @@ export function FaqEditor({
             </option>
             <option value="/">Главная</option>
             <option value="/candlescience">CandleScience</option>
+            <option value="/guide">Гид по отдушкам</option>
             <option value="/bases">Основы и добавки</option>
             {products
               .filter((p) => p.visible)
