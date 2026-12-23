@@ -14,6 +14,7 @@ export type Report = {
   rows: Phrase[];
   region?: string;
   latest?: string[];
+  top205?: string[];
 };
 export const empty: Report = { dates: [], rows: [] };
 export const key = (s: string) =>
@@ -97,6 +98,22 @@ export function parse(input: string, domain?: string) {
       ]),
     ];
   } else lines = matrix(text);
+  // The curated file selects existing rows only. Its numbers are not measurements.
+  if (lines[0]?.[0] === "№" && lines[0]?.[1] === "Приоритет") {
+    if (domain !== "scentory.ru") throw Error("Подборка только для scentory.ru");
+    const header = lines.shift()!;
+    const query = header.indexOf("Запрос");
+    const target = header.indexOf("Целевая страница");
+    const order = lines.map((row, i) => {
+      if (row[0] !== String(i + 1) || !["1", "2"].includes(row[1]) ||
+          !row[query] || !row[target]?.startsWith("https://scentory.ru/"))
+        throw Error("Проверьте строку подборки № " + (i + 1));
+      return key(row[query]);
+    });
+    if (order.length !== 205 || new Set(order).size !== 205)
+      throw Error("Для Топ-205 нужны 205 уникальных запросов");
+    return { rows: [], dates: [], top205: order };
+  }
   const header = /^(запрос|запросы со словами|фраза|query|keyword)$/i.test(
     lines[0]?.[0],
   )
@@ -157,6 +174,17 @@ export function parse(input: string, domain?: string) {
 export function merge(current: Report, batch: Report) {
   const rows = current.rows.slice(),
     map = new Map(rows.map((r, i) => [key(r.query), i]));
+  if (batch.top205) {
+    const selection = new Set(batch.top205);
+    const missing = batch.top205.filter((q) => !map.has(q));
+    if (missing.length) throw Error("В проекте отсутствуют запросы: " + missing.length);
+    return {
+      report: { ...current, top205: batch.top205 },
+      added: 0, filled: 0, conflicts: 0, matched: selection.size, selection,
+      changed: batch.top205.some((q, i) => current.top205?.[i] !== q),
+      curated: true,
+    };
+  }
   const dates = [...new Set([...current.dates, ...batch.dates])]
     .sort()
     .reverse();
@@ -207,6 +235,7 @@ export function merge(current: Report, batch: Report) {
   )
     throw Error("Слишком большой отчёт");
   return {
+    curated: false,
     report: { ...current, rows, dates, latest: Array.from(selection) },
     added,
     matched,
