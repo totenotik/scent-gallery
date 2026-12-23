@@ -72,6 +72,11 @@ const oils = [
     body: "Сочная слива и черешня с лёгкой цитрусовой нотой. В основе — ваниль и мягкий мускус.",
   },
 ];
+const stepIcons = [
+  <path key="sprig" d="M5 26C11 20 17 14 22 6M10 21C4 21 3 16 3 12c6 1 9 4 7 9ZM14 17c0 5 5 7 11 4-3-5-7-6-11-4ZM15 14c-5-2-5-7-3-10 4 2 6 6 3 10ZM18 11C18 6 22 3 28 3c-1 6-5 9-10 8Z" />,
+  <path key="pipette" d="m18 7 3-3a4 4 0 0 1 5.7 5.7l-3 3M17 6l8 8-2.5 2.5-8-8L17 6ZM16 10 6 20l-1 5 5-1 10-10M10 16h8M23 20c-1 2-3.5 4-3.5 6a3.5 3.5 0 0 0 7 0c0-2-2.5-4-3.5-6Z" />,
+  <path key="candle" d="M16 12c-5-2-2-6 1-10 0 4 6 7-1 10Zm0 0v5M7 16q9-4 18 0v11q-9 4-18 0Zm0 0q9 4 18 0M10 21v4M8 9 6 7m18 2 2-2" />,
+];
 const steps = [
   [
     "Начните с любимой ноты",
@@ -124,8 +129,12 @@ export function HomeGuide({ products }: { products: Product[] }) {
       <section>
         <h2>Как выбрать отдушку</h2>
         <ol>
-          {steps.map(([title, body]) => (
+          {steps.map(([title, body], index) => (
             <li key={title}>
+              <span className="guideStep" aria-hidden="true">
+                <svg width="30" height="30" viewBox="0 0 32 32" fill="none" stroke="currentColor"
+                  strokeWidth="1.35" strokeLinecap="round" strokeLinejoin="round">{stepIcons[index]}</svg>
+              </span>
               <h3>{title}</h3>
               <p>{body}</p>
             </li>
