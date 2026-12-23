@@ -144,6 +144,26 @@
     margin: 0;
     gap: 12px;
   }
+  .guideTabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    gap: 6px;
+    margin: 12px -3vw;
+    padding: 3px 3vw;
+    scroll-padding-inline: 3vw;
+    scroll-snap-type: x proximity;
+  }
+  .guideTabs::-webkit-scrollbar {
+    display: none;
+  }
+  .guideTabs button {
+    flex: none;
+    white-space: nowrap;
+    min-height: 36px;
+    scroll-snap-align: start;
+  }
   .guideTabs button,
   .guideHero .guideActions a {
     font-size: 13px;
