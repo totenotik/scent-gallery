@@ -280,4 +280,19 @@
     justify-content: center;
   }
 }
-.guideArticle #test { scroll-margin-top: 144px; }
+.guideArticle #test {
+  scroll-margin-top: 144px;
+}
+.guideArticle .methodTitle {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.38em;
+}
+.guideArticle .methodTitle svg {
+  flex: none;
+  width: 1.08em;
+  height: 1.08em;
+  margin-top: 0.09em;
+  stroke-width: 1.55;
+  color: #684481;
+}

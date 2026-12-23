@@ -1,3 +1,4 @@
+import { Pipette, TestTubes } from "lucide-react";
 import { Factors } from "./Factors";
 import Link from "next/link";
 import { connection } from "next/server";
@@ -81,11 +82,12 @@ export default async function Article() {
           <h2>Почему летучесть и расход отличаются</h2>
           <Factors />
           <p>
-            <Link href="/bases#compare">
-              Сравнить свойства основ при 20 °C
-            </Link>
+            <Link href="/bases#compare">Сравнить свойства основ при 20 °C</Link>
           </p>
-          <h2 id="test">Как провести сравнительный тест</h2>
+          <h2 id="test" className="methodTitle">
+            <TestTubes aria-hidden="true" />
+            Как провести сравнительный тест
+          </h2>
           <ol>
             <li>
               Проверьте назначение отдушки для диффузоров с палочками, документы
@@ -125,7 +127,10 @@ export default async function Article() {
             компонентов, поэтому по первой неделе трудно предсказать дату, когда
             флакон опустеет.
           </p>
-          <h2>Как доработать авторскую базу</h2>
+          <h2 className="methodTitle">
+            <Pipette aria-hidden="true" />
+            Как доработать авторскую базу
+          </h2>
           <p>
             Сохраните удачный образец для сравнения. В следующей пробе измените
             только один параметр, например число палочек. Если одновременно
