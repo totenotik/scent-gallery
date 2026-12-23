@@ -89,7 +89,7 @@ export function Comparison() {
           смесь и не меняйте палочки.
         </p>
       </div>
-      <Link href={articlePath}>В Гид · Как провести сравнительный тест →</Link>
+      <Link href={`${articlePath}#test`}>Как провести сравнительный тест →</Link>
     </section>
   );
 }

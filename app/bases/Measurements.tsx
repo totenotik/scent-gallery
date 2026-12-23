@@ -55,7 +55,7 @@ function result(fields: string[]) {
   );
 }
 export function Consumption() {
-  const [fields, set] = useState(["", "", "7"]);
+  const [fields, set] = useState(["", "", ""]);
   return (
     <div className="baseFields">
       {["В начале, г", "В конце, г", "Прошло суток"].map((name, i) => (

@@ -93,7 +93,7 @@
   margin-bottom: 18px;
 }
 .basePanel :is(td, th) {
-  border-bottom: 1px solid var(--sand);
+  border: 1px solid #ccc9ce;
   padding: 15px 8px;
   text-align: center;
 }
@@ -154,4 +154,12 @@
   .basePanel th:first-child {
     width: 40%;
   }
+}
+
+.shop .baseFields input::placeholder {
+  color: #707078;
+  opacity: 1;
+}
+.baseFields input {
+  color: #302637;
 }

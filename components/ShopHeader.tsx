@@ -84,7 +84,6 @@ export function ShopHeader({
               <Link prefetch={false} className="mobileCatalog" href="/?catalog=1&view=list"><List aria-hidden />Быстрый заказ</Link>
               <Link prefetch={false} href="/?catalog=1&category=oils"><Droplets aria-hidden />Ароматические масла</Link>
               <a href={bases.path}><FlaskConical aria-hidden />{bases.name}</a>
-              <Link prefetch={false} href="/guide"><BookOpen aria-hidden />Гид по ароматам</Link>
               <details name="catalog-section">
                 <summary><Tags aria-hidden />Бренды масел</summary>
                 <a href="/candlescience"><Flame aria-hidden />CandleScience</a>
@@ -93,6 +92,7 @@ export function ShopHeader({
                 <summary><Layers aria-hidden />Коллекции</summary>
                 <CollectionLinks />
               </details>
+              <Link prefetch={false} href="/guide"><BookOpen aria-hidden />Гид по ароматам</Link>
               <a href="/paydelivery"><Truck aria-hidden />Оплата и доставка</a>
             </aside>
           </ShopMenu>
