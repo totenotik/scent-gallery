@@ -296,3 +296,14 @@
   stroke-width: 1.55;
   color: #684481;
 }
+.guideArticle .testNotes {
+  margin-top: 24px;
+  padding: clamp(16px, 2vw, 26px);
+  border: 1px solid #d5c8dc;
+  border-radius: 16px;
+  background: #f9f6fb;
+}
+.guideArticle .testNotes h3 {
+  margin: 0;
+  color: #604077;
+}
