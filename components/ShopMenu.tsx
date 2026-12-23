@@ -6,8 +6,6 @@ export function ShopMenu({ children, className }: { children: ReactNode; classNa
   const ref = useRef<HTMLDetailsElement>(null);
   const timer = useRef<number | undefined>(undefined);
 
-  const closeSection = useRef<number | undefined>(undefined);
-
   function hoverEnabled() {
     return window.matchMedia("(min-width: 701px) and (hover: hover)").matches;
   }
@@ -25,7 +23,6 @@ export function ShopMenu({ children, className }: { children: ReactNode; classNa
     }
     function clear() {
       window.clearTimeout(timer.current);
-      window.clearTimeout(closeSection.current);
       document.removeEventListener("pointerdown", outside);
       document.removeEventListener("focusin", outside);
       document.removeEventListener("keydown", escape);
@@ -67,14 +64,9 @@ export function ShopMenu({ children, className }: { children: ReactNode; classNa
         if (e.pointerType !== "mouse" || !hoverEnabled() || !(e.target instanceof Element)) return;
         const section = e.target.closest("aside > details, .desktopOils > details");
         if (section instanceof HTMLDetailsElement && e.currentTarget.contains(section)) section.open = true;
-        // Let the pointer cross lower catalog links on its way to a distant collection.
-        if (section) window.clearTimeout(closeSection.current);
-        if (e.target.closest("aside > a")) {
-          const open = e.currentTarget.querySelector("details[open]");
-          if (open) {
-            window.clearTimeout(closeSection.current);
-            closeSection.current = window.setTimeout(() => open.removeAttribute("open"), 450);
-          }
+        // Keep the catalog panel open while crossing links diagonally to a collection.
+        if (className === "oilMenu" && e.target.closest("aside > a")) {
+          e.currentTarget.querySelector("details[open]")?.removeAttribute("open");
         }
       }}
       onPointerLeave={e => {
