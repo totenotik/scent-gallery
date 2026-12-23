@@ -175,6 +175,26 @@
 }
 
 .shop .basesPage:has(+ .basesGuide) { margin-bottom: 0; }
-.shop .basesGuide { margin-bottom: 0; }
+.shop .basesGuide {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) min(28vw, 336px);
+  column-gap: clamp(24px, 4vw, 64px);
+  grid-template-rows: auto auto;
+  align-content: center;
+  margin-bottom: 0;
+}
+.basesGuide h2 { align-self: end; }
+.basesDiffuser {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  align-self: center;
+  width: 100%;
+  height: auto;
+  border-radius: 18px;
+}
+@media (max-width: 760px) {
+  .shop .basesGuide { display: block; }
+  .basesDiffuser { display: block; max-width: 280px; margin: 0 auto 20px; }
+}
 .basesGuide p { max-width: 90ch; color: #302637; }
 .basesGuide p + p { margin-top: 14px; }
