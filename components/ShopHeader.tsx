@@ -7,7 +7,7 @@ import { bases } from "./Bases";
 import { BasketButton } from "./Basket";
 import { SearchMenu } from "./SearchMenu";
 import Link from "next/link";
-import { ChevronDown, Menu, Droplets, Layers, Leaf, Flame, Snowflake, Sun, Flower2, Sparkles, Grid2X2, FlaskConical, Truck, List, Tags } from "lucide-react";
+import { ChevronDown, Menu, Droplets, Layers, Flame, Grid2X2, FlaskConical, Truck, Tags, ChevronRight } from "lucide-react";
 import "./storefront.css";
 import Image from "next/image";
 export function photo(id: string | undefined, alt: string, priority = false, banner = false) {
@@ -48,11 +48,35 @@ export function photo(id: string | undefined, alt: string, priority = false, ban
   );
 }
 import { collections } from "./Collections";
-const symbols = { new: Sparkles, popular: Flame, winter: Snowflake, spring: Flower2, summer: Sun, autumn: Leaf };
-function CollectionIcon({ id }: { id: keyof typeof symbols }) {
-  const Icon = symbols[id];
-  return <Icon aria-hidden />;
+function QuickOrder({ mobile = false }: { mobile?: boolean }) {
+  return (
+    <Link prefetch={false} className={mobile ? "quickMobile" : "quickDesktop"}
+      href="/?catalog=1&view=list" title="Быстрый заказ" aria-label="Быстрый заказ">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+        strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+        <path d="M3 5h11M3 10h7M3 15h5M18 5l-7 10h5l-1 6 7-10h-5z"/>
+      </svg>
+      {mobile && <span>Быстрый заказ</span>}
+    </Link>
+  );
 }
+
+function OilSections({ group }: { group: string }) {
+  return <>
+    <Link prefetch={false} href="/?catalog=1&category=oils"><Droplets aria-hidden />Все ароматические масла</Link>
+    <details name={group}>
+      <summary><Tags aria-hidden />Бренды<ChevronRight className="sideArrow" aria-hidden /></summary>
+      <div className="oilFlyout">
+        <a href="/candlescience"><Flame aria-hidden />CandleScience</a>
+      </div>
+    </details>
+    <details name={group}>
+      <summary><Layers aria-hidden />Коллекции<ChevronRight className="sideArrow" aria-hidden /></summary>
+      <div className="oilFlyout"><CollectionLinks /></div>
+    </details>
+  </>;
+}
+
 export function ShopHeader({
   logo,
   q = "",
@@ -81,41 +105,30 @@ export function ShopHeader({
             </summary>
             <aside>
               <Link prefetch={false} href="/?catalog=1"><Grid2X2 aria-hidden />Все товары</Link>
-              <Link prefetch={false} className="mobileCatalog" href="/?catalog=1&view=list"><List aria-hidden />Быстрый заказ</Link>
-              <Link prefetch={false} href="/?catalog=1&category=oils"><Droplets aria-hidden />Ароматические масла</Link>
+              <Link prefetch={false} className="desktopOils" href="/?catalog=1&category=oils"><Droplets aria-hidden />Ароматические масла</Link>
+              <details className="mobileCatalog">
+                <summary><Droplets aria-hidden />Ароматические масла</summary>
+                <OilSections group="mobile-oils" />
+              </details>
               <a href={bases.path}><FlaskConical aria-hidden />{bases.name}</a>
-              <details name="catalog-section">
-                <summary><Tags aria-hidden />Бренды масел</summary>
-                <a href="/candlescience"><Flame aria-hidden />CandleScience</a>
-              </details>
-              <details name="catalog-section">
-                <summary><Layers aria-hidden />Коллекции</summary>
-                <CollectionLinks />
-              </details>
               <Link prefetch={false} href="/guide"><BookOpen aria-hidden />Гид по ароматам</Link>
               <a href="/paydelivery"><Truck aria-hidden />Оплата и доставка</a>
             </aside>
           </ShopMenu>
-          <Link prefetch={false} className="quickOrder" href="/?catalog=1&view=list" title="Все товары списком">Быстрый заказ</Link>
-          <ShopMenu>
-            <summary>Бренды масел<ChevronDown className="navCaret" aria-hidden /></summary>
-            <aside>
-              <a href="/candlescience"><Flame aria-hidden />CandleScience</a>
-            </aside>
-          </ShopMenu>
-          <ShopMenu>
-            <summary>Коллекции<ChevronDown className="navCaret" aria-hidden /></summary>
-            <aside>
-              <CollectionLinks />
-            </aside>
+          <ShopMenu className="oilMenu">
+            <summary className={active === "oils" ? "current" : undefined}>
+              Ароматические масла<ChevronDown className="navCaret" aria-hidden />
+            </summary>
+            <aside><OilSections group="desktop-oils" /></aside>
           </ShopMenu>
           <Link href={bases.path} className={active === bases.id ? "current" : undefined}>
             {bases.name}
           </Link>
           <Link prefetch={false} href="/guide" className={active === "guide" ? "current" : undefined}>Гид по ароматам</Link>
         </nav>
+        <QuickOrder />
         <SearchMenu key={q} initial={q} hits={hits} />
-        <BasketButton />
+        <BasketButton quickOrder={<QuickOrder mobile />} />
       </header>
     </div>
   );
@@ -126,7 +139,8 @@ function CollectionLinks() {
     <a href="/candlescience?collections=1"><Layers aria-hidden />Все коллекции</a>
     {collections.map(([key, title, href]) => (
       <a key={key} href={"/candlescience" + href.slice(1)}>
-        <CollectionIcon id={key}/>{title}
+        <Image unoptimized width={24} height={24} alt="" className="oilThumb"
+          src={`/collections/${key}${["spring", "summer", "autumn"].includes(key) ? "-mini" : ""}.webp`} />{title}
       </a>
     ))}
   </>;

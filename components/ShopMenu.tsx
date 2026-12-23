@@ -6,6 +6,10 @@ export function ShopMenu({ children, className }: { children: ReactNode; classNa
   const ref = useRef<HTMLDetailsElement>(null);
   const timer = useRef<number | undefined>(undefined);
 
+  function hoverEnabled() {
+    return className === "oilMenu" && window.matchMedia("(min-width: 701px) and (hover: hover)").matches;
+  }
+
   useEffect(() => {
     const menu = ref.current!;
     function outside(e: Event) {
@@ -44,9 +48,22 @@ export function ShopMenu({ children, className }: { children: ReactNode; classNa
   return (
     <details ref={ref} name="shop" className={className}
       onClick={e => {
-        if (e.target instanceof Element && e.target.closest("a[href]")) e.currentTarget.open = false;
+        if (!(e.target instanceof Element)) return;
+        if (e.target.closest("a[href]")) e.currentTarget.open = false;
+        // A mouse click immediately following hover should keep the panel open.
+        if (e.detail && hoverEnabled() && (e.nativeEvent as PointerEvent).pointerType === "mouse"
+          && e.target.closest("summary")?.parentElement?.hasAttribute("open")) e.preventDefault();
       }}
-      onPointerEnter={() => window.clearTimeout(timer.current)}
+      onPointerEnter={e => {
+        window.clearTimeout(timer.current);
+        if (e.pointerType === "mouse" && hoverEnabled()) e.currentTarget.open = true;
+      }}
+      onPointerOver={e => {
+        if (e.pointerType !== "mouse" || !hoverEnabled() || !(e.target instanceof Element)) return;
+        const section = e.target.closest("aside > details");
+        if (section instanceof HTMLDetailsElement && e.currentTarget.contains(section)) section.open = true;
+        if (e.target.closest("aside > a")) e.currentTarget.querySelector("details[open]")?.removeAttribute("open");
+      }}
       onPointerLeave={e => {
         const menu = e.currentTarget;
         if (e.pointerType === "mouse" && menu.open) {

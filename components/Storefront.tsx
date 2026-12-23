@@ -38,7 +38,7 @@ export default async function Storefront({
     else crumbs.push(["Все товары", "/?catalog=1&view=" + view]);
   }
   return (
-    <PublicStore q={q} active="catalog">
+    <PublicStore q={q} active={brand || params.category === "oils" ? "oils" : "catalog"}>
       <main className="shop">
         {!brand && !filtered && <><WebsiteSchema /><OrganizationSchema logo={banners.header} /></>}
         {!filtered && !overview && !params.sort && !params.category && !params.family &&

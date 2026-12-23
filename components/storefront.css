@@ -575,8 +575,8 @@ html:has(.stickyNav){scroll-padding-top:145px}
 .shop .catalogMenu aside{font-size:15px;white-space:normal;padding:10px}
 .catalogMenu aside summary{justify-content:space-between;padding:9px 8px}
 .catalogMenu aside summary::after{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:rotate(-45deg);margin-right:5px}
-.catalogMenu aside details[open] summary{color:#914329}
-.catalogMenu aside details[open] summary::after{transform:rotate(45deg)}
+.catalogMenu aside details[open]>summary{color:#914329}
+.catalogMenu aside details[open]>summary::after{transform:rotate(45deg)}
 .catalogMenu aside details a{font-size:14px;margin-left:12px;border-left:1px solid var(--sand);padding-left:14px}
 @media (hover:hover) and (prefers-reduced-motion:no-preference){
  .stickyNav nav :is(a,summary){transition:color .18s ease,transform .18s ease}
@@ -674,7 +674,7 @@ body:has(.searchScreen[open]){overflow:hidden}
 }
 @media(max-width:700px){
  .stickyNav header nav .catalogMenu>summary .navCaret{display:none}
- .stickyNav nav .catalogMenu aside .mobileCatalog{display:flex;gap:10px;align-items:center}
+ .stickyNav nav .catalogMenu aside .mobileCatalog{display:block}
 }
 .basesIntro{display:flex;align-items:center;justify-content:space-between;gap:18px;background:#f8eee3;border:1px solid var(--sand);border-radius:18px;overflow:hidden}
 .basesIntro>div{padding:clamp(18px,3vw,42px)}
@@ -855,4 +855,26 @@ body:has(.searchScreen[open]){overflow:hidden}
    [data-view=large] .cardTotal .coverBasket{width:40px}
    [data-view=large] .cardTotal .coverBasket b{display:none}
  }
+}
+
+.stickyNav .quickDesktop{display:grid;place-items:center;min-height:44px}
+.stickyNav .quickDesktop:hover{color:var(--terracotta)}
+.stickyNav .basketTools .quickMobile{display:none}
+.stickyNav header nav img.oilThumb{width:24px;height:24px;flex:none;border-radius:50%;object-fit:cover}
+.stickyNav .oilMenu aside{padding:8px;white-space:normal}
+.stickyNav .oilMenu aside details{position:relative}
+.stickyNav .oilMenu aside summary{padding:9px 7px;border-radius:6px}
+.stickyNav .oilMenu aside details[open]>summary{color:#914329;background:#f4e9df}
+.stickyNav .oilMenu .sideArrow{margin-left:auto;width:15px}
+.stickyNav .oilMenu .oilFlyout{
+ position:absolute;left:100%;top:-9px;width:200px;padding:8px;
+ border:1px solid var(--sand);border-radius:8px;background:var(--warm);
+ box-shadow:0 5px 25px #3212;max-height:max(88px,calc(100dvh - 210px));overflow:auto
+}
+@media(max-width:700px){
+ .stickyNav header .quickDesktop,.stickyNav nav .catalogMenu .desktopOils,.stickyNav .mobileCatalog .sideArrow{display:none}
+ .stickyNav nav .mobileCatalog details{padding-left:12px}
+ .stickyNav header .basketTools{grid-template-columns:minmax(max-content,1.12fr) repeat(3,1fr);gap:0}
+ .stickyNav .basketTools .quickMobile{display:flex;text-align:center;white-space:normal;line-height:1.1}
+ .stickyNav .quickMobile span{max-width:100%}
 }
