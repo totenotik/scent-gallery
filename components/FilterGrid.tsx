@@ -1,7 +1,7 @@
 "use client";
-import { useMemo, Children, createContext, useState, type ReactNode } from "react";
+import { useEffect, useRef, useMemo, Children, createContext, useState, type ReactNode } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Search, Grid2X2, Grid3X3, List, SlidersHorizontal, X } from "lucide-react";
+import { ChevronDown, Check, Search, Grid2X2, Grid3X3, List, SlidersHorizontal, X } from "lucide-react";
 import { terms, normalize, keys } from "@/lib/oil";
 import { traitHighlights, traitSearch } from "./traitSearch";
 import { exactRows } from "./exactSearch";
@@ -111,6 +111,20 @@ export function CatalogGrid({
   sortRows: {name:string;prices:number[];skus:string[];keywords?:string}[];
 }) {
   const router = useRouter();
+  const purposeMenu = useRef<HTMLDetailsElement>(null);
+  useEffect(() => {
+    const menu = purposeMenu.current;
+    if (!menu) return;
+    function closeOutside(event: Event) {
+      if (menu?.open && event.target instanceof Node && !menu.contains(event.target)) menu.open = false;
+    }
+    document.addEventListener("pointerdown", closeOutside);
+    document.addEventListener("focusin", closeOutside);
+    return () => {
+      document.removeEventListener("pointerdown", closeOutside);
+      document.removeEventListener("focusin", closeOutside);
+    };
+  }, [materials]);
   const [mode, setMode] = useState(initial);
   const [selected, set] = useState(() => parse(params));
   const [expanded, expand] = useState<Partial<Record<Field, boolean>>>({});
@@ -199,6 +213,16 @@ export function CatalogGrid({
     }).map(({child})=>child);
   const banners = selected.group.filter(id => Object.hasOwn(tags, id));
   if (!banners.length && selected.category.length === 1 && selected.category[0] === "oils") banners.push("all");
+  const purposeOptions = materials && (
+        <div className="purposeBar" role="group" aria-label="Назначение материалов">
+          <button type="button" aria-pressed={!selected.purpose.length}
+            onClick={()=>change({...selected,purpose:[]})}><Check aria-hidden size={15}/>Все</button>
+          {keys(purposes).filter(id=>facets.some(f=>f.purpose.includes(id))).map(id=>(
+            <button type="button" key={id} aria-pressed={selected.purpose.includes(id)}
+              onClick={()=>flip("purpose",id)}><Check aria-hidden size={15}/>{purposes[id]}</button>
+          ))}
+        </div>
+  );
   const reset = () => {
     change(parse({}));
     find({});
@@ -262,6 +286,23 @@ export function CatalogGrid({
           <option value="cheap">Сначала дешевле</option>
           <option value="expensive">Сначала дороже</option>
         </select>
+        {materials && (
+          <details className="purposeSelect"
+            ref={purposeMenu}
+            onKeyDown={event=>{
+              if (event.key==="Escape") {
+                event.currentTarget.open=false;
+                event.currentTarget.querySelector("summary")?.focus();
+              }
+            }}>
+            <summary>
+              <span>{selected.purpose.length===0 ? "Все назначения" :
+                selected.purpose.length===1 ? purposes[selected.purpose[0]] : "Назначений: "+selected.purpose.length}</span>
+              <ChevronDown size={15} aria-hidden />
+            </summary>
+            {purposeOptions}
+          </details>
+        )}
         <div role="group" aria-label="Вид товаров" className="viewModes">
           {modes.map(([value, name, Icon]) => (
             <button
@@ -278,14 +319,7 @@ export function CatalogGrid({
         </div>
       </div>
       {materials && (
-        <div className="materialControls"><div className="purposeBar" role="group" aria-label="Назначение материалов">
-          <button type="button" aria-pressed={!selected.purpose.length}
-            onClick={()=>change({...selected,purpose:[]})}>Все</button>
-          {keys(purposes).filter(id=>facets.some(f=>f.purpose.includes(id))).map(id=>(
-            <button type="button" key={id} aria-pressed={selected.purpose.includes(id)}
-              onClick={()=>flip("purpose",id)}>{purposes[id]}</button>
-          ))}
-        </div></div>
+        <div className="materialControls">{purposeOptions}</div>
       )}
       {(!!active.length) && (
         <div className="selections">

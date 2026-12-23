@@ -66,9 +66,13 @@
 .homeGuide section + section {
   margin-top: 44px;
 }
-.homeGuide li::before {
+.guideStep::before {
   content: counter(list-item, decimal-leading-zero);
-  display: block;
+}
+.homeGuide .guideStep {
+  display: flex;
+  align-items: center;
+  gap: 12px;
   color: #69468a;
   font-size: 20px;
   font-weight: 700;
