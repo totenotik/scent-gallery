@@ -544,7 +544,7 @@ export default function Studio({
                       "Характеристики",
                     ]
                   : []),
-                ...(product || ("path" in edit && edit.path === "/candlescience") ? ["FAQ"] : []),
+                ...(product || ("path" in edit && (edit.path === "/candlescience" || edit.path === "/bases")) ? ["FAQ"] : []),
                 "SEO",
               ].map((t) => (
                 <button

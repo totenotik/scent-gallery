@@ -4,18 +4,18 @@ import { catalog } from "@/lib/store";
 import { cover } from "./Listing";
 import { JsonLd } from "./ProductSchema";
 import { QuestionList } from "./Question";
+import guide from "@/app/bases/guide.json";
 import "./guides.css";
 
-export function Questions({ faq }: { faq?: Faq }) {
-  const rows = faq?.items.filter((item) => item.visible);
-  if (!faq || !rows?.length) return null;
+function linkedText() {
   const db = catalog();
   const paths = new Set([
+    "/guide",
     ...db.pages.map(pathOf),
     ...db.products.filter((p) => p.visible).map(pathOf),
   ]);
   // Only link to published catalog routes. Render all other input as text.
-  function answer(text: string) {
+  return function answer(text: string) {
     return text.split(/(\[[^\]\n]+\]\([^)\n]+\))/g).map((part, i) => {
       const match = /^\[([^\]\n]+)\]\(([^)\n]+)\)$/.exec(part);
       if (!match) return { text: part, node: part };
@@ -29,14 +29,35 @@ export function Questions({ faq }: { faq?: Faq }) {
       );
       return { text: label, node };
     });
-  }
+  };
+}
+
+export function BasesGuide({ faq }: { faq?: Faq }) {
+  const format = linkedText();
+  return (
+    <>
+      <section className="homeGuide basesGuide">
+        <h2>{guide.heading}</h2>
+        {guide.paragraphs.map((text) => (
+          <p key={text}>{format(text).map((part) => part.node)}</p>
+        ))}
+      </section>
+      <Questions faq={faq} schema={false} />
+    </>
+  );
+}
+
+export function Questions({ faq, schema = true }: { faq?: Faq; schema?: boolean }) {
+  const rows = faq?.items.filter((item) => item.visible);
+  if (!faq || !rows?.length) return null;
+  const answer = linkedText();
   const pairs = rows.map((row) => ({
     question: row.question,
     parts: answer(row.answer),
   }));
   return (
     <>
-      <JsonLd
+      {schema && <JsonLd
         value={{
           "@type": "FAQPage",
           mainEntity: pairs.map(({ question, parts }) => ({
@@ -48,7 +69,7 @@ export function Questions({ faq }: { faq?: Faq }) {
             },
           })),
         }}
-      />
+      />}
       <QuestionList
         title={faq.title}
         rows={pairs.map(({ question, parts }) => ({

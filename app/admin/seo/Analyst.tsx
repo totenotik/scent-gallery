@@ -243,13 +243,18 @@ function Dashboard({
         return true;
     }
   }
-  const filtered = rows.filter(
+  const curated = useMemo(() => {
+    if (domain !== "scentory.ru" || !report.top205?.length) return;
+    const byKey = new Map(rows.map((r) => [key(r.query), r]));
+    return report.top205.flatMap((q) => byKey.get(q) ?? []);
+  }, [domain, report.top205, rows]);
+  const filtered = (demand === -2 && curated ? curated : rows).filter(
     (r) =>
       (!group || r.topic === group) &&
       key(r.query).includes(key(query)) &&
       matches(r, filter),
   );
-  if (demand) filtered.sort((a, b) => (b.count ?? -1) - (a.count ?? -1));
+  if (demand && demand !== -2) filtered.sort((a, b) => (b.count ?? -1) - (a.count ?? -1));
   const result = demand > 0 ? filtered.slice(0, demand) : filtered;
   const activeFilters = [filter !== "all", !!group, !!demand, !!period].filter(
     Boolean,
@@ -265,15 +270,15 @@ function Dashboard({
         input,
       });
       refresh(await api(domain));
-      select(preview.selection);
+      select(preview.curated ? undefined : preview.selection);
       limit(0);
-      filterBy("selection");
+      filterBy(preview.curated ? "all" : "selection");
       groupBy("");
       search("");
-      sort(0);
+      sort(preview.curated ? -2 : 0);
 
       notify(
-        "Добавлено " +
+        preview.curated ? "Топ-205 сохранён для SCENTORY" : "Добавлено " +
           saved.added +
           " · Совпало " +
           saved.matched +
@@ -450,7 +455,9 @@ function Dashboard({
           {typeof preview === "string" ? (
             <p role="alert">{preview}</p>
           ) : (
-            preview && (
+            preview?.curated ? (
+              <p>Топ-205 · 205 совпадений. Сохраняется только подборка и её порядок. Частотность и позиции останутся прежними.</p>
+            ) : preview && (
               <p>
                 Новых фраз {preview.added} · Совпадений {preview.matched} ·
                 Новых значений {preview.filled} · Конфликтов {preview.conflicts}
@@ -586,6 +593,7 @@ function Dashboard({
                 onChange={(e) => sort(+e.target.value)}
               >
                 <option value={0}>Все запросы</option>
+                {curated && <option value={-2}>Топ-205 · SCENTORY</option>}
                 <option value={-1}>По убыванию спроса</option>
                 <option value={100}>ТОП-100 по спросу</option>
                 <option value={200}>ТОП-200 по спросу</option>

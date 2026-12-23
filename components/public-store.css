@@ -316,13 +316,16 @@ body:has(.storeBasket[open]) {
 @media(max-width:540px){
  .orderDrawer h2{font-size:18px}
  .orderDrawer .basketTop{gap:4px}
- .shopLine{padding:14px 0 14px 62px;gap:10px 5px;font-size:14px}
- .lineProduct{min-height:65px}
+ .shopLine{padding:14px 0 12px 62px;gap:8px 5px;font-size:14px;min-height:94px}
+ .lineProduct{min-height:0;min-width:0;overflow-wrap:anywhere}
  .lineProduct img{width:52px;height:65px;top:14px}
- .lineOptions{margin-left:-62px}
  .shopLine strong{font-size:15px}
- .lineWeights{flex:1 0 min(100%,194px);gap:3px}
- .storeBasket .lineWeights button{flex:auto;padding:0 3px;font-size:12px}
+ .storeBasket .shopLine .lineRemove{margin-top:-9px}
+ .lineOptions{margin-left:0;gap:6px 4px;justify-content:flex-start;min-width:0}
+ .lineWeights:not(:has(.packSelect)){display:contents}
+ .storeBasket .lineWeights button{flex:0 0 calc(25% - 3px);padding:0 2px;font-size:12px;min-width:42px}
+ .lineActions{gap:5px}
+ .lineQuantity button{flex:none}
  .drawerButtons{flex-direction:column;align-items:stretch}
  .noticeBody{padding:8px;gap:7px;font-size:12px}
  .noticeBody img{width:38px;height:48px}
