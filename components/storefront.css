@@ -616,7 +616,10 @@ html:has(.stickyNav){scroll-padding-top:145px}
 }
 
 @media(max-width:700px){
- .savedDrawer .basketTools .drawerCart{min-height:44px;min-width:clamp(92px,28vw,114px)}
+ .savedDrawer .basketTools .drawerCart{min-height:40px;min-width:88px;padding:2px 6px;gap:8px}
+ .savedDrawer .basketTools .drawerCart .toolSum{font-size:10px}
+ .savedDrawer .basketTools .drawerCart strong{font-size:11px}
+ .savedDrawer .basketTools .drawerCart svg{width:19px;height:19px}
 }
 .filterBar{flex-wrap:wrap}
 .quickFind{display:flex;align-items:center;gap:10px;flex:1 1 220px;max-width:440px;padding:0 12px;height:40px;border-radius:10px;background:white;border:1px solid var(--sand);color:#766977;margin-right:auto}
