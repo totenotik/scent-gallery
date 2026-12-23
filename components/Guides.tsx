@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { type Product, type Faq, pathOf } from "@/lib/catalog";
 import { catalog } from "@/lib/store";
@@ -38,9 +39,19 @@ export function BasesGuide({ faq }: { faq?: Faq }) {
     <>
       <section className="homeGuide basesGuide">
         <h2>{guide.heading}</h2>
-        {guide.paragraphs.map((text) => (
-          <p key={text}>{format(text).map((part) => part.node)}</p>
-        ))}
+        <Image
+          className="basesDiffuser"
+          src="/bases-diffuser.webp"
+          width={672}
+          height={840}
+          unoptimized
+          alt="Стеклянный диффузор с пятью деревянными палочками"
+        />
+        <div>
+          {guide.paragraphs.map((text) => (
+            <p key={text}>{format(text).map((part) => part.node)}</p>
+          ))}
+        </div>
       </section>
       <Questions faq={faq} schema={false} />
     </>
