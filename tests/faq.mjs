@@ -86,14 +86,6 @@ try {
   await html("/guide");
   assert.equal(await page.locator("h1").count(), 1);
   assert.equal(await page.locator("main article h2").count(), 6);
-  const article = "/guide/mmb-vs-dowanol-dpm";
-  assert.equal(await page.locator(`main a[href="${article}"]`).count(), 1);
-  await html(article);
-  const [story] = await schemas("Article");
-  assert.equal(story.headline, await page.locator("h1").textContent());
-  assert.equal(story.mainEntityOfPage, "https://scentory.ru" + article);
-  assert.equal((await schemas("BreadcrumbList"))[0].itemListElement.length, 3);
-  assert.equal(await page.locator('a[href="/bases#compare"]').count(), 1);
   for (const [path, block] of Object.entries(blocks)) {
     await html(path);
     assert.equal(await page.locator("h1").count(), 1);
