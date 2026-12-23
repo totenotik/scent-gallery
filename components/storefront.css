@@ -862,17 +862,27 @@ body:has(.searchScreen[open]){overflow:hidden}
 .stickyNav .basketTools .quickMobile{display:none}
 .stickyNav header nav img.oilThumb{width:24px;height:24px;flex:none;border-radius:50%;object-fit:cover}
 .stickyNav .oilMenu aside{padding:8px;white-space:normal}
-.stickyNav .oilMenu aside details{position:relative}
-.stickyNav .oilMenu aside summary{padding:9px 7px;border-radius:6px}
-.stickyNav .oilMenu aside details[open]>summary{color:#914329;background:#f4e9df}
+.stickyNav :is(.oilMenu aside, .desktopOils) details{position:relative}
+.stickyNav :is(.oilMenu aside, .desktopOils) summary{padding:9px 7px;border-radius:6px}
+.stickyNav :is(.oilMenu aside, .desktopOils) details[open]>summary{color:#914329;background:#f4e9df}
+.stickyNav .catalogMenu .sideArrow{display:none}
 .stickyNav .oilMenu .sideArrow{margin-left:auto;width:15px}
-.stickyNav .oilMenu .oilFlyout{
+.stickyNav :is(.oilMenu,.desktopOils) .oilFlyout{
  position:absolute;left:100%;top:-9px;width:200px;padding:8px;
  border:1px solid var(--sand);border-radius:8px;background:var(--warm);
  box-shadow:0 5px 25px #3212;max-height:max(88px,calc(100dvh - 210px));overflow:auto
 }
+@media(min-width:701px) and (min-height:440px){
+ .stickyNav .catalogMenu aside{overflow:visible;max-height:none}
+ .stickyNav .catalogMenu .desktopOils summary::after{transform:rotate(-45deg)}
+ .stickyNav .catalogMenu .desktopOils .oilFlyout{max-height:calc(100dvh - 260px)}
+ .stickyNav .catalogMenu .desktopOils a{margin:0;border:0;padding:7px}
+}
+@media(max-height:439px){
+ .stickyNav .desktopOils .oilFlyout{position:static;width:auto;max-height:none;border:0;padding:0;box-shadow:none}
+}
 @media(max-width:700px){
- .stickyNav header .quickDesktop,.stickyNav nav .catalogMenu .desktopOils,.stickyNav .mobileCatalog .sideArrow{display:none}
+ .stickyNav header .quickDesktop,.stickyNav nav .catalogMenu .desktopOils{display:none}
  .stickyNav nav .mobileCatalog details{padding-left:12px}
  .stickyNav header .basketTools{grid-template-columns:minmax(max-content,1.12fr) repeat(3,1fr);gap:0}
  .stickyNav .basketTools .quickMobile{display:flex;text-align:center;white-space:normal;line-height:1.1}
