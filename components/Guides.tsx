@@ -33,7 +33,7 @@ function linkedText() {
   };
 }
 
-export function BasesGuide({ faq }: { faq?: Faq }) {
+export function BasesGuide({ faq, children }: { faq?: Faq; children: React.ReactNode }) {
   const format = linkedText();
   return (
     <>
@@ -53,6 +53,7 @@ export function BasesGuide({ faq }: { faq?: Faq }) {
           ))}
         </div>
       </section>
+      {children}
       <Questions faq={faq} schema={false} />
     </>
   );

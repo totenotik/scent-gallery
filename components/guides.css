@@ -190,6 +190,8 @@
   align-self: center;
   width: 100%;
   height: auto;
+  max-height: 376px;
+  object-fit: cover;
   border-radius: 18px;
 }
 @media (max-width: 760px) {
