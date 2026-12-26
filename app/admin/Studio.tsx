@@ -1,4 +1,5 @@
 "use client";
+import { productOrigin } from "@/lib/product-origin";
 import { FaqEditor } from "./FaqEditor";
 import { packLabel } from "@/components/packLabel";
 import Link from "next/link";
@@ -457,6 +458,8 @@ export default function Studio({
                             source: undefined,
                             visible: false,
                             product_id: crypto.randomUUID(),
+                            brandName: undefined,
+                            originCountry: undefined,
                             faq: undefined,
                             name: p.name + " · копия",
                             variants: p.variants.map((v) => {
@@ -724,6 +727,20 @@ export default function Studio({
                 </label>
                 {product ? (
                   <>
+                    {!product.sections.includes("cs") && (
+                      <>
+                        <label>
+                          Бренд (необязательно)
+                          <input maxLength={100} value={productOrigin(product).brand}
+                            onChange={e => change({ brandName: e.target.value })} />
+                        </label>
+                        <label>
+                          Страна происхождения (необязательно)
+                          <input maxLength={100} value={productOrigin(product).country}
+                            onChange={e => change({ originCountry: e.target.value })} />
+                        </label>
+                      </>
+                    )}
                     {product.source && (
                       <p>
                         <a
@@ -807,6 +824,10 @@ export default function Studio({
                     добавьте фасовку. Удаление вступит в силу после сохранения.
                     В оформленных заказах фасовка останется.
                   </p>
+                  <p id="stockHint">
+                    ∞ — в наличии без ограничения остатка. Чтобы вернуть ∞, очистите поле.
+                    Введите 0, если фасовка закончилась, или укажите количество упаковок.
+                  </p>
                   <div className="variantScroll">
                     <table aria-label="Фасовки">
                       <thead>
@@ -868,7 +889,8 @@ export default function Studio({
                                   type="number"
                                   min="0"
                                   defaultValue={v.stock ?? ""}
-                                  placeholder="Не указан"
+                                  aria-describedby="stockHint"
+                                  placeholder="∞"
                                   onChange={(e) =>
                                     update(i, {
                                       stock:

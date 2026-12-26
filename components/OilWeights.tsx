@@ -41,6 +41,9 @@ export default function OilWeights({
       )}
       <div className="weightHeading">
         <h2>Выберите фасовку</h2>
+        <small aria-live="polite">
+          {selected.stock === 0 ? "Нет в наличии" : "В наличии"}
+        </small>
         {unitPrice(selected) && (
           <span className="unitPrice" aria-live="polite">
             {unitPrice(selected)}
