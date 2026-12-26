@@ -7,7 +7,7 @@ import {
   range,
 } from "@/lib/oil";
 import { pathOf, seo, type Product } from "@/lib/catalog";
-import { productOrigin } from "@/lib/product-origin";
+import { productOrigin } from "./product-origin";
 import { packLabel } from "./packLabel";
 import { bases } from "./Bases";
 

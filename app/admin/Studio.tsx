@@ -1,5 +1,4 @@
 "use client";
-import { productOrigin } from "@/lib/product-origin";
 import { FaqEditor } from "./FaqEditor";
 import { packLabel } from "@/components/packLabel";
 import Link from "next/link";
@@ -458,8 +457,6 @@ export default function Studio({
                             source: undefined,
                             visible: false,
                             product_id: crypto.randomUUID(),
-                            brandName: undefined,
-                            originCountry: undefined,
                             faq: undefined,
                             name: p.name + " · копия",
                             variants: p.variants.map((v) => {
@@ -727,20 +724,6 @@ export default function Studio({
                 </label>
                 {product ? (
                   <>
-                    {!product.sections.includes("cs") && (
-                      <>
-                        <label>
-                          Бренд (необязательно)
-                          <input maxLength={100} value={productOrigin(product).brand}
-                            onChange={e => change({ brandName: e.target.value })} />
-                        </label>
-                        <label>
-                          Страна происхождения (необязательно)
-                          <input maxLength={100} value={productOrigin(product).country}
-                            onChange={e => change({ originCountry: e.target.value })} />
-                        </label>
-                      </>
-                    )}
                     {product.source && (
                       <p>
                         <a
