@@ -1,4 +1,4 @@
-import { productOrigin } from "@/lib/product-origin";
+import { productOrigin } from "./product-origin";
 import { Questions } from "./Guides";
 import { RelatedProducts } from "./RelatedProducts";
 import { OilIcon } from "./OilIcon";
