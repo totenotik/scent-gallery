@@ -520,7 +520,7 @@ export function AddPack({
   if (!cart) return null;
   const n = cart.qty[id] || 0,
     limit = cart.limit(id);
-  if (n > 0) return (
+  if (n > 0 && limit > 0) return (
     <div className="packStepper" role="group" aria-label={"Количество · " + size + " " + (name || "")}>
       <button type="button" title="Уменьшить количество" aria-label="Уменьшить количество" onClick={()=>cart.change(id,-1)}><Minus size={16}/></button>
       <output>{n}</output>
@@ -537,7 +537,7 @@ export function AddPack({
       disabled={n >= limit}
       onClick={() => cart.add(id)}
     >
-      <ScentoryBasket size={20} />
+      {limit > 0 && <ScentoryBasket size={20} />}
       <b>{label}</b>
     </button>
   );
@@ -589,9 +589,10 @@ export function PackActions({ id, size, price }: { id: string; size: string; pri
     request(1);
     message("");
   }
-  const remaining = cart ? Math.max(0, cart.limit(id) - (cart.qty[id] || 0)) : 0;
+  const limit = cart?.limit(id) ?? 0;
+  const remaining = Math.max(0, limit - (cart?.qty[id] || 0));
   const amount = Math.min(requested, remaining || 1);
-  const label = remaining ? "В корзину" : cart?.limit(id) ? "Всё в корзине" : "Нет в наличии";
+  const label = remaining ? "В корзину" : limit ? "Всё в корзине" : "Нет в наличии";
   async function share() {
     const bytes = id.replaceAll("-", "").match(/../g)!.map(x=>parseInt(x,16));
     const code = btoa(String.fromCharCode(...bytes)).replaceAll("+","-").replaceAll("/","_").replace(/=+$/,"");
@@ -613,16 +614,16 @@ export function PackActions({ id, size, price }: { id: string; size: string; pri
       </div>
       {cart && pack && <div className="packActions">
         <div className="purchaseControls">
-          <div className="packStepper" role="group" aria-label="Количество упаковок">
+          {limit > 0 && <div className="packStepper" role="group" aria-label="Количество упаковок">
             <button type="button" title="Уменьшить количество" aria-label="Уменьшить количество" disabled={amount <= 1} onClick={() => request(amount - 1)}><Minus size={16}/></button>
             <output>{amount}</output>
             <button type="button" title="Увеличить количество" aria-label="Увеличить количество" disabled={amount >= remaining} onClick={() => request(amount + 1)}><Plus size={16}/></button>
-          </div>
-          <button type="button" title="В корзину" className="packBasket" aria-label={label} disabled={!remaining} onClick={() => {
+          </div>}
+          <button type="button" title={label} className="packBasket" data-empty={limit === 0} aria-label={label} disabled={!remaining} onClick={() => {
             cart.add(id, amount);
             request(1);
           }}>
-            <ScentoryBasket size={20} />
+            {limit > 0 && <ScentoryBasket size={20} />}
             <b>{label}</b>
           </button>
         </div>

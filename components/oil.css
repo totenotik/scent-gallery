@@ -517,3 +517,5 @@
   .productPager img { width: 34px; height: 42px; object-fit: cover; border-radius: 8px; }
   .productPager a:is(:hover, :focus-visible) { color: var(--terracotta); background: #f7eee7; }
 }
+
+.oil .weights button[data-empty=true] strong { text-decoration: line-through; }

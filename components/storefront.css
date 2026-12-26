@@ -843,7 +843,7 @@ body:has(.searchScreen[open]){overflow:hidden}
    [data-view=large] .cardTotal .packStepper{width:80px;gap:0;min-height:34px;padding:1px}
    [data-view=large] .cardTotal .packStepper button{width:27px;height:30px}
    [data-view=large] .cardTotal .packStepper output{font-size:11px}
-   [data-view=large] .cardTotal .coverBasket:disabled b{display:none}
+   [data-view=large] .cardTotal .coverBasket:disabled{white-space:normal;width:62px;padding:3px;line-height:1.15}
  }
  @container(max-width:153px){
    [data-view=large] .cardTotal .coverBasket:not(:disabled) svg{display:none}
@@ -853,7 +853,7 @@ body:has(.searchScreen[open]){overflow:hidden}
  @container(max-width:135px){
    [data-view=large] .cardTotal .coverBasket:not(:disabled) svg{display:block;width:18px;height:18px}
    [data-view=large] .cardTotal .coverBasket{width:40px}
-   [data-view=large] .cardTotal .coverBasket b{display:none}
+   [data-view=large] .cardTotal .coverBasket:enabled b{display:none}
  }
 }
 

@@ -88,11 +88,7 @@ export function CatalogCard({ path, name, photo, rows, material, children, posit
             size={packLabel(current)}
             name={name}
           />
-          <span>
-            {current.stock === 0
-              ? "Нет в наличии"
-              : unitPrice(current)}
-          </span>
+          <span>{unitPrice(current)}</span>
         </div>
       </div>
     </article>

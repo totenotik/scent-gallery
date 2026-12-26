@@ -1,5 +1,4 @@
 import { ChevronLeft, ChevronRight, Droplet } from "lucide-react";
-import Image from "next/image";
 import Link from "next/link";
 import { pathOf, type Product } from "@/lib/catalog";
 import { bases } from "./Bases";
@@ -23,7 +22,9 @@ export async function ProductPager({ product }: { product: Product }) {
       <Link replace prefetch={false} href={pathOf(next)}
         title={next.name} aria-label={`Следующий товар — ${next.name}`}>
         {next.cover ? (
-          <Image unoptimized loading="lazy" fetchPriority="low" src={`/media/${next.cover}?w=144`}
+          // The media endpoint already delivers a small, resized WebP.
+          // eslint-disable-next-line @next/next/no-img-element
+          <img decoding="async" loading="lazy" fetchPriority="low" src={`/media/${next.cover}?w=144`}
             alt="" width={34} height={42} />
         ) : <Droplet size={20} aria-hidden />}
         <ChevronRight size={18} aria-hidden />
