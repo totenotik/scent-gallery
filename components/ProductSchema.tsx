@@ -7,6 +7,7 @@ import {
   range,
 } from "@/lib/oil";
 import { pathOf, seo, type Product } from "@/lib/catalog";
+import { productOrigin } from "@/lib/product-origin";
 import { packLabel } from "./packLabel";
 import { bases } from "./Bases";
 
@@ -17,6 +18,11 @@ const organization = {
   "@id": site + "/#organization",
   name: "SCENTORY",
 };
+// Shared policies are defined once on the canonical home page. Every
+// offer refers to them by absolute @id, including variant-specific URLs.
+const shippingId = site + "/#shipping";
+const returnId = site + "/#returns";
+
 export const contacts = {
   telephone: "+79091019706",
   city: "Пермь",
@@ -71,6 +77,23 @@ export function OrganizationSchema({ logo }: { logo?: string }) {
         url: site + "/",
         logo: logo ? site + "/media/" + logo : undefined,
         telephone: contacts.telephone,
+        hasShippingService: {
+          "@type": "ShippingService",
+          "@id": shippingId,
+          url: site + "/paydelivery",
+          name: "Доставка по России",
+          description: "Отправляем из Перми. Стоимость и срок доставки рассчитываем индивидуально.",
+          shippingConditions: {
+            "@type": "ShippingConditions",
+            shippingOrigin: { "@type": "DefinedRegion", addressCountry: "RU" },
+            shippingDestination: { "@type": "DefinedRegion", addressCountry: "RU" },
+          },
+        },
+        hasMerchantReturnPolicy: {
+          "@type": "MerchantReturnPolicy",
+          "@id": returnId,
+          merchantReturnLink: site + "/helpreturn",
+        },
         address: {
           "@type": "PostalAddress",
           addressCountry: "RU",
@@ -127,6 +150,7 @@ export function ProductSchema({ product: p }: { product: Product }) {
   const meta = seo(p);
   const url = meta.alternates.canonical;
   const cs = p.sections.includes("cs");
+  const { brand, country } = productOrigin(p);
   const links: [string, string][] = [
     ["Главная", "/"],
     ["Каталог", "/?catalog=1"],
@@ -150,7 +174,8 @@ export function ProductSchema({ product: p }: { product: Product }) {
             : undefined,
           description: meta.description || undefined,
           image: p.cover ? [site + "/media/" + p.cover] : undefined,
-          brand: cs ? { "@type": "Brand", name: "CandleScience" } : undefined,
+          brand: brand ? { "@type": "Brand", name: brand } : undefined,
+          countryOfOrigin: country ? { "@type": "Country", name: country } : undefined,
           offers: p.variants.map((v) => ({
             "@type": "Offer",
             sku: v.sku,
@@ -158,10 +183,12 @@ export function ProductSchema({ product: p }: { product: Product }) {
             url: url + "?variant=" + v.variant_id,
             priceCurrency: "RUB",
             price: (v.price / 100).toFixed(2),
-            availability:
-              v.stock == null
-                ? undefined
-                : "https://schema.org/" + (v.stock ? "InStock" : "OutOfStock"),
+            availability: "https://schema.org/" + (v.stock === 0 ? "OutOfStock" : "InStock"),
+            shippingDetails: {
+              "@type": "OfferShippingDetails",
+              hasShippingService: { "@id": shippingId },
+            },
+            hasMerchantReturnPolicy: { "@id": returnId },
             seller: organization,
           })),
         }}

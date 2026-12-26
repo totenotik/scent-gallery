@@ -51,6 +51,13 @@ const data = async () =>
 try {
   await start();
   await p.goto(url);
+  const merchant = await p.locator('script[type="application/ld+json"]').evaluateAll(
+    nodes => nodes.map(n => JSON.parse(n.textContent)).find(x => x["@type"] === "Organization"),
+  );
+  const shipping = merchant.hasShippingService;
+  const returns = merchant.hasMerchantReturnPolicy;
+  assert.equal(shipping.shippingConditions.shippingDestination.addressCountry, "RU");
+  assert.equal(returns.merchantReturnLink, "https://scentory.ru/helpreturn");
   assert.equal(
     await p.title(),
     "Ароматические и парфюмерные масла из США — купить отдушки CandleScience | SCENTORY",
@@ -114,10 +121,12 @@ try {
   await click("Фасовки");
   await fill("Вес, г", "10");
   await fill("Цена, ₽", "165");
+  assert.equal(await p.getByLabel("Остаток, шт.").first().getAttribute("placeholder"), "∞");
   await fill("Остаток, шт.", "12");
   await click("Добавить фасовку");
   await fill("Вес, г", "30", 1);
   await fill("Цена, ₽", "420", 1);
+  await fill("Остаток, шт.", "0", 1);
   await shot("weights");
   await click("SEO");
   await fill("SEO Title", "Тестовая карточка");
@@ -140,6 +149,11 @@ try {
   assert.equal((await fetch(url + "/media/" + first.cover)).status, 200);
   await p.goto(route);
   assert.equal(await p.title(), "Тестовая карточка");
+  const availability = await p.locator('script[type="application/ld+json"]').evaluateAll(
+    nodes => nodes.map(n => JSON.parse(n.textContent)).find(x => x["@type"] === "Product")
+      .offers.map(o => o.availability),
+  );
+  assert.deepEqual(availability, ["https://schema.org/InStock", "https://schema.org/OutOfStock"]);
   await p.goto(url + "/candlescience");
   await p.getByText("Новое название").waitFor();
   const cover = p.locator(".cardPhoto img").first();
@@ -312,6 +326,9 @@ try {
     const offer = product.offers[i];
     assert.equal(offer["@type"], "Offer");
     assert.equal(offer.priceCurrency, "RUB");
+    assert.equal(offer.availability, variant.stock === 0 ? "https://schema.org/OutOfStock" : "https://schema.org/InStock");
+    assert.equal(offer.shippingDetails.hasShippingService["@id"], shipping["@id"]);
+    assert.equal(offer.hasMerchantReturnPolicy["@id"], returns["@id"]);
     assert.equal(Number(offer.price), variant.price / 100);
     assert.equal(new URL(offer.url).searchParams.get("variant"), variant.variant_id);
   }

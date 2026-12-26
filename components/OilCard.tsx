@@ -1,3 +1,4 @@
+import { productOrigin } from "@/lib/product-origin";
 import { Questions } from "./Guides";
 import { RelatedProducts } from "./RelatedProducts";
 import { OilIcon } from "./OilIcon";
@@ -29,6 +30,7 @@ export function OilCard({
   preview?: boolean;
   variant?: string;
 }) {
+  const { brand, country } = productOrigin(p);
   const docs = keys(files).filter((k) => p.docs?.[k]);
   const notes = keys(levels).filter((k) => p[k]?.length);
   const showWarning = preview || p.reedWarning?.trim() !== "Палочковые диффузоры. CandleScience не одобряет использование этого масла в новых рецептурах с 30 октября 2025 года.";
@@ -75,14 +77,14 @@ export function OilCard({
       </div>
       <div className="oilGrid">
         <div className="oilDocs">
-          {p.description && (
+          {(p.description || brand || country) && (
             <section>
               <h2><OilIcon name="description" />Описание</h2>
-              <p>{p.description}</p>
-              {p.sections.includes("cs") && (
+              {p.description && <p>{p.description}</p>}
+              {(brand || country) && (
                 <small className="oilSource">
-                  CandleScience · США
-                  {p.checked && <> · Проверено <time dateTime={p.checked}>{p.checked.split("-").reverse().join(".")}</time></>}
+                  {[brand, country].filter(Boolean).join(" · ")}
+                  {p.sections.includes("cs") && p.checked && <> · Проверено <time dateTime={p.checked}>{p.checked.split("-").reverse().join(".")}</time></>}
                 </small>
               )}
             </section>
