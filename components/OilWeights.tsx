@@ -41,9 +41,6 @@ export default function OilWeights({
       )}
       <div className="weightHeading">
         <h2>Выберите фасовку</h2>
-        <small aria-live="polite">
-          {selected.stock === 0 ? "Нет в наличии" : "В наличии"}
-        </small>
         {unitPrice(selected) && (
           <span className="unitPrice" aria-live="polite">
             {unitPrice(selected)}
@@ -65,13 +62,12 @@ export default function OilWeights({
               type="button"
               key={v.variant_id}
               aria-pressed={selected.variant_id === v.variant_id}
+              data-empty={v.stock === 0 || undefined}
+              aria-label={v.stock === 0 ? packLabel(v) + ", " + rub(v.price) + ", нет в наличии" : undefined}
               onClick={() => pick(v)}
             >
               <strong>{packLabel(v)}</strong>
               <b>{v.price ? rub(v.price) : "Цена не задана"}</b>
-              {v.stock !== null && (
-                <small>{v.stock ? "В наличии" : "Нет в наличии"}</small>
-              )}
             </button>
           ))}
         </div>

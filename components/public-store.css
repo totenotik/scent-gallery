@@ -361,7 +361,7 @@ body:has(.storeBasket[open]) {
  .packActions>button svg{width:17px}
 }
 @container(max-width:304px){
- .packActions .purchaseControls .packBasket b{display:none}
+ .packActions .purchaseControls .packBasket:not([data-empty=true]) b{display:none}
  .packActions .purchaseControls .packBasket svg{display:block;width:18px}
  .packActions .purchaseControls .packBasket{padding:0 6px}
  .oil .packCheckout .packPrice strong{font-size:16px}
@@ -520,4 +520,11 @@ body:has(.storeBasket[open]) {
 }
 @media(max-width:700px){
  .savedDrawer .drawerButtons button:first-child:not(:only-child){background:#a4482a;color:#fff}
+}
+
+.cardTotal .coverBasket:disabled,
+.packActions .packBasket[data-empty=true] {
+  background: #eee8f2;
+  color: var(--plum);
+  opacity: 1;
 }

@@ -1,3 +1,4 @@
+import { ProductPager } from "./ProductPager";
 import { productOrigin } from "./product-origin";
 import { Questions } from "./Guides";
 import { RelatedProducts } from "./RelatedProducts";
@@ -40,23 +41,26 @@ export function OilCard({
   return (
     <main className="oil">
       {preview && <OilSearch />}
-      <nav aria-label="Хлебные крошки">
-        {!preview && <CatalogBack fallback={p.sections.includes("cs") ? "/candlescience" : p.sections.includes("bases-additives") ? "/bases" : "/?catalog=1"} />}
-        {preview ? (
-          <Link href="/admin">Кабинет · Предпросмотр</Link>
-        ) : (
-          <Link href="/">Главная</Link>
-        )}
-        {!preview && <> / <Link href="/?catalog=1">Каталог</Link></>}
-        {p.sections.includes("cs") && (
-          <>
-            {" "}
-            / <Link href="/candlescience">CandleScience</Link>
-          </>
-        )}
-        {!p.sections.includes("cs") && p.sections.includes("bases-additives") && <> / <Link href="/bases">Основы и добавки</Link></>}
-        <span className="currentOil"> / <span aria-current="page">{p.name || "Без названия"}</span></span>
-      </nav>
+      <div className="oilNavigation">
+        <nav aria-label="Хлебные крошки">
+          {!preview && <CatalogBack fallback={p.sections.includes("cs") ? "/candlescience" : p.sections.includes("bases-additives") ? "/bases" : "/?catalog=1"} />}
+          {preview ? (
+            <Link href="/admin">Кабинет · Предпросмотр</Link>
+          ) : (
+            <Link href="/">Главная</Link>
+          )}
+          {!preview && <> / <Link href="/?catalog=1">Каталог</Link></>}
+          {p.sections.includes("cs") && (
+            <>
+              {" "}
+              / <Link href="/candlescience">CandleScience</Link>
+            </>
+          )}
+          {!p.sections.includes("cs") && p.sections.includes("bases-additives") && <> / <Link href="/bases">Основы и добавки</Link></>}
+          <span className="currentOil"> / <span aria-current="page">{p.name || "Без названия"}</span></span>
+        </nav>
+        {!preview && <ProductPager product={p} />}
+      </div>
       <div className="intro">
         <div className="oilPhoto">
           {cover(p.cover, p.alt || p.name, "detail") || (
