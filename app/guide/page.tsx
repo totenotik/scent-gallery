@@ -38,18 +38,25 @@ export default async function Guide({ searchParams }: PageProps<"/guide">) {
           <Topics
             feature={
               <section className="guideHero">
-                <picture style={{ display: "contents" }}>
-                  <source style={{ display: "none" }} type="image/avif" srcSet={diffuser.src} />
-                  <Image
-                    src="/bases-diffuser.webp"
-                    loading="eager"
-                    fetchPriority="high"
-                    unoptimized
-                    width={672}
-                    height={840}
-                    alt="Диффузор с деревянными палочками"
-                  />
-                </picture>
+                <Link
+                  className="guideCover"
+                  href={articlePath}
+                  prefetch={false}
+                  aria-label={articleTitle}
+                >
+                  <picture>
+                    <source type="image/avif" srcSet={diffuser.src} />
+                    <Image
+                      src="/bases-diffuser.webp"
+                      loading="eager"
+                      fetchPriority="high"
+                      unoptimized
+                      width={672}
+                      height={840}
+                      alt="Диффузор с деревянными палочками"
+                    />
+                  </picture>
+                </Link>
                 <div>
                   <small>Основы и добавки</small>
                   <h2>{articleTitle}</h2>
@@ -59,7 +66,7 @@ export default async function Guide({ searchParams }: PageProps<"/guide">) {
                     одной отдушкой.
                   </p>
                   <div className="guideActions">
-                    <Link className="guideRead" href={articlePath}>
+                    <Link className="guideRead" href={articlePath} prefetch={false}>
                       Читать статью →
                     </Link>
                     <Link href="/bases#compare">Сравнить основы</Link>
@@ -70,15 +77,20 @@ export default async function Guide({ searchParams }: PageProps<"/guide">) {
             entries={Object.values(materials).map((item) => ({
               topic: item.category,
               content: (
-                <details>
-                  <summary>
-                    <h2>
-                      <small>{item.category}</small>
-                      {item.h1}
-                    </h2>
-                  </summary>
+                <>
+                  <h2>
+                    <small>{item.category}</small>
+                    {item.h1}
+                  </h2>
                   <div className="guideTeaser">
-                    <Cover item={item} />
+                    <Link
+                      className="guideCover"
+                      href={item.path}
+                      prefetch={false}
+                      aria-label={item.h1}
+                    >
+                      <Cover item={item} />
+                    </Link>
                     <div>
                       <p>{item.summary}</p>
                       <Link
@@ -91,7 +103,7 @@ export default async function Guide({ searchParams }: PageProps<"/guide">) {
                       </Link>
                     </div>
                   </div>
-                </details>
+                </>
               ),
             }))}
           />

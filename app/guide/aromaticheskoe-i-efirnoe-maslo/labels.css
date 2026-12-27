@@ -1,0 +1,39 @@
+.sg .deckArt:has(.labelPhotos) {
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+}
+.sg .labelPhotos {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+.sg .labelPhotos img {
+  display: none;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.sg [data-view="0"] .labelPhotos img:first-child {
+  display: block;
+  transform: scale(1.95);
+  transform-origin: left 78%;
+}
+.sg [data-view="1"] .labelPhotos img:nth-child(2) {
+  display: block;
+  object-position: right center;
+}
+.sg [data-view="2"] .labelPhotos img:last-child {
+  display: block;
+}
+.sg .labelPhotos img.coffeeBeans {
+  object-position: left center;
+  transform: scale(1.65);
+  transform-origin: left center;
+}
+@media (max-width: 720px) {
+  .sg .lab.deck:has(.labelPhotos) {
+    grid-template-columns: 30% minmax(0, 1fr);
+  }
+}

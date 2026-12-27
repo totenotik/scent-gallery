@@ -114,15 +114,13 @@
   margin-top: 18px;
 }
 .guideTeaser .motion {
-  border-radius: 12px;
   min-height: 0;
-  align-self: center;
   aspect-ratio: 4/5;
 }
 .guideTeaser p {
   margin: 0;
 }
-.guideTeaser a {
+.guideTeaser .guideRead {
   display: inline-block;
   margin-top: 14px;
 }
@@ -131,7 +129,7 @@
     grid-template-columns: 1fr;
     gap: 14px;
   }
-  .guideTeaser .motion {
+  .guideTeaser .guideCover {
     width: min(74%, 222px);
     justify-self: center;
   }
