@@ -33,12 +33,12 @@ export function Topics({
       </div>
       {(all || selected === base) && feature}
       {selected !== base && (
-        <article className="guideEntries">
+        <div className="guideEntries">
           {entries.map(
             ({ topic, content }, i) =>
-              (all || topic === selected) && <div key={i}>{content}</div>,
+              (all || topic === selected) && <article key={i}>{content}</article>,
           )}
-        </article>
+        </div>
       )}
     </>
   );

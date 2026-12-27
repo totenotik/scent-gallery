@@ -412,9 +412,11 @@ const layers = {
 export function Cover({
   item,
   priority = false,
+  firstRow = false,
 }: {
   item: Material;
   priority?: boolean;
+  firstRow?: boolean;
 }) {
   const preview = previews[item.id - 1];
   return (
@@ -429,8 +431,8 @@ export function Cover({
           alt={item.coverAlt}
           width={636}
           height={795}
-          loading={priority ? "eager" : "lazy"}
-          fetchPriority={priority ? "high" : "low"}
+          loading={priority || firstRow ? "eager" : "lazy"}
+          fetchPriority={priority ? "high" : firstRow ? "auto" : "low"}
         />
       </picture>
       {layers[item.id]}

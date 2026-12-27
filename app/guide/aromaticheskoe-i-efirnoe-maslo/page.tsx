@@ -1,15 +1,22 @@
 import Link from "next/link";
 import Image from "next/image";
+import { catalog } from "@/app/storefrontCatalog";
+import "./labels.css";
 import { materials } from "../materials";
 import { Cover } from "../_reading/Cover";
 import { Reading, Questions, articleMetadata } from "../_reading/Reading";
 import { Panels } from "../_reading/Panels";
 
 const item = materials.labels;
+const coffeeId = "4e6dde8c-98db-5a52-b240-aa6cbf9c9739";
+const detail = "/images/guide/detail-6.webp";
 export const metadata = articleMetadata(item);
 export default function Article({
   searchParams,
 }: PageProps<"/guide/aromaticheskoe-i-efirnoe-maslo">) {
+  const coffee = catalog().products.find(
+    (product) => product.visible && product.product_id === coffeeId,
+  )?.cover;
   return (
     <Reading item={item} searchParams={searchParams}>
       <p>
@@ -37,7 +44,7 @@ export default function Article({
         отдушке можно собрать все эти впечатления. У{" "}
         <Link
           prefetch={false}
-          href="/oils/4e6dde8c-98db-5a52-b240-aa6cbf9c9739"
+          href={`/oils/${coffeeId}`}
         >
           Coffee Shop от CandleScience
         </Link>{" "}
@@ -54,7 +61,7 @@ export default function Article({
       <figure className="visual">
         <Image
           unoptimized
-          src="/images/guide/detail-6.webp"
+          src={detail}
           width="568"
           height="440"
           alt="Кофейные зёрна и лаванда рядом с флаконом из тёмного стекла"
@@ -104,23 +111,33 @@ export default function Article({
       <h2 id="tool-6">Практикум по чтению этикетки</h2>
       <Panels
         art={
-          <svg
-            viewBox="0 0 120 120"
-            stroke="#724190"
-            strokeWidth="2.2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            fill="none"
-            aria-hidden="true"
-          >
-            <path
-              fill="#fff"
-              d="M46 30h28v13q13 2 13 12v45q0 8-8 8H41q-8 0-8-8V55q0-10 13-12Z"
+          <div className="labelPhotos">
+            <Image
+              src={item.cover}
+              alt="Флакон из тёмного стекла с веточкой лаванды"
+              width={636}
+              height={795}
+              loading="lazy"
+              unoptimized
             />
-            <path fill="#d8c1e4" d="M42 13h36v17H42z" />
-            <path fill="#f5d399" d="M33 59h54v32H33z" />
-            <path d="M45 70h30M49 79h22M49 16v9m8-9v9m8-9v9m8-9v9" />
-          </svg>
+            <Image
+              src={detail}
+              alt="Цветки лаванды рядом с открытым флаконом"
+              width={568}
+              height={440}
+              loading="lazy"
+              unoptimized
+            />
+            <Image
+              src={coffee ? `/media/${coffee}?w=324` : detail}
+              alt={coffee ? "Отдушка Coffee Shop" : "Обжаренные кофейные зёрна"}
+              width={324}
+              height={405}
+              loading="lazy"
+              unoptimized
+              className={coffee ? undefined : "coffeeBeans"}
+            />
+          </div>
         }
       >
         <div>
@@ -263,7 +280,7 @@ export default function Article({
       <Link
         prefetch={false}
         className="cta"
-        href="/oils/4e6dde8c-98db-5a52-b240-aa6cbf9c9739"
+        href={`/oils/${coffeeId}`}
       >
         Открыть карточку «Кофейни» →
       </Link>
