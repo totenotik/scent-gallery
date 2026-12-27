@@ -37,6 +37,7 @@ export function photo(id: string | undefined, alt: string, priority = false, kin
       width={2172}
       height={724}
       loading={priority ? "eager" : "lazy"}
+      decoding={priority && kind === "logo" ? "sync" : "async"}
       fetchPriority={priority ? "high" : "auto"}
       alt={alt}
     />

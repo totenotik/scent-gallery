@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { ProfilePhone } from "@/components/PhoneField";
 import Channels from "@/components/Channels";
 import { settings } from "./_mail/settings";
@@ -55,22 +56,24 @@ const errors: Record<string, string> = {
   credentials: "Неверный email или пароль.",
   conflict: "Заявку уже обновили. Проверьте новые данные.",
 };
+// Scoped to the current render. Do not retain unpublished photos across requests.
+const visibleCovers = cache(() => new Map(
+  catalog().products.filter(p => p.visible && p.cover).map(p => [p.product_id, p.cover]),
+));
+
 function Photo({ line, shelf = false }: { line: Line; shelf?: boolean }) {
-  const p = catalog().products.find(
-    (x) => x.visible && x.product_id === line.product_id,
-  );
-  return p?.cover ? (
-    <Link
-      prefetch={false}
+  const cover = visibleCovers().get(line.product_id);
+  return cover ? (
+    <a
       href={"/oils/" + line.product_id + "?variant=" + line.variant_id}
       aria-label={line.name}
     >
       {/* The media route checks current product visibility on every request. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img className="thumb" alt="" loading="lazy" decoding="async"
-        src={`/media/${p.cover}?w=${shelf ? 144 : 96}`}
-        srcSet={shelf ? undefined : `/media/${p.cover}?w=96 2x, /media/${p.cover}?w=144 3x`} />
-    </Link>
+        src={`/media/${cover}?w=${shelf ? 144 : 96}`}
+        srcSet={shelf ? undefined : `/media/${cover}?w=96 2x, /media/${cover}?w=144 3x`} />
+    </a>
   ) : (
     <Droplet />
   );
@@ -391,16 +394,23 @@ export default async function Cabinet({
       ? q.status
       : "";
   const page = Math.min(100000, Math.max(1, Math.floor(Number(q.page) || 1)));
+  const pageSize = admin ? 20 : 6;
+  // Only the admin view and an opened order need the shipment and invoice lookup.
+  const extras = admin || (tab === "orders" && id)
+    ? sql`exists(select from shop.invoices where purchase=orders.id) as invoice,
+          (select merchant_number from shop.shipments where order_id=orders.id) as merchant_number,
+          (select state from shop.shipments where order_id=orders.id) as shipment`
+    : sql`null as shipment`;
   const filterStatus = sql`case when tracking<>'' and status in ('new','confirmed','packing') then 'tracked' when status='confirmed' and ${!admin} then 'new' else status end`;
   // Scope every query to the authenticated customer before starting parallel reads.
   const [orders, [stats], shelf] = await Promise.all([
     tab === "orders" || tab === "overview"
       ? sql<
           Order[]
-        >`select *, exists(select from shop.invoices where purchase=orders.id) as invoice,(select merchant_number from shop.shipments where order_id=orders.id) as merchant_number, (select state from shop.shipments where order_id=orders.id) as shipment from shop.orders where ${scope}
+        >`select *, ${extras} from shop.orders where ${scope}
  ${id && tab === "orders" ? sql`and id::text=${id}` : sql``}
  ${status && tab === "orders" ? sql`and ${filterStatus}=${status}` : sql``}
- order by number desc limit ${tab === "overview" ? 2 : 21} offset ${tab === "orders" ? (page - 1) * 20 : 0}`
+ order by number desc limit ${tab === "overview" ? 2 : id ? 1 : pageSize + 1} offset ${tab === "orders" && !id ? (page - 1) * pageSize : 0}`
       : [],
     tab === "overview" || admin
       ? sql`select count(*) as total,count(*) filter(where status='new') as fresh,count(*) filter(where status not in ('done','cancelled')) as active from shop.orders where ${scope}`
@@ -566,7 +576,7 @@ export default async function Cabinet({
               tab === "overview" ? "recent" : list ? "orderList" : "acbody"
             }
           >
-            {orders.slice(0, 20).map((o) => (
+            {orders.slice(0, pageSize).map((o) => (
               <RequestCard
                 key={o.id + o.version}
                 base={base}
@@ -579,9 +589,9 @@ export default async function Cabinet({
         )}
         {tab === "orders" && !id && (
           <div className="acrow">
-            {page > 1 && <Link href={pageUrl(page - 1)}>← Назад</Link>}
-            {orders.length > 20 && (
-              <Link href={pageUrl(page + 1)}>Далее →</Link>
+            {page > 1 && <Link prefetch={false} href={pageUrl(page - 1)}>← Назад</Link>}
+            {orders.length > pageSize && (
+              <Link prefetch={false} href={pageUrl(page + 1)}>Далее →</Link>
             )}
           </div>
         )}

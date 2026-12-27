@@ -413,7 +413,7 @@ export function CatalogGrid({
           </div> : result.items.length ? (
             <CardLayout.Provider value={{list: mode === "list", compact: mode === "compact", sidebar: !materials && sidebar}}>
               <TraitFilters.Provider value={mode !== "large" ? {selected, flip, highlighted} : null}>
-                {result.items.map((item,i)=><CatalogCard key={item.product} item={item} first={i < 4 && (materials || source === "home" || !brandBanner)} />)}
+                {result.items.map((item,i)=><CatalogCard key={item.product} item={item} first={i < 4 && (materials || source === "home" || !brandBanner)} secondary={i >= 2 && i < 4} />)}
               </TraitFilters.Provider>
             </CardLayout.Provider>
           ) : (
