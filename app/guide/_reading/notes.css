@@ -1,0 +1,56 @@
+.sg .guideNoteIcons {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-bottom: 7px;
+}
+.sg .guideNoteIcons i {
+  display: block;
+  width: 36px;
+  max-width: 30%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: url("/collections/atlas.webp") no-repeat 0 0 / 1500% 1200%;
+  box-shadow: inset 0 0 0 1px #34231a12;
+}
+.sg .frame.pineNotes table {
+  table-layout: fixed;
+}
+.sg .frame.pineNotes th:first-child {
+  width: 20%;
+}
+.sg .frame.pineNotes th:nth-child(2) {
+  width: 39%;
+}
+.sg .frame.pineNotes td:first-child {
+  vertical-align: middle;
+}
+@media (max-width: 600px) {
+  .sg .guideNoteIcons {
+    gap: 3px;
+    margin-bottom: 5px;
+  }
+  .sg .guideNoteIcons i {
+    width: 28px;
+  }
+  .sg .frame.pineNotes th:first-child {
+    width: 23%;
+  }
+  .sg .frame.pineNotes th:nth-child(2) {
+    width: 36%;
+  }
+  .sg .frame.pineNotes :is(th, td) {
+    padding: 10px 5px;
+    overflow-wrap: anywhere;
+  }
+}
+
+@media (max-width: 360px) {
+  .sg .frame.pineNotes :is(th, td) {
+    font-size: 12px;
+    padding: 9px 3px;
+  }
+  .sg .frame.pineNotes th:first-child {
+    width: 24%;
+  }
+}

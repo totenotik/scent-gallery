@@ -1,0 +1,618 @@
+.sg {
+  --ink: #302637;
+  --accent: #674282;
+  --line: #e7dcd1;
+  --rust: #963e25;
+  --lilac: #f9f6fb;
+  --cream: #f6f4ee;
+  --sage: #47725e;
+  color: #252525;
+  overflow-wrap: anywhere;
+}
+.sg[hidden],
+.sg [hidden] {
+  display: none !important;
+}
+.sg p,
+.sg li {
+  margin-top: 0.7em;
+}
+.sg ol {
+  list-style: decimal;
+  padding-left: 1.35em;
+}
+.sg li::marker {
+  color: var(--rust);
+}
+.sg input,
+.sg select,
+.sg button {
+  font: inherit;
+  color: inherit;
+  max-width: 100%;
+  min-width: 0;
+}
+.sg button,
+.sg select,
+.sg summary {
+  cursor: pointer;
+}
+.sg button,
+.sg select,
+.sg input,
+.sg .cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  padding: 10px 15px;
+  min-height: 44px;
+  background: white;
+  line-height: 1.3;
+}
+.sg button[aria-pressed="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: white;
+  text-decoration: none;
+}
+.sg a.cta {
+  background: #fbe9e0;
+  color: #87391e;
+  border-color: #eed6c9;
+  text-decoration: none;
+  min-height: 34px;
+  max-width: 100%;
+  padding: 6px 11px;
+  border-radius: 9px;
+  font:
+    600 14px/1.35 Manrope,
+    Arial,
+    sans-serif;
+  text-align: center;
+  margin-top: 14px;
+}
+@media (max-width: 400px) {
+  .sg a.cta {
+    font-size: 13px;
+    padding-inline: 9px;
+  }
+}
+.sg a.cta:hover {
+  background: #f4dfd1;
+  border-color: #debca9;
+}
+.sg .guideIntro a.cta {
+  background: #f1eef5;
+  border-color: #ded5e5;
+  color: var(--accent);
+}
+.sg .guideIntro a.cta:hover {
+  background: #e9e1ef;
+}
+.sg button[aria-pressed="true"]:hover {
+  background: #4f3267;
+}
+.sg button:hover,
+.sg select:hover {
+  border-color: var(--accent);
+}
+.sg :focus-visible {
+  outline: 3px solid #aa5a28;
+  outline-offset: 3px;
+}
+.sg .guideIntro,
+.sg .lab,
+.sg .visual {
+  border: 1px solid var(--line);
+  background: white;
+  border-radius: 18px;
+  overflow: hidden;
+}
+.sg .guideIntro {
+  margin: 24px 0;
+  display: grid;
+  grid-template-columns: clamp(174px, 24vw, 238px) 1fr;
+  align-items: center;
+  background: #f5ebdf;
+}
+.sg .guideIntro > div:last-child {
+  padding: clamp(20px, 3vw, 36px);
+}
+.sg .guideIntro h2 {
+  font-size: clamp(22px, 2.4vw, 28px);
+  margin: 0;
+}
+.sg .guideIntro p {
+  margin-bottom: 0;
+  font-size: 16px;
+}
+.sg .guideIntro a:not(.cta) {
+  display: inline-block;
+  margin-top: 14px;
+}
+.sg .visual {
+  display: grid;
+  grid-template-columns: 44% 1fr;
+  align-items: center;
+  margin: 25px 0;
+}
+.sg .visual img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.sg figcaption {
+  padding: clamp(18px, 2.5vw, 32px);
+  font-size: 16px;
+  line-height: 1.55;
+  color: #514755;
+}
+.sg .ico {
+  width: 1.16em;
+  height: 1.16em;
+  flex: none;
+  color: var(--accent);
+  vertical-align: -0.18em;
+  margin-right: 0.37em;
+}
+.sg .lab {
+  padding: clamp(16px, 2vw, 26px);
+  margin: 20px 0;
+}
+.sg .deck {
+  display: grid;
+  grid-template-columns: 140px 1fr;
+  gap: 22px;
+}
+.sg .deckArt {
+  background: #faf3ec;
+  align-self: start;
+  border-radius: 15px;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1/1.1;
+}
+.sg .deckArt svg {
+  width: 75%;
+  height: auto;
+  max-width: 116px;
+}
+.sg .deck h3,
+.sg .lab h3 {
+  margin: 0 0 8px;
+}
+.sg .deck p {
+  font-size: 16px;
+  line-height: 1.55;
+  margin: 0;
+}
+.sg .arrows {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  justify-content: flex-end;
+  color: var(--accent);
+  font-size: 14px;
+  margin-top: 16px;
+}
+.sg .arrows button {
+  padding: 0;
+  background: #f4eef8;
+  border-radius: 100%;
+  width: 42px;
+  min-height: 42px;
+  border-color: transparent;
+  font-size: 26px;
+}
+.sg .arrows button:hover {
+  border-color: #765299;
+}
+.sg .frame {
+  border-radius: 14px;
+  overflow: hidden;
+  background: white;
+  border: 1px solid #ddcfc4;
+  margin: 25px 0;
+}
+.sg table {
+  border-collapse: separate;
+  border-spacing: 0;
+  font:
+    400 16px/1.45 Arial,
+    sans-serif;
+  width: 100%;
+  table-layout: fixed;
+  text-align: left;
+}
+.sg th,
+.sg td {
+  padding: 14px 15px;
+  vertical-align: top;
+  hyphens: auto;
+}
+.sg th,
+.sg td:first-child {
+  color: var(--ink);
+  font-weight: 600;
+}
+.sg th {
+  background: #f3e8dc;
+}
+.sg :is(th, td) + :is(td, th) {
+  border-left: 1px solid #dfd4ca;
+}
+.sg td {
+  border-top: 1px solid #dfd4ca;
+}
+.sg .num td:not(:first-child),
+.sg .num th:not(:first-child) {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.sg .num td:first-child,
+.sg .num th:first-child {
+  width: 36%;
+}
+.sg .frame tr:nth-child(even) td {
+  background: #fdfbf8;
+}
+.sg details {
+  border-top: 1px solid #d9cfc5;
+  padding: 0;
+}
+.sg details p {
+  margin: 0 0 16px;
+}
+.sg summary {
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  line-height: 1.45;
+  padding: 16px 0;
+  gap: 15px;
+  color: var(--ink);
+  list-style: none;
+}
+.sg summary::-webkit-details-marker {
+  display: none;
+}
+.sg summary:after {
+  content: "+";
+  font-size: 22px;
+  color: var(--rust);
+  font-weight: 400;
+}
+.sg details[open] > summary:after {
+  content: "−";
+}
+.sg .fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.sg label {
+  display: block;
+  font-size: 15px;
+  font-weight: bold;
+}
+.sg .fields select,
+.sg .fields input {
+  width: 100%;
+  margin-top: 5px;
+  font-weight: 400;
+  font-size: 16px;
+}
+.sg .numbers {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin: 20px 0 13px;
+  gap: 10px;
+  font-size: 14px;
+}
+.sg .numbers b {
+  display: block;
+  font-size: clamp(19px, 2.2vw, 25px);
+  color: var(--ink);
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+}
+.sg .rail {
+  background: #ecd3ac;
+  height: 12px;
+  overflow: hidden;
+  border-radius: 15px;
+  display: flex;
+  justify-content: flex-end;
+}
+.sg .fill {
+  background: #694686;
+  height: 100%;
+}
+.sg .caption,
+.sg .result {
+  font-size: 15px;
+  line-height: 1.55;
+}
+.sg .result {
+  background: var(--lilac);
+  padding: 14px 16px;
+  border-radius: 11px;
+  color: #503661;
+}
+.sg .choices {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.sg .choices button {
+  font-size: 15px;
+}
+.sg .choices {
+  margin-bottom: 18px;
+}
+
+@media (max-width: 720px) {
+  .deliveryInfo.sg {
+    font-size: 16px;
+  }
+  .sg .fields {
+    grid-template-columns: 1fr;
+  }
+  .sg .guideIntro {
+    grid-template-columns: 38% 1fr;
+  }
+  .sg .guideIntro > div:last-child {
+    padding: 15px;
+  }
+  .sg .guideIntro h2 {
+    font-size: 19px;
+  }
+  .sg .guideIntro p,
+  .sg .guideIntro a:not(.cta) {
+    font-size: 15px;
+  }
+  .sg .visual {
+    grid-template-columns: 1fr;
+  }
+  .sg .deck {
+    grid-template-columns: 80px 1fr;
+    gap: 14px;
+  }
+  .sg .deck p {
+    font-size: 15px;
+  }
+  .sg .deck h3 {
+    font-size: 18px;
+  }
+  .sg table {
+    font-size: 14px;
+  }
+  .sg :is(th, td) {
+    padding: 10px 7px;
+  }
+  .sg .numbers {
+    gap: 6px;
+    font-size: 13px;
+  }
+  .sg .numbers b {
+    font-size: 18px;
+  }
+}
+@media (max-width: 500px) {
+  .sg .guideIntro {
+    grid-template-columns: 1fr;
+  }
+  .sg .guideIntro .motion {
+    aspect-ratio: 4/5;
+    min-height: 0;
+    height: auto;
+  }
+  .sg .guideIntro > div:last-child {
+    padding: 20px;
+  }
+  .sg .guideIntro h2 {
+    font-size: 22px;
+  }
+  .sg .frame table {
+    font-size: 13.5px;
+  }
+  .sg .num td:first-child,
+  .sg .num th:first-child {
+    width: 31%;
+  }
+  .sg .deck {
+    grid-template-columns: 64px 1fr;
+    gap: 12px;
+  }
+  .sg .deckArt svg {
+    width: 87%;
+  }
+  .sg .lab {
+    padding: 14px;
+  }
+  .sg figcaption {
+    font-size: 15px;
+  }
+}
+@media (max-width: 360px) {
+  .sg .frame table {
+    font-size: 12px;
+  }
+  .sg :is(th, td) {
+    padding: 8px 4px;
+  }
+  .sg .numbers b {
+    font-size: 16px;
+  }
+}
+@media print {
+  .sg .play,
+  .sg .arrows {
+    display: none;
+  }
+  .sg .frame,
+  .sg figure,
+  .sg .lab {
+    break-inside: avoid;
+  }
+  .sg details > * {
+    display: block !important;
+  }
+}
+.sg .calculator button {
+  margin-top: 14px;
+  font-size: 15px;
+}
+.sg .calculator [aria-invalid="true"] {
+  border: 1px solid #ac3321;
+}
+.sg .deckArt[data-view="1"] {
+  background: #f2ebf5;
+}
+.sg .deckArt[data-view="2"] {
+  background: #e8f4ec;
+}
+.sg .deckArt[data-view="1"] .shift {
+  transform: translate(6px, 9px) rotate(7deg);
+  transform-origin: center;
+}
+.sg .deckArt[data-view="2"] .shift {
+  transform: translate(-5px, -5px) rotate(-8deg);
+  transform-origin: center;
+}
+.sg .deckArt[data-view="0"] .lit {
+  opacity: 0.15;
+}
+.sg .deckArt[data-view="1"] .cold {
+  opacity: 0.2;
+}
+.sg .advice p {
+  margin: 8px 0 0;
+}
+.sg .advice strong {
+  color: var(--ink);
+}
+.sg .lab .caption {
+  color: #675b6a;
+}
+.sg .sgchart {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+  margin-top: 12px;
+}
+.sg .sgchart > div {
+  display: grid;
+  grid-template-rows: 1fr auto auto;
+}
+.sg .sgchart .rail {
+  margin: 6px 0;
+  background: #f0e9e3;
+  justify-content: start;
+}
+.sg .sgchart b {
+  display: block;
+  font-size: 23px;
+}
+.sg .sgchart span {
+  font-size: 14px;
+  line-height: 1.35;
+  display: block;
+}
+.sg .sgchart > div + div .fill {
+  background: #47725e;
+}
+.sg .sgchart .fill {
+  min-width: 0;
+}
+@media (max-width: 500px) {
+  .sg .use th:first-child {
+    width: 37%;
+  }
+  .sg .use th:nth-child(2) {
+    width: 28%;
+  }
+  .sg .frame:not(.num) table {
+    table-layout: auto;
+  }
+  .sg .frame:not(.num) :is(td, th) {
+    hyphens: auto;
+    overflow-wrap: break-word;
+  }
+  .sg .frame:not(.num) .soft {
+    overflow-wrap: anywhere;
+  }
+}
+@media (max-width: 360px) {
+  .sg .frame:not(.num) :is(td, th) {
+    padding: 9px 3px;
+    font-size: 12px;
+  }
+}
+
+.sg :is(.guideIntro, .frame, .deck, .fields, .numbers, .sgchart) > * {
+  min-width: 0;
+}
+.sg :is(.panel, .advice) h3 {
+  margin-top: 0;
+}
+.sg .ico {
+  display: inline-block;
+}
+.sg .testNotes .ico {
+  vertical-align: middle;
+}
+.sg .guideIntro .motion {
+  aspect-ratio: 4/5;
+  min-height: 0;
+  align-self: center;
+  width: 100%;
+}
+.sg .guideIntro .motion img {
+  border-radius: 0;
+}
+.sg .guideIntro a {
+  text-underline-offset: 3px;
+}
+.sg .guideIntro h2 {
+  text-wrap: balance;
+}
+.sg h2[id] {
+  scroll-margin-top: 24px;
+}
+.sg .frame table {
+  overflow-wrap: anywhere;
+}
+.sg .guideIntro > div:last-child {
+  overflow-wrap: normal;
+  hyphens: auto;
+}
+.sg :is(.advice, .result) {
+  overflow-wrap: anywhere;
+}
+.sg .deckArt svg {
+  stroke-width: 2.2;
+}
+.sg .methodTitle svg {
+  margin-right: 0;
+}
+@media print {
+  .sg .panel[hidden],
+  .sg .advice[hidden] {
+    display: block !important;
+    margin-top: 24px;
+  }
+  .sg :is(.arrows, .choices, .calculator .fields, .calculator button) {
+    display: none;
+  }
+}
+
+.sg .frame.num.waxWeights :is(th, td) {
+  text-align: center;
+  vertical-align: middle;
+  width: 25%;
+  font-variant-numeric: tabular-nums;
+}

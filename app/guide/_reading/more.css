@@ -1,0 +1,226 @@
+.moreGuide {
+  width: min(92%, 860px);
+  margin: 36px auto 64px;
+  font:
+    500 16px/1.55 Manrope,
+    Arial,
+    sans-serif;
+  color: var(--plum);
+}
+.moreGuide h2 {
+  font-size: clamp(22px, 3vw, 30px);
+  line-height: 1.24;
+  font-weight: 650;
+  margin: 0;
+}
+.moreGuide > h2 {
+  margin: 34px 0 16px;
+}
+.moreGuide .railTitle,
+.moreGuide .railButtons {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.moreGuide .railTitle {
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+.moreGuide [hidden] {
+  display: none;
+}
+.moreGuide button {
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border: 1px solid var(--sand);
+  border-radius: 50%;
+  background: white;
+  color: #684481;
+}
+.moreGuide button:disabled {
+  opacity: 0.42;
+  cursor: default;
+}
+.storyTrack,
+.shopTiles {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.storyTrack {
+  grid-template-columns: none;
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% - 32px) / 3);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: thin;
+  scrollbar-color: #d5c7df transparent;
+  padding: 2px 0 6px;
+}
+.moreGuide a {
+  color: inherit;
+  text-decoration: none;
+  background: white;
+  border-radius: 17px;
+  border: 1px solid var(--sand);
+  overflow: hidden;
+}
+.storyCard {
+  scroll-snap-align: start;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 12px;
+}
+.storyCard .storyCrop {
+  width: 100%;
+  aspect-ratio: 1.76;
+  overflow: hidden;
+  border-radius: 11px;
+}
+.moreGuide .storyCrop img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 49%;
+}
+.storyCard small {
+  color: #984226;
+  font-size: 13px;
+  font-weight: 650;
+  margin: 12px 3px 4px;
+}
+.storyCard h3 {
+  margin: 0 3px 11px;
+  font-size: 17px;
+  font-weight: 650;
+  line-height: 1.35;
+}
+.storyCard .storyRead {
+  margin: auto 3px 1px;
+  color: #684481;
+  font-size: 15px;
+  font-weight: 650;
+  line-height: 1.4;
+}
+.shopTiles a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  font-weight: 630;
+  line-height: 1.35;
+}
+.moreGuide .shopTiles img {
+  flex: none;
+  border-radius: 10px;
+  width: 62px;
+  height: 62px;
+  object-fit: cover;
+}
+.shopTiles svg {
+  margin-left: auto;
+  flex: none;
+  color: #a74424;
+}
+.moreGuide :focus-visible {
+  outline: 2px solid #684481;
+  outline-offset: -3px;
+}
+@media (hover: hover) {
+  .moreGuide a:hover {
+    border-color: #b69fc5;
+  }
+  .storyCard:hover .storyRead {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .moreGuide button:enabled:hover {
+    background: #533168;
+    color: white;
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .storyCrop img {
+    transition: transform 280ms ease-out;
+  }
+  .storyCard:hover .storyCrop img {
+    transform: scale(1.05);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .storyTrack {
+    scroll-behavior: smooth;
+  }
+}
+@media (max-width: 850px) {
+  .storyTrack {
+    grid-auto-columns: calc((100% - 16px) / 2);
+  }
+  .shopTiles a {
+    gap: 8px;
+    padding: 9px;
+    font-size: 14px;
+  }
+  .moreGuide .shopTiles img {
+    flex: none;
+    width: 46px;
+    height: 46px;
+  }
+  .shopTiles svg {
+    display: none;
+  }
+}
+@media (max-width: 680px) {
+  .shopTiles {
+    grid-template-columns: 1fr;
+    gap: 9px;
+  }
+  .shopTiles a {
+    gap: 14px;
+    font-size: 16px;
+    border-radius: 14px;
+  }
+  .shopTiles svg {
+    display: block;
+    margin-right: 6px;
+  }
+}
+@media (max-width: 580px) {
+  .storyTrack {
+    grid-auto-columns: 84%;
+    gap: 12px;
+    scrollbar-width: none;
+  }
+  .moreGuide > h2 {
+    margin: 22px 0 14px;
+  }
+  .moreGuide .railButtons {
+    gap: 5px;
+  }
+  .moreGuide button {
+    width: 38px;
+    height: 38px;
+  }
+}
+.moreGuide .shopTiles a:nth-child(2) img {
+  object-position: 88% 50%;
+}
+.shop .deliveryInfo.guideArticle:has(+ .moreGuide) {
+  margin-bottom: 36px;
+}
+@media (min-width: 851px) and (max-width: 970px) {
+  .moreGuide .shopTiles img {
+    width: 50px;
+    height: 50px;
+  }
+  .moreGuide .shopTiles a {
+    gap: 9px;
+    font-size: 15px;
+  }
+}

@@ -1,0 +1,31 @@
+.sg .deckArt:has(.pineScenes) {
+  aspect-ratio: 4/5;
+  overflow: hidden;
+}
+.sg .pineScenes {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+.sg .pineScenes img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.sg [data-view="0"] .pineScenes img:last-child,
+.sg [data-view="1"] .pineScenes img:first-child {
+  display: none;
+}
+@media (max-width: 720px) {
+  .sg .lab.deck:has(.pineScenes) {
+    grid-template-columns: 30% minmax(0, 1fr);
+  }
+}
+
+.sg .pineScenes img:last-child {
+  object-position: right center;
+  transform: scale(1.14);
+  transform-origin: right center;
+}
