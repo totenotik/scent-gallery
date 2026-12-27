@@ -1,5 +1,5 @@
-import { ChevronLeft, ChevronRight, Droplet } from "lucide-react";
-import Link from "next/link";
+import { Droplet } from "lucide-react";
+import { DesktopPager } from "./DesktopPager";
 import { pathOf, type Product } from "@/lib/catalog";
 import { bases } from "./Bases";
 import { listing } from "./Listing";
@@ -14,21 +14,15 @@ export async function ProductPager({ product }: { product: Product }) {
   const previous = items[(index + items.length - 1) % items.length];
   const next = items[(index + 1) % items.length];
   return (
-    <div className="productPager" role="group" aria-label="Листать товары">
-      <Link replace prefetch={false} href={pathOf(previous)}
-        title={previous.name} aria-label={`Предыдущий товар — ${previous.name}`}>
-        <ChevronLeft size={18} aria-hidden />
-      </Link>
-      <Link replace prefetch={false} href={pathOf(next)}
-        title={next.name} aria-label={`Следующий товар — ${next.name}`}>
-        {next.cover ? (
-          // The media endpoint already delivers a small, resized WebP.
-          // eslint-disable-next-line @next/next/no-img-element
-          <img decoding="async" loading="lazy" fetchPriority="low" src={`/media/${next.cover}?w=144`}
-            alt="" width={34} height={42} />
-        ) : <Droplet size={20} aria-hidden />}
-        <ChevronRight size={18} aria-hidden />
-      </Link>
-    </div>
+    <DesktopPager kind="product"
+      previous={{ href: pathOf(previous), title: previous.name }}
+      next={{ href: pathOf(next), title: next.name }}>
+      {next.cover ? (
+        // The media endpoint already delivers a small, resized WebP.
+        // eslint-disable-next-line @next/next/no-img-element
+        <img decoding="async" loading="lazy" fetchPriority="low" src={`/media/${next.cover}?w=144`}
+          alt="" width={34} height={42} />
+      ) : <Droplet size={20} aria-hidden />}
+    </DesktopPager>
   );
 }

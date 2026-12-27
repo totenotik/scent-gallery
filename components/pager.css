@@ -1,0 +1,23 @@
+.desktopPager { display: none; }
+@media (min-width: 741px) {
+  .desktopPager {
+    display: flex;
+    flex: none;
+    align-items: center;
+    background: white;
+    border: 1px solid var(--sand);
+    border-radius: 14px;
+  }
+  .desktopPager a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 36px;
+    height: 48px;
+    border-radius: 12px;
+  }
+  .desktopPager a:last-child { padding-right: 9px; gap: 9px; }
+  .articlePager a svg { width: 18px; height: 18px; stroke-width: 2; }
+  .desktopPager a img { width: 34px; height: 42px; object-fit: cover; border-radius: 8px; }
+  .desktopPager a:is(:hover, :focus-visible) { color: var(--terracotta); background: #f7eee7; }
+}

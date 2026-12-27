@@ -1,3 +1,4 @@
+import { ArticleNavigation } from "./ArticleNavigation";
 import { GuideFooter } from "./GuideFooter";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -45,11 +46,7 @@ export async function Reading({
   return (
     <PublicStore active="guide">
       <main className="shop">
-        <nav className="crumbs articleCrumbs" aria-label="Хлебные крошки">
-          <Link href="/">Главная</Link>
-          <Link href="/guide">Гид по ароматам</Link>
-          <span aria-current="page">{crumb}</span>
-        </nav>
+        <ArticleNavigation path={path} crumb={crumb} />
         <article className="deliveryInfo guideArticle sg">
           <BreadcrumbSchema
             links={[

@@ -2,21 +2,10 @@ import { NearPicture } from "@/components/NearPicture";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight } from "lucide-react";
-import { articleTitle, articlePath } from "../article";
-import { materials } from "../materials";
+import { stories } from "./stories";
 import { ReadingRail } from "./ReadingRail";
 import "./more.css";
 
-// Only articles with a public route in the same release belong here.
-const stories = {
-  ...materials,
-  bases: {
-    path: articlePath,
-    h1: articleTitle,
-    cover: "/bases-diffuser.webp",
-    category: "Основы и добавки",
-  },
-};
 type Story = keyof typeof stories;
 // First choice is the next practical step, even when it belongs to another topic.
 const nextSteps: Record<Story, Story[]> = {

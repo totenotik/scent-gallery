@@ -486,7 +486,6 @@
 .oil section small.oilSource {display:block;margin-top:14px}
 .oil .oilPairsTrack article small {display:block;margin-top:5px;line-height:1.45;color:#554f59}
 
-.oil .productPager { display: none; }
 @media (min-width: 741px) {
   .oilNavigation {
     display: flex;
@@ -496,26 +495,7 @@
     margin-bottom: 32px;
   }
   .oil .oilNavigation nav { margin-bottom: 0; }
-  .oil .productPager {
-    display: flex;
-    flex: none;
-    align-items: center;
-    margin-block: -12px;
-    background: white;
-    border: 1px solid var(--sand);
-    border-radius: 14px;
-  }
-  .productPager a {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 36px;
-    height: 48px;
-    border-radius: 12px;
-  }
-  .productPager a:last-child { padding-right: 9px; gap: 9px; }
-  .productPager img { width: 34px; height: 42px; object-fit: cover; border-radius: 8px; }
-  .productPager a:is(:hover, :focus-visible) { color: var(--terracotta); background: #f7eee7; }
+  .oil .productPager { margin-block: -12px; }
 }
 
 .oil .weights button[data-empty=true] strong { text-decoration: line-through; }
