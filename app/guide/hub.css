@@ -187,9 +187,19 @@
 .guideHub h2 {
   font-weight: 650;
 }
-.shop nav.articleCrumbs {
+.articleNavigation {
+  display: flex;
+  align-items: center;
+  gap: 20px;
   width: min(92%, 860px);
   margin: 16px auto 0;
+}
+.shop .articleNavigation nav.articleCrumbs {
+  order: 0;
+  width: auto;
+  flex: 1;
+  min-width: 0;
+  margin: 0;
 }
 .deliveryInfo.guideArticle {
   margin-top: 16px;

@@ -1,3 +1,4 @@
+import { ArticleNavigation } from "../_reading/ArticleNavigation";
 import { GuideFooter } from "../_reading/GuideFooter";
 import { canonicalStorefront } from "@/app/storefront-host";
 import { TestTubes } from "lucide-react";
@@ -31,11 +32,7 @@ export default async function Article({ searchParams }: PageProps<"/guide/mmb-vs
   return (
     <PublicStore active="guide">
       <main className="shop">
-        <nav className="crumbs articleCrumbs" aria-label="Хлебные крошки">
-          <Link href="/">Главная</Link>
-          <Link href="/guide">Гид по ароматам</Link>
-          <span aria-current="page">ММБ или Дованол</span>
-        </nav>
+        <ArticleNavigation path={articlePath} crumb="ММБ или Дованол" />
         <article className="deliveryInfo guideArticle">
           <BreadcrumbSchema
             links={[
