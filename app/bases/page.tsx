@@ -1,3 +1,4 @@
+import { canonicalStorefront } from "@/app/storefront-host";
 import { Comparison } from "./Comparison";
 import { basesContent } from "./content";
 import { BasesGuide } from "@/components/Guides";
@@ -18,9 +19,8 @@ export async function generateMetadata() {
   return seo(basesContent(catalog().pages[2]));
 }
 
-export default async function BasesPage({searchParams}: {
-  searchParams: Promise<Record<string, string | string[] | undefined>>;
-}) {
+export default async function BasesPage({ searchParams }: PageProps<"/bases">) {
+  await canonicalStorefront("/bases", searchParams);
   const {view, sort, purpose} = await searchParams;
   await connection();
   const data = catalog();

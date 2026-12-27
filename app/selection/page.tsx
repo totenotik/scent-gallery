@@ -1,3 +1,4 @@
+import { canonicalStorefront } from "@/app/storefront-host";
 import { packLabel } from "@/components/packLabel";
 import Link from "next/link";
 import { listing, cover } from "@/components/Listing";
@@ -5,7 +6,8 @@ import { PublicStore } from "@/components/PublicStore";
 
 export const metadata = { title: "Список ароматов | SCENTORY", robots: { index: false, follow: false } };
 
-export default async function Selection({searchParams}:PageProps<"/selection">) {
+export default async function Selection({ searchParams }: PageProps<"/selection">) {
+  await canonicalStorefront("/selection", searchParams);
   const {items} = await searchParams;
   const ids = new Map<string,number>();
   if(typeof items==="string") for(const item of items.split(",")){

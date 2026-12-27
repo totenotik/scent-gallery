@@ -1,10 +1,11 @@
+import { canonicalStorefront } from "@/app/storefront-host";
 import { ProductSchema } from "@/components/ProductSchema";
 import { PublicStore } from "@/components/PublicStore";
 
 import { OilCard } from "@/components/OilCard";
 import { notFound } from "next/navigation";
 import { listing } from "@/components/Listing";
-import { seo } from "@/lib/catalog";
+import { pathOf, seo } from "@/lib/catalog";
 async function get({ params }: PageProps<"/oils/[id]">) {
   const { id } = await params;
   return (
@@ -16,6 +17,7 @@ export async function generateMetadata(props: PageProps<"/oils/[id]">) {
 }
 export default async function Oil(props: PageProps<"/oils/[id]">) {
   const p = await get(props);
+  await canonicalStorefront(pathOf(p), props.searchParams);
   const { variant } = await props.searchParams;
   return (
     <PublicStore active="catalog">

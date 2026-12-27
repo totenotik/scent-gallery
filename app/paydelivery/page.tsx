@@ -1,3 +1,4 @@
+import { canonicalStorefront } from "@/app/storefront-host";
 import { InfoPage } from "@/components/InfoPage";
 export const metadata = {
   robots: { index: false, follow: true },
@@ -6,7 +7,8 @@ export const metadata = {
     "Как оформить и оплатить заказ в SCENTORY. Сроки отправки из Перми, доставка до пункта выдачи, до двери и транспортными компаниями.",
 };
 
-export default function PaymentDelivery() {
+export default async function PaymentDelivery({ searchParams }: PageProps<"/paydelivery">) {
+  await canonicalStorefront("/paydelivery", searchParams);
   return (
     <InfoPage title="Оплата и доставка" delivery>
       <h2>Оформление заказа на сайте</h2>

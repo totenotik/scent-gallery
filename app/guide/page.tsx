@@ -1,3 +1,4 @@
+import { canonicalStorefront } from "@/app/storefront-host";
 import Link from "next/link";
 import { PublicStore } from "@/components/PublicStore";
 import Image from "next/image";
@@ -16,7 +17,8 @@ export const metadata = {
   alternates: { canonical: "https://scentory.ru/guide" },
 };
 
-export default async function Guide() {
+export default async function Guide({ searchParams }: PageProps<"/guide">) {
+  await canonicalStorefront("/guide", searchParams);
   const { products } = await listing(1);
   function oil(id: string, name: string) {
     const product = products.find((p) => p.product_id === id);

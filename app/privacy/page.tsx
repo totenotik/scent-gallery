@@ -1,3 +1,4 @@
+import { canonicalStorefront } from "@/app/storefront-host";
 import { SupportEmail } from "@/components/SupportEmail";
 import { InfoPage } from "@/components/InfoPage";
 import content from "./content.json";
@@ -20,7 +21,8 @@ function links(text: string) {
       ),
     );
 }
-export default function Privacy() {
+export default async function Privacy({ searchParams }: PageProps<"/privacy">) {
+  await canonicalStorefront("/privacy", searchParams);
   return (
     <InfoPage title="Политика конфиденциальности">
       {content.map((p, i) => {

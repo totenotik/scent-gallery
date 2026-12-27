@@ -1,3 +1,4 @@
+import { canonicalStorefront } from "@/app/storefront-host";
 import { TestTubes } from "lucide-react";
 import { Factors } from "./Factors";
 import Link from "next/link";
@@ -23,7 +24,8 @@ export const metadata = {
     images: ["https://scentory.ru/bases-diffuser.webp"],
   },
 };
-export default async function Article() {
+export default async function Article({ searchParams }: PageProps<"/guide/mmb-vs-dowanol-dpm">) {
+  await canonicalStorefront(articlePath, searchParams);
   await connection();
   return (
     <PublicStore active="guide">
