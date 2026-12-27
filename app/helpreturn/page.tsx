@@ -1,3 +1,4 @@
+import { canonicalStorefront } from "@/app/storefront-host";
 import { SupportEmail } from "@/components/SupportEmail";
 import { InfoPage } from "@/components/InfoPage";
 export const metadata = {
@@ -7,7 +8,8 @@ export const metadata = {
     "Как сообщить о браке, оформить возврат товара и получить деньги за заказ.",
 };
 const support = <SupportEmail />;
-export default function HelpReturn() {
+export default async function HelpReturn({ searchParams }: PageProps<"/helpreturn">) {
+  await canonicalStorefront("/helpreturn", searchParams);
   return (
     <InfoPage title="Условия возврата товара">
       <p>
