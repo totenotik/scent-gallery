@@ -55,19 +55,21 @@ const errors: Record<string, string> = {
   credentials: "Неверный email или пароль.",
   conflict: "Заявку уже обновили. Проверьте новые данные.",
 };
-function Photo({ line }: { line: Line }) {
+function Photo({ line, shelf = false }: { line: Line; shelf?: boolean }) {
   const p = catalog().products.find(
     (x) => x.visible && x.product_id === line.product_id,
   );
   return p?.cover ? (
     <Link
+      prefetch={false}
       href={"/oils/" + line.product_id + "?variant=" + line.variant_id}
       aria-label={line.name}
     >
-      <span
-        className="thumb"
-        style={{ backgroundImage: "url(/media/" + p.cover + "?w=144)" }}
-      />
+      {/* The media route checks current product visibility on every request. */}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img className="thumb" alt="" loading="lazy" decoding="async"
+        src={`/media/${p.cover}?w=${shelf ? 144 : 96}`}
+        srcSet={shelf ? undefined : `/media/${p.cover}?w=96 2x, /media/${p.cover}?w=144 3x`} />
     </Link>
   ) : (
     <Droplet />
@@ -101,7 +103,7 @@ function RequestCard({
     <article className="sheet orderCard">
       <div className="acrow cardTop">
         <div>
-          <Link className="orderLink" href={url}>
+          <Link prefetch={false} className="orderLink" href={url}>
             Заказ №{o.number} <ArrowUpRight size={16} />
           </Link>
           <small>
@@ -345,7 +347,7 @@ export default async function Cabinet({
         )[0]
       : admin
         ? undefined
-        : await customer();
+        : manager ?? await customer();
   if (preview && !user) redirect("/admin/orders");
   admin = admin && !preview;
   const prefix = preview
@@ -362,7 +364,7 @@ export default async function Cabinet({
       <LoginDialog
         initial={register}
         error={error}
-        logo={logo ? "/media/" + logo + "?w=540" : undefined}
+        logo={logo ? "/media/" + logo + "?w=324" : undefined}
       />
     );
   }
@@ -390,26 +392,26 @@ export default async function Cabinet({
       : "";
   const page = Math.min(100000, Math.max(1, Math.floor(Number(q.page) || 1)));
   const filterStatus = sql`case when tracking<>'' and status in ('new','confirmed','packing') then 'tracked' when status='confirmed' and ${!admin} then 'new' else status end`;
-  const orders =
+  // Scope every query to the authenticated customer before starting parallel reads.
+  const [orders, [stats], shelf] = await Promise.all([
     tab === "orders" || tab === "overview"
-      ? await sql<
+      ? sql<
           Order[]
         >`select *, exists(select from shop.invoices where purchase=orders.id) as invoice,(select merchant_number from shop.shipments where order_id=orders.id) as merchant_number, (select state from shop.shipments where order_id=orders.id) as shipment from shop.orders where ${scope}
  ${id && tab === "orders" ? sql`and id::text=${id}` : sql``}
  ${status && tab === "orders" ? sql`and ${filterStatus}=${status}` : sql``}
  order by number desc limit ${tab === "overview" ? 2 : 21} offset ${tab === "orders" ? (page - 1) * 20 : 0}`
-      : [];
-  const ready = !!(admin && id && orders.length && Object.hasOwn(orders[0],"tochka") && await credentials().catch(()=>null));
-  const [stats] =
+      : [],
     tab === "overview" || admin
-      ? await sql`select count(*) as total,count(*) filter(where status='new') as fresh,count(*) filter(where status not in ('done','cancelled')) as active from shop.orders where ${scope}`
-      : [];
-  const shelf =
+      ? sql`select count(*) as total,count(*) filter(where status='new') as fresh,count(*) filter(where status not in ('done','cancelled')) as active from shop.orders where ${scope}`
+      : [],
     tab === "shelf" || tab === "overview"
-      ? await sql<
+      ? sql<
           { item: Line }[]
         >`select distinct on (item->>'product_id') item from shop.orders cross join lateral jsonb_array_elements(items) item where ${scope} and paid and status!='cancelled' order by item->>'product_id',number desc`
-      : [];
+      : [],
+  ]);
+  const ready = !!(admin && id && orders.length && Object.hasOwn(orders[0],"tochka") && await credentials().catch(()=>null));
   const caption = admin
     ? "Заявки и заказы"
     : tabs.find(([key]) => key === tab)?.[1];
@@ -451,7 +453,7 @@ export default async function Cabinet({
         </div>
         <div className="acrow">
           <h1>{caption}</h1>
-          {id && <Link href={base}>Все заказы</Link>}
+          {id && <Link prefetch={false} href={base}>Все заказы</Link>}
         </div>
         {error && <p role="alert">{error}</p>}
         {q.saved && <p role="status">Изменения сохранены</p>}
@@ -487,10 +489,10 @@ export default async function Cabinet({
         )}
         {stats && (
           <div className="stats">
-            <Link href={base}>
+            <Link prefetch={false} href={base}>
               Всего заказов<b>{stats.total}</b>
             </Link>
-            <Link href={base}>
+            <Link prefetch={false} href={base}>
               В работе<b>{stats.active}</b>
             </Link>
             {admin ? (
@@ -498,7 +500,7 @@ export default async function Cabinet({
                 Новые заявки<b>{stats.fresh}</b>
               </Link>
             ) : (
-              <Link href={prefix + "shelf"}>
+              <Link prefetch={false} href={prefix + "shelf"}>
                 На полке<b>{shelf.length}</b>
               </Link>
             )}
@@ -507,7 +509,7 @@ export default async function Cabinet({
         {tab === "overview" && (
           <div className="acrow">
             <h2>Последние заказы</h2>
-            <Link href={base}>Все заказы →</Link>
+            <Link prefetch={false} href={base}>Все заказы →</Link>
           </div>
         )}
         {tab === "orders" && !id && (
@@ -516,6 +518,7 @@ export default async function Cabinet({
             <div className="acrow">
               <div className="viewSwitch">
                 <Link
+                  prefetch={false}
                   aria-current={!list ? "page" : undefined}
                   href={pageUrl(page).replace("&view=list", "")}
                 >
@@ -523,6 +526,7 @@ export default async function Cabinet({
                   Карточки
                 </Link>
                 <Link
+                  prefetch={false}
                   aria-current={list ? "page" : undefined}
                   href={pageUrl(page).replace("&view=list", "") + "&view=list"}
                 >
@@ -596,7 +600,7 @@ export default async function Cabinet({
                   .slice(0, tab === "overview" ? 4 : undefined)
                   .map(({ item }) => (
                     <div key={item.product_id}>
-                      <Photo line={item} />
+                      <Photo line={item} shelf />
                       {item.name}
                     </div>
                   ))}

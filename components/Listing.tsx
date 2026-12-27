@@ -25,7 +25,7 @@ export function cover(id: string, alt = "", kind: "detail" | "mini" = "mini") {
   if (!id) return null;
   const url = "/media/" + id;
   const detail = kind === "detail";
-  const widths = [360, 540, 720];
+  const widths = [324, 360, 480, 540, 640, 720];
   const sources = widths.map(w => url + "?w=" + w + " " + w + "w");
   if (detail) {
     // Match .oilPhoto: one column up to 740px, then 2/5 of the inner grid.
@@ -34,11 +34,11 @@ export function cover(id: string, alt = "", kind: "detail" | "mini" = "mini") {
     return (
       <>
       <link rel="preload" as="image" fetchPriority="high" media="(max-width: 940px)" imageSrcSet={srcSet} imageSizes={sizes} />
-      <link rel="preload" as="image" fetchPriority="high" media="(min-width: 941px)" imageSrcSet={srcSet + ", " + url + " 1200w"} imageSizes={sizes} />
+      <link rel="preload" as="image" fetchPriority="high" media="(min-width: 941px)" imageSrcSet={srcSet + ", " + url + " 960w"} imageSizes={sizes} />
       <picture style={{ display: "contents" }}>
         <source media="(max-width: 940px)" srcSet={srcSet} sizes={sizes} />
         <img width={640} height={640} alt={alt} loading="eager" fetchPriority="high"
-          sizes={sizes} srcSet={srcSet + ", " + url + " 1200w"} src={url + "?w=540"} />
+          sizes={sizes} srcSet={srcSet + ", " + url + " 960w"} src={url + "?w=540"} />
       </picture>
       </>
     );

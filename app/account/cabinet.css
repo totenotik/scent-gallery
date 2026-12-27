@@ -139,7 +139,7 @@ body:has(.cab) {
   width: 46px;
   aspect-ratio: 1;
   display: block;
-  background: center/cover;
+  object-fit: cover;
   border-radius: 10px;
 }
 .cab .stages {

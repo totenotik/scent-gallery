@@ -41,6 +41,7 @@ export function BasesGuide({ faq, children }: { faq?: Faq; children: React.React
         <h2>{guide.heading}</h2>
         <Image
           className="basesDiffuser"
+          fetchPriority="low"
           src="/bases-diffuser.webp"
           width={672}
           height={840}

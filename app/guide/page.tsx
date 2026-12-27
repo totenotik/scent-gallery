@@ -50,6 +50,8 @@ export default async function Guide({ searchParams }: PageProps<"/guide">) {
               <section className="guideHero">
                 <Image
                   src="/bases-diffuser.webp"
+                  loading="eager"
+                  fetchPriority="high"
                   unoptimized
                   width={672}
                   height={840}

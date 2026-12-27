@@ -2,9 +2,7 @@ import { IconHints } from "@/components/IconHints";
 import { Suspense } from "react";
 import Metrika from "@/components/Metrika";
 import type { Metadata } from "next";
-import "@fontsource/manrope/500.css";
-import "@fontsource/manrope/600.css";
-import "@fontsource/manrope/700.css";
+import "./manrope.css";
 import "./globals.css";
 
 export const metadata: Metadata = {
