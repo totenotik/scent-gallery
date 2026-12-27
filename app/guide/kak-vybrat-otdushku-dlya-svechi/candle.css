@@ -1,0 +1,60 @@
+.sg .scentTable :is(th, td):nth-child(2) {
+  width: 38%;
+}
+.sg .scentTable td {
+  vertical-align: middle;
+}
+.sg .scentTile {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+.sg .scentTile img {
+  width: 48px;
+  height: 60px;
+  flex: none;
+  object-fit: cover;
+  border-radius: 9px;
+}
+.sg .scentTile span {
+  min-width: 0;
+}
+.sg .deckArt:has(.candleStages) {
+  aspect-ratio: 3/4;
+  overflow: hidden;
+}
+.sg .candleStages {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+.sg .candleStages img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.sg .candleStages img:first-child {
+  object-position: 4% center;
+}
+.sg .candleStages img:last-child {
+  transform: scale(1.3);
+}
+.sg [data-view="0"] .candleStages img:last-child,
+.sg [data-view="1"] .candleStages img:first-child {
+  display: none;
+}
+@media (max-width: 680px) {
+  .sg .scentTile {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+  .sg .scentTable .scentTile span {
+    overflow-wrap: anywhere;
+  }
+  .sg .lab.deck:has(.candleStages) {
+    grid-template-columns: 30% minmax(0, 1fr);
+  }
+}

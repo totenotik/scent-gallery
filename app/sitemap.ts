@@ -1,3 +1,4 @@
+import { materials } from "./guide/materials";
 import { articlePath } from "./guide/article";
 import type { MetadataRoute } from "next";
 import { seo } from "@/lib/catalog";
@@ -11,6 +12,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const urls = new Set([
     "https://scentory.ru/guide",
     "https://scentory.ru" + articlePath,
+    ...Object.values(materials).map(({path}) => "https://scentory.ru" + path),
     ...pages.map((page) => seo(page).alternates.canonical),
     ...products.filter((p) => p.visible).map((p) => seo(p).alternates.canonical),
   ]);

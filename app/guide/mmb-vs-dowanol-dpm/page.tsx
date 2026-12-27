@@ -1,3 +1,4 @@
+import { GuideFooter } from "../_reading/GuideFooter";
 import { canonicalStorefront } from "@/app/storefront-host";
 import { TestTubes } from "lucide-react";
 import { Factors } from "./Factors";
@@ -157,6 +158,7 @@ export default async function Article({ searchParams }: PageProps<"/guide/mmb-vs
             <Link href="/bases">Перейти к основам и добавкам</Link>
           </p>
         </article>
+        <GuideFooter path={articlePath} />
       </main>
     </PublicStore>
   );

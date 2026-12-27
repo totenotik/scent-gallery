@@ -1,0 +1,91 @@
+.sg .sight {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.sg .sight svg {
+  color: #684481;
+  flex: none;
+}
+.sg .ownCheck .choices {
+  margin: 0 0 16px;
+}
+.sg .ownCheck .sgchart {
+  align-items: center;
+}
+.sg .ownCheck .sgchart label {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+}
+.sg .ownCheck input {
+  width: 148px;
+  min-height: 36px;
+  padding: 6px 10px;
+  font-size: 16px;
+  border-radius: 9px;
+}
+.sg .ownCheck .limitStatus {
+  font-weight: 650;
+  color: #59376e;
+}
+.sg .ownCheck .blendWarning {
+  color: #963e25;
+  font-weight: 650;
+}
+.sg .ownCheck .baseHint {
+  margin-bottom: 0;
+}
+.sg .ownTable td:nth-child(2) {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+@media (max-width: 600px) {
+  .sg .sight {
+    flex-direction: column;
+    align-items: start;
+    gap: 6px;
+  }
+  .sg .sight svg {
+    width: 33px;
+    height: 33px;
+  }
+  .sg .ownCheck .sgchart {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  .sg .ownCheck .sgchart label {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 12px;
+  }
+  .sg .ownCheck .choices {
+    gap: 6px;
+  }
+  .sg .ownCheck .choices button {
+    font-size: 14px;
+    padding: 8px 10px;
+  }
+  .sg .ownTable th:nth-child(2) {
+    width: 24%;
+  }
+}
+.sg .frame:has(.sight) table {
+  table-layout: fixed;
+}
+.sg .frame:has(.sight) th:first-child {
+  width: 37%;
+}
+.sg .frame:has(.sight) th:nth-child(2) {
+  width: auto;
+}
+.sg .frame .sight {
+  overflow-wrap: anywhere;
+}
+.sg .ownCheck input::placeholder {
+  color: #767079;
+  font-weight: 400;
+  opacity: 1;
+}
