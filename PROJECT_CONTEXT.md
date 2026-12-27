@@ -2,11 +2,13 @@
 
 Репозиторий [totenotik/scent-gallery](https://github.com/totenotik/scent-gallery), пакет `my-scent-gallery` версии 0.1.0. Основная ветка на момент сверки — main.
 
-- Next.js 16.4.3 с App Router и React 19.3.0. Витрина / и /candlescience читает единый справочник. Устаревшие демонстрационные карточки не выводятся. Заказы не подключены.
-- `app/layout.tsx` подключает Geist и Geist Mono через next/font/google и общие стили `app/globals.css`. Tailwind CSS 4 подключён через загрузчик Turbopack. В `public/` лежат SVG.
-- `next.config.ts` задаёт standalone для Docker и agentFeedback. Для актуального HTML после правок кабинета отключены cacheComponents и partialPrefetching. Dockerfile собирает проект на Node 20 Alpine и запускает server.js на порту 3000. Compose описывает приложение, PostgreSQL 15, том данных и внешнюю сеть. Код страницы не обращается к БД.
+- Next.js 16.4.3 с App Router и React 19.3.0. Витрина / и /candlescience читает единый справочник. Устаревшие демонстрационные карточки не выводятся. Личный кабинет читает заказы из PostgreSQL после проверки доступа.
+- `app/layout.tsx` подключает локальный вариативный Manrope через `app/manrope.css` и общие стили `app/globals.css`. Tailwind CSS 4 подключён через загрузчик Turbopack. В `public/` лежат SVG.
+- `next.config.ts` задаёт standalone для Docker и agentFeedback. Для актуального HTML после правок кабинета отключены cacheComponents и partialPrefetching. Dockerfile собирает проект на Node 20 Alpine и запускает server.js на порту 3000. Compose описывает приложение, PostgreSQL 15, том данных и внешнюю сеть. Витрина запрашивает правила бонусов и может показать каталог при недоступности БД.
 - TypeScript 5 работает в строгом режиме. Типы маршрутов для LayoutProps генерирует Next.js. ESLint 9 использует конфигурации Next.js для TypeScript и Core Web Vitals.
 - npm фиксирует дерево зависимостей в package-lock.json. Скрипт в `scripts/` проверяет рабочие файлы до запуска и сборки. GitHub Actions в `.github/workflows/` запускает проверки на Node 24.
+
+Правила подготовки контента и замеров с растущим каталогом собраны в [PERFORMANCE.md](PERFORMANCE.md).
 
 ## PostgreSQL в Compose
 
