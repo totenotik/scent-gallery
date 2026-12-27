@@ -1,16 +1,16 @@
 "use client";
 import { packLabel, unitPrice } from "./packLabel";
 import { PackSelect } from "./PackSelect";
-
-
 import { purposes } from "./Bases";
 import { terms } from "@/lib/oil";
-import { CardLayout, TraitFilters } from "./FilterGrid";
-import { useContext, useState, type ReactNode } from "react";
+import { CardLayout, TraitFilters } from "./GridContext";
+import type { Card } from "./cardData";
+import { Droplet } from "lucide-react";
+import { useContext, useState } from "react";
 import { AddPack, Favorite } from "./Basket";
-import { rub, type Weight } from "./OilWeights";
+import { rub } from "./OilWeights";
 
-export function CardPhoto({ id, alt, first }: { id: string; alt: string; first: boolean }) {
+export function CardPhoto({ id, alt, first, secondary }: { id: string; alt: string; first: boolean; secondary?: boolean }) {
   const { list, compact, sidebar } = useContext(CardLayout);
   const url = "/media/" + id + "?w=";
   // The compact photo only takes 32% of a card. In the regular grid the
@@ -23,47 +23,48 @@ export function CardPhoto({ id, alt, first }: { id: string; alt: string; first: 
     (sidebar
       ? "(max-width: 1079px) calc(31.34vw - 116px), (max-width: 1280px) calc(23.5vw - 96px), 205px"
       : "(max-width: 1079px) calc(31.34vw - 34px), (max-width: 1280px) calc(23.5vw - 34px), 267px");
-  return (
-    // eslint-disable-next-line @next/next/no-img-element
+  const srcSet = widths.map(w => url + w + " " + w + "w").join(", ");
+  // Prioritize one row. On phones the third and fourth photos sit below it.
+  const wideOnly = first && secondary && !compact && !list;
+  return <>
+    {wideOnly && <link rel="preload" as="image" media="(min-width: 551px)"
+      imageSrcSet={srcSet} imageSizes={sizes} fetchPriority="high" />}
+    {/* eslint-disable-next-line @next/next/no-img-element */}
     <img width={640} height={640} alt={alt} decoding="async"
       className="w-full max-w-md mx-auto object-cover rounded-xl mb-5"
-      loading={first ? "eager" : "lazy"} fetchPriority={first ? "high" : "low"}
+      loading={first && !wideOnly ? "eager" : "lazy"} fetchPriority={wideOnly ? "auto" : first ? "high" : "low"}
       sizes={first ? sizes : "auto, " + sizes}
-      srcSet={widths.map(w => url + w + " " + w + "w").join(", ")}
+      srcSet={srcSet}
       src={url + widths[0]} />
-  );
+  </>;
 }
 
-type CardProps = {
-  position?: number;
-  material: boolean;
-  path: string;
-  name: string;
-  photo: ReactNode;
-  rows: Weight[];
-  children: ReactNode;
-};
-
-export function CatalogCard({ path, name, photo, rows, material, children, position }: CardProps) {
+export function CatalogCard({item, first = false, secondary, position}: {
+  item: Card; first?: boolean; secondary?: boolean; position?: number;
+}) {
+  const {name, rows, material, product, cover, alt, family, facet, purpose} = item;
+  const path = "/oils/" + product;
   const { list } = useContext(CardLayout);
   const [picked, pick] = useState<string>();
   const current =
     rows.find((v) => v.variant_id === picked) ??
     rows.find((v) => v.stock !== 0) ??
     rows[0];
+  const choice = {id:current.variant_id, product, name, cover, material, price:current.price,
+    mg:current.mg, ml:current.ml, stock:current.stock};
   const href = picked ? path + "?variant=" + current.variant_id : path;
   return (
     <article className="listingCard" {...(position ? {
       itemProp: "itemListElement", itemScope: true, itemType: "https://schema.org/ListItem",
     } : {})}>
       {position && <meta itemProp="position" content={String(position)} />}
-      {!list && <Favorite id={current.variant_id} cover />}
+      {!list && <Favorite id={current.variant_id} choice={choice} cover />}
       <a className="coverLink" href={href} itemProp={position ? "url" : undefined}>
-        <div className="cardPhoto">{photo}</div>
+        <div className="cardPhoto">{cover ? <CardPhoto id={cover} alt={alt} first={first} secondary={secondary} /> : <Droplet aria-hidden />}</div>
         {position ? <h3 itemProp="name">{name}</h3> : <h2>{name}</h2>}
       </a>
 
-      {children}
+      <TraitTabs purpose={purpose} family={family} facet={facet} />
       <div className="cardPacks">
         <div
           className="packOptions" data-material={material || undefined}
@@ -90,9 +91,9 @@ export function CatalogCard({ path, name, photo, rows, material, children, posit
         </div>
         <div className="cardTotal" aria-live="polite" aria-atomic="true">
           <strong>{rub(current.price)}</strong>
-          {list && <Favorite id={current.variant_id} cover />}
+          {list && <Favorite id={current.variant_id} choice={choice} cover />}
           <AddPack
-            id={current.variant_id}
+            choice={choice}
             size={packLabel(current)}
             name={name}
           />
@@ -103,7 +104,7 @@ export function CatalogCard({ path, name, photo, rows, material, children, posit
   );
 }
 
-export { CatalogGrid } from "./FilterGrid";
+
 export function TraitTabs({
   purpose,
   family,

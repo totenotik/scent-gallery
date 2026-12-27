@@ -1,13 +1,7 @@
-import { productPurposes } from "./Bases";
 import { winterId, withSeasons } from "./ScentSeasons";
-import { Droplet } from "lucide-react";
-import { CardPhoto, CatalogCard, TraitTabs } from "./CatalogCards";
-
-
 import { cache } from "react";
 import { connection } from "next/server";
 import { catalog } from "@/lib/store";
-import { type Product, pathOf } from "@/lib/catalog";
 export const listing = cache(async (index: 0 | 1) => {
   await connection();
   const db = catalog();
@@ -45,24 +39,4 @@ export function cover(id: string, alt = "", kind: "detail" | "mini" = "mini") {
   }
   // eslint-disable-next-line @next/next/no-img-element
   return <img className="w-full max-w-md mx-auto object-cover rounded-xl mb-5" width={640} height={640} alt={alt} loading="lazy" decoding="async" src={url + "?w=144"} />;
-}
-export function cards(rows: Product[], prioritize = true, related = false) {
-  return rows.map((p, index) => (
-    <CatalogCard
-      key={p.product_id}
-      position={related ? index + 1 : undefined}
-      material={p.sections.includes("bases-additives")}
-      path={pathOf(p)}
-      name={p.name}
-      photo={p.cover ? <CardPhoto id={p.cover} alt={p.alt || p.name} first={prioritize && index < 4} /> : <Droplet aria-hidden />}
-      rows={p.variants.map(({ variant_id, mg, ml, price, stock }) => ({
-        variant_id,
-        mg, ml,
-        price,
-        stock,
-      }))}
-    >
-      <TraitTabs purpose={productPurposes(p.product_id)} family={p.family || []} facet={p.facet || []} />
-    </CatalogCard>
-  ));
 }

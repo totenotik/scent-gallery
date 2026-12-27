@@ -1,7 +1,4 @@
 import { BookOpen } from "lucide-react";
-import { catalog } from "@/lib/store";
-import { groupedHit } from "./searchHit";
-import { winterId } from "./ScentSeasons";
 import { ShopMenu } from "./ShopMenu";
 import { bases } from "./Bases";
 import { BasketButton } from "./Basket";
@@ -40,6 +37,7 @@ export function photo(id: string | undefined, alt: string, priority = false, kin
       width={2172}
       height={724}
       loading={priority ? "eager" : "lazy"}
+      decoding={priority && kind === "logo" ? "sync" : "async"}
       fetchPriority={priority ? "high" : "auto"}
       alt={alt}
     />
@@ -94,10 +92,6 @@ export function ShopHeader({
   staff?: boolean;
   active?: string;
 }) {
-  const { products, sections } = catalog();
-  const winter = winterId(sections);
-  const visible = products.filter(p => p.visible);
-  const hits = visible.length <= 24 ? visible.map(p => groupedHit(p, winter)) : undefined;
   return (
     <div className="shop stickyNav">
       <header className={staff ? "staffHeader" : undefined}>
@@ -136,7 +130,7 @@ export function ShopHeader({
           <Link prefetch={false} href="/guide" className={active === "guide" ? "current" : undefined}>Гид по ароматам</Link>
         </nav>
         <QuickOrder />
-        <SearchMenu key={q} initial={q} hits={hits} />
+        <SearchMenu key={q} initial={q} />
         <BasketButton quickOrder={<QuickOrder mobile />} />
       </header>
     </div>

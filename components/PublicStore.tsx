@@ -1,6 +1,6 @@
 import { contacts } from "./ProductSchema";
-import {policy} from "@/app/account/_points/data";
-import {termsFor} from "./points";
+import { storePacks } from "./storePacks";
+import type { Product } from "@/lib/catalog";
 import { SupportEmail } from "@/components/SupportEmail";
 import Link from "next/link";
 import { catalog } from "@/lib/store";
@@ -8,55 +8,25 @@ import { Basket } from "./Basket";
 import "./public-store.css";
 
 import { ShopHeader, photo } from "./ShopHeader";
-// Keep the catalog available during database outages. The isolated deploy
-// probe has a three-second deadline. Checkout still requires verified rules.
-async function storefrontPolicy() {
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  try {
-    return await Promise.race([
-      policy(),
-      new Promise<never>((_, reject) => {
-        timer = setTimeout(() => reject(new Error("Policy timeout")), 1200);
-      }),
-    ]);
-  } catch {
-    console.error("Ставки бонусной программы недоступны");
-    return null;
-  } finally {
-    clearTimeout(timer);
-  }
-}
-
 export async function PublicStore({
   children,
+  detail,
   active,
   privatePage = false,
   staff = false,
   q,
 }: {
   children: React.ReactNode;
+  detail?: Product;
   privatePage?: boolean;
   staff?: boolean;
   active?: string;
   q?: string;
 }) {
-  const [data,config] = await Promise.all([catalog(),storefrontPolicy()]);
-  const packs = data.products
-    .filter((p) => p.visible)
-    .flatMap((p) =>
-      p.variants.map((v) => ({
-        id: v.variant_id, ...(config ? termsFor(config.rules,p,v) : {rate:0,old:0}), rule:config?.version ?? "",
-        name: p.name,
-        cover: p.cover,
-        product: p.product_id,
-        material: p.sections.includes("bases-additives") || undefined,
-        price: v.price,
-        mg: v.mg, ml: v.ml,
-        stock: v.stock,
-      })),
-    );
+  const data = catalog();
+  const groups = detail ? await storePacks([detail]) : [];
   return (
-    <Basket packs={packs} mapKey={process.env.CDEK_ENABLED === "true" ? process.env.YANDEX_MAPS_BROWSER_KEY : undefined}>
+    <Basket groups={groups} mapKey={process.env.CDEK_ENABLED === "true" ? process.env.YANDEX_MAPS_BROWSER_KEY : undefined}>
       {!privatePage && !staff && <noscript><div>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="https://mc.yandex.ru/watch/115225822" style={{position:"absolute",left:"-9999px"}} alt="" />

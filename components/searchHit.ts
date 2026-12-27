@@ -18,6 +18,8 @@ export function searchHit(p: Product) {
     path: pathOf(p),
     price: money(pack.price),
     id: pack.variant_id,
+    product: p.product_id, stock: pack.stock, mg: pack.mg, ml: pack.ml,
+    cents: pack.price, material: p.sections.includes("bases-additives"),
     weight: packLabel(pack),
   };
 }

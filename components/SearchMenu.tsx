@@ -1,12 +1,17 @@
 "use client";
 import Link from "next/link";
 import { useRef, useState } from "react";
-import SearchResults, { type Hit } from "./SearchResults";
+import dynamic from "next/dynamic";
 import { ArrowLeft, Search, X } from "lucide-react";
 import { SearchClear } from "./SearchClear";
 import { BasketButton } from "./Basket";
+import "./search-screen.css";
 
-export function SearchMenu({ initial = "", hits }: { initial?: string; hits?: Hit[] }) {
+const SearchResults = dynamic(() => import("./SearchResults"), {
+  ssr: false, loading: () => <p role="status">Загружаем поиск…</p>,
+});
+
+export function SearchMenu({ initial = "" }: { initial?: string }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState(initial);
@@ -82,7 +87,7 @@ export function SearchMenu({ initial = "", hits }: { initial?: string; hits?: Hi
             />
             {query && <SearchClear clear={() => setQuery("")} />}
           </form>
-          {open && <SearchResults hits={hits} query={query.trim()} change={setQuery} />}
+          {open && <SearchResults query={query.trim()} change={setQuery} />}
         </div>
       </dialog>
     </details>

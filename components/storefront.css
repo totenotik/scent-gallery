@@ -888,3 +888,22 @@ body:has(.searchScreen[open]){overflow:hidden}
  .stickyNav .basketTools .quickMobile{display:flex;text-align:center;white-space:normal;line-height:1.1}
  .stickyNav .quickMobile span{max-width:100%}
 }
+
+#catalog-products { scroll-margin-top: 96px; }
+.catalogPaging {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:16px;
+  margin:24px 0;
+}
+.catalogPaging a {
+  display:inline-flex;
+  align-items:center;
+  min-height:44px;
+  padding:0 14px;
+  border:1px solid #E7DCD1;
+  border-radius:12px;
+}
+.catalogPaging a:is(:hover,:focus-visible) { text-decoration:underline; }
+.catalogArea .grid[aria-busy=true] { opacity:.65; }

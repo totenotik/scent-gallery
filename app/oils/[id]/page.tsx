@@ -20,7 +20,7 @@ export default async function Oil(props: PageProps<"/oils/[id]">) {
   await canonicalStorefront(pathOf(p), props.searchParams);
   const { variant } = await props.searchParams;
   return (
-    <PublicStore active="catalog">
+    <PublicStore active="catalog" detail={p}>
       <ProductSchema product={p} />
       <OilCard
         p={p}

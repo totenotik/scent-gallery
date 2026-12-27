@@ -1,15 +1,16 @@
 import { Questions, HomeGuide } from "./Guides";
 import { BrandBanner } from "./BrandBanner";
 import { CatalogName } from "./FilterGrid";
-import { productPurposes } from "./Bases";
+import { catalogPage } from "./catalogPage";
+import { notFound } from "next/navigation";
 import { BreadcrumbSchema, OrganizationSchema, WebsiteSchema, CatalogSchema } from "./ProductSchema";
 import { PublicStore } from "./PublicStore";
 import { Collections } from "./Collections";
 import { photo } from "./ShopHeader";
-import { CatalogGrid } from "./CatalogCards";
+import { CatalogGrid } from "./FilterGrid";
 import { searchProducts } from "./searchHit";
 import Link from "next/link";
-import { listing, cards } from "./Listing";
+import { listing } from "./Listing";
 export type Query = Promise<Record<string, string | string[] | undefined>>;
 export default async function Storefront({
   brand = false,
@@ -24,6 +25,8 @@ export default async function Storefront({
   const params = await query;
   const q = typeof params.q === "string" ? params.q.trim().slice(0, 120) : "";
   const matches = searchProducts(products, q);
+  const {data,productsOnPage} = catalogPage(matches,params);
+  if (data.page > 1 && !data.items.length) notFound();
   const view =
     params.view === "compact" || params.view === "list" ? params.view : "large";
   const filtered = Boolean(
@@ -41,8 +44,8 @@ export default async function Storefront({
     <PublicStore q={q} active={brand || params.category === "oils" ? "oils" : "catalog"}>
       <main className="shop">
         {!brand && !filtered && <><WebsiteSchema /><OrganizationSchema logo={banners.header} /></>}
-        {!filtered && !overview && !params.sort && !params.category && !params.family &&
-          !params.facet && !params.purpose && <CatalogSchema name={page.name} products={matches} />}
+        {!filtered && !overview && !params.quick && !params.sort && !params.category && !params.family &&
+          !params.facet && !params.purpose && <CatalogSchema name={page.name} products={productsOnPage} />}
         {!brand && filtered && !q && <BreadcrumbSchema links={crumbs} />}
         {params.category === "oils" && !params.group && !params.season && (
           <>
@@ -50,6 +53,7 @@ export default async function Storefront({
             <link rel="preload" as="image" href="/collections/all-bg.webp" media="(width > 500px)" fetchPriority="high" />
           </>
         )}
+        {!brand && filtered && !q && <h1 className="sr-only">{allCatalog ? <CatalogName /> : "Каталог"}</h1>}
         {brand && !q && <h1 className="sr-only">{overview ? "Коллекции CandleScience" : page.name}</h1>}
         {(brand || filtered) && (
           <nav className="crumbs" aria-label="Хлебные крошки">
@@ -89,7 +93,7 @@ export default async function Storefront({
         {!!matches.length && (
           <CatalogGrid
             key={JSON.stringify([
-              allCatalog,
+              allCatalog, data.page, params.quick, params.sort,
               view,
               params.collections,
               params.category,
@@ -120,28 +124,9 @@ export default async function Storefront({
               )}
             initial={view}
             params={params}
-            sortRows={matches.map(p=>({
-              name:p.name, skus:p.variants.map(v=>v.sku),
-              prices:p.variants.filter(v=>v.stock!==0).map(v=>v.price),
-            }))}
-            facets={matches.map((p) => ({
-              purpose: productPurposes(p.product_id),
-              category: [p.sections.includes("bases-additives") ? "bases" : "oils"],
-              brand: p.sections.includes("cs") ? ["cs"] : [],
-              family: p.family || [],
-              facet: p.facet || [],
-              group: [...p.sections, ...(p.season ?? [])],
-              note: [
-                ...new Set([
-                  ...(p.top || []),
-                  ...(p.heart || []),
-                  ...(p.base || []),
-                ]),
-              ],
-            }))}
-          >
-            {cards(matches, !brand || filtered || overview)}
-          </CatalogGrid>
+            source={brand ? "brand" : "home"}
+            data={data}
+          />
         )}
       </main>
     </PublicStore>
