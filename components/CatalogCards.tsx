@@ -1,4 +1,5 @@
 "use client";
+import { NearPicture } from "./NearPicture";
 import { packLabel, unitPrice } from "./packLabel";
 import { PackSelect } from "./PackSelect";
 import { purposes } from "./Bases";
@@ -26,16 +27,20 @@ export function CardPhoto({ id, alt, first, secondary }: { id: string; alt: stri
   const srcSet = widths.map(w => url + w + " " + w + "w").join(", ");
   // Prioritize one row. On phones the third and fourth photos sit below it.
   const wideOnly = first && secondary && !compact && !list;
-  return <>
-    {wideOnly && <link rel="preload" as="image" media="(min-width: 551px)"
-      imageSrcSet={srcSet} imageSizes={sizes} fetchPriority="high" />}
-    {/* eslint-disable-next-line @next/next/no-img-element */}
+  const image = (
+    // eslint-disable-next-line @next/next/no-img-element
     <img width={640} height={640} alt={alt} decoding="async"
       className="w-full max-w-md mx-auto object-cover rounded-xl mb-5"
       loading={first && !wideOnly ? "eager" : "lazy"} fetchPriority={wideOnly ? "auto" : first ? "high" : "low"}
       sizes={first ? sizes : "auto, " + sizes}
       srcSet={srcSet}
       src={url + widths[0]} />
+  );
+  if (!first && !secondary) return <NearPicture row>{image}</NearPicture>;
+  return <>
+    {wideOnly && <link rel="preload" as="image" media="(min-width: 551px)"
+      imageSrcSet={srcSet} imageSizes={sizes} fetchPriority="high" />}
+    {image}
   </>;
 }
 

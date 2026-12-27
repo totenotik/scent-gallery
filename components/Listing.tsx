@@ -1,7 +1,7 @@
 import { winterId, withSeasons } from "./ScentSeasons";
 import { cache } from "react";
 import { connection } from "next/server";
-import { catalog } from "@/lib/store";
+import { catalog } from "@/app/storefrontCatalog";
 export const listing = cache(async (index: 0 | 1) => {
   await connection();
   const db = catalog();

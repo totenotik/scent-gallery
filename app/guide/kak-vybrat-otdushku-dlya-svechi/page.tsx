@@ -5,7 +5,7 @@ import { Cover } from "../_reading/Cover";
 import { Reading, Questions, articleMetadata } from "../_reading/Reading";
 import { Panels } from "../_reading/Panels";
 
-import { catalog } from "@/lib/store";
+import { catalog } from "@/app/storefrontCatalog";
 import { pathOf } from "@/lib/catalog";
 import "./candle.css";
 

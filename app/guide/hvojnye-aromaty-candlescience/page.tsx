@@ -1,5 +1,5 @@
 import { NoteIcons } from "../_reading/NoteIcons";
-import { catalog } from "@/lib/store";
+import { catalog } from "@/app/storefrontCatalog";
 import "./pine.css";
 import Link from "next/link";
 import Image from "next/image";

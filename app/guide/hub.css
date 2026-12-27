@@ -14,8 +14,7 @@
   align-items: center;
   margin: 20px 0;
 }
-.guideTabs button,
-.guideHub a.guideRead {
+.guideTabs button {
   padding: 9px 14px;
   border: 1px solid var(--sand);
   border-radius: 11px;
@@ -165,8 +164,7 @@
     scroll-snap-align: start;
   }
   .guideTabs button,
-  .guideHero .guideActions a,
-  .guideHub a.guideRead {
+  .guideHero .guideActions a {
     font-size: 13px;
     padding: 7px;
   }
@@ -327,4 +325,17 @@
 .guideArticle .testNotes h3 {
   margin: 0;
   color: #604077;
+}
+
+.guideHub a.guideRead {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 11px;
+  min-height: 32px;
+  border-radius: 9px;
+  font-size: 13px;
+  line-height: 1.4;
+}
+@media (pointer: coarse) {
+  .guideHub a.guideRead { min-height: 36px; }
 }

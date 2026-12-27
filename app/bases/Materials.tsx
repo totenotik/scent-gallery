@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { catalog } from "@/lib/store";
+import { catalog } from "@/app/storefrontCatalog";
 import { pathOf } from "@/lib/catalog";
 
 const ids = {

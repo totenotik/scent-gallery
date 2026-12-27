@@ -1,6 +1,6 @@
 import { owner } from "@/app/access";
 import { customer } from "@/lib/orders";
-import { catalog } from "@/lib/store";
+import { catalog } from "@/app/storefrontCatalog";
 
 const headers = {
   "Cache-Control": "private, no-store",

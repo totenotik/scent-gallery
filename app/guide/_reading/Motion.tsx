@@ -1,49 +1,44 @@
 "use client";
-import { useHydrated } from "./hydrated";
 import { useEffect, useRef, type ReactNode } from "react";
-import { RotateCcw } from "lucide-react";
 
-function replay(node: HTMLDivElement) {
-  node.classList.remove("run");
-  void node.offsetWidth;
-  node.classList.add("run");
-}
 export function Motion({ children }: { children: ReactNode }) {
-  const interactive = useHydrated();
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = ref.current;
-    if (!el) return;
-    if (!("IntersectionObserver" in window)) {
-      replay(el);
-      return;
-    }
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries.some((entry) => entry.isIntersecting)) {
-          observer.disconnect();
-          replay(el);
-        }
-      },
-      { threshold: 0.18 },
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
+    const image = el?.querySelector("img");
+    if (!el || !image || !window.IntersectionObserver) return;
+
+    // Closed details have no layout box. Observe their visible headings so
+    // the small preview is decoded before the reader opens the article.
+    const details = el.closest("details");
+    const summary = details?.querySelector("summary");
+    const warm = new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting)) {
+        image.loading = "eager";
+        warm.disconnect();
+      }
+    }, { rootMargin: "320px 0px" });
+    if (summary) warm.observe(summary);
+
+    let disposed = false;
+    const visible = new IntersectionObserver(entries => {
+      if (!entries.some(entry => entry.isIntersecting)) return;
+      visible.disconnect();
+      image.decode().then(() => {
+        if (!disposed && (!details || details.open)) el.classList.add("run");
+      }).catch(() => {});
+    }, { threshold: 0.18 });
+    visible.observe(el);
+    const stop = () => {
+      if (!details?.open) el.classList.remove("run");
+    };
+    details?.addEventListener("toggle", stop);
+    return () => {
+      disposed = true;
+      details?.removeEventListener("toggle", stop);
+      warm.disconnect();
+      visible.disconnect();
+    };
   }, []);
-  return (
-    <div className="motion" ref={ref}>
-      {children}
-      <button
-        disabled={!interactive}
-        className="play"
-        type="button"
-        aria-label="Повторить анимацию обложки"
-        onClick={() => {
-          if (ref.current) replay(ref.current);
-        }}
-      >
-        <RotateCcw aria-hidden="true" />
-      </button>
-    </div>
-  );
+  return <div ref={ref} className="motion">{children}</div>;
 }

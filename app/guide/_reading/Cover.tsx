@@ -2,6 +2,14 @@ import Image from "next/image";
 import type { Material } from "../materials";
 import { Motion } from "./Motion";
 import "./motion.css";
+import preview1 from "./previews/1.avif";
+import preview2 from "./previews/2.avif";
+import preview3 from "./previews/3.avif";
+import preview4 from "./previews/4.avif";
+import preview5 from "./previews/5.avif";
+import preview6 from "./previews/6.avif";
+
+const previews = [preview1, preview2, preview3, preview4, preview5, preview6];
 const layers = {
   1: (
     <svg
@@ -408,17 +416,23 @@ export function Cover({
   item: Material;
   priority?: boolean;
 }) {
+  const preview = previews[item.id - 1];
   return (
     <Motion>
-      <Image
-        unoptimized
-        src={item.cover}
-        alt={item.coverAlt}
-        width={636}
-        height={795}
-        loading={priority ? "eager" : "lazy"}
-        fetchPriority={priority ? "high" : "low"}
-      />
+      <picture>
+        {!priority && preview && <source style={{ display: "none" }} type="image/avif" srcSet={preview.src} />}
+        <Image
+          unoptimized
+          src={item.cover}
+          placeholder={priority || !preview?.blurDataURL ? "empty" : "blur"}
+          blurDataURL={priority ? undefined : preview?.blurDataURL}
+          alt={item.coverAlt}
+          width={636}
+          height={795}
+          loading={priority ? "eager" : "lazy"}
+          fetchPriority={priority ? "high" : "low"}
+        />
+      </picture>
       {layers[item.id]}
     </Motion>
   );

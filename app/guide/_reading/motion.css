@@ -27,29 +27,6 @@
 :is(.guideTeaser, .guideArticle) .motion > svg * {
   opacity: 0;
 }
-:is(.guideTeaser, .guideArticle) .motion .play {
-  display: grid;
-  place-items: center;
-  aspect-ratio: 1;
-  position: absolute;
-  bottom: 10px;
-  right: 10px;
-  border: 0;
-  width: 38px;
-  min-height: 38px;
-  padding: 0;
-  border-radius: 50%;
-  background: #fffc;
-  color: #442955;
-  box-shadow: 0 1px 5px #31241c26;
-}
-:is(.guideTeaser, .guideArticle) .play:hover {
-  background: #fff;
-}
-:is(.guideTeaser, .guideArticle) .play svg {
-  width: 20px;
-  height: 20px;
-}
 @keyframes sgLine {
   0% {
     stroke-dashoffset: 1;
@@ -129,12 +106,6 @@
     transition: width 0.32s ease;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  :is(.guideTeaser, .guideArticle) .motion .play {
-    display: none;
-  }
-}
-
 .guideTeaser {
   display: grid;
   gap: 18px;
@@ -164,8 +135,4 @@
     width: min(74%, 222px);
     justify-self: center;
   }
-}
-
-:is(.guideTeaser, .guideArticle) .motion .play:disabled {
-  display: none;
 }

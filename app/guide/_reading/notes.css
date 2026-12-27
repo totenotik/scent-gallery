@@ -5,12 +5,14 @@
   margin-bottom: 7px;
 }
 .sg .guideNoteIcons i {
+  position: relative;
+  transform-origin: center 70%;
   display: block;
   width: 36px;
   max-width: 30%;
   aspect-ratio: 1;
   border-radius: 50%;
-  background: url("/collections/atlas.webp") no-repeat 0 0 / 1500% 1200%;
+  background: url("/images/guide/notes.webp") no-repeat 0 0 / 500% 300%;
   box-shadow: inset 0 0 0 1px #34231a12;
 }
 .sg .frame.pineNotes table {
@@ -52,5 +54,33 @@
   }
   .sg .frame.pineNotes th:first-child {
     width: 24%;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sg .guideNoteIcons i {
+    transition: transform 190ms ease-out, box-shadow 190ms ease-out;
+  }
+}
+@media (hover: hover) and (pointer: fine) {
+  .sg .guideNoteIcons i:hover {
+    z-index: 1;
+    transform: scale(1.42);
+    box-shadow: 0 0 0 1.5px white, 0 3px 8px #34231a35;
+  }
+}
+@keyframes notePeek {
+  0%, 100% { transform: none; }
+  20%, 76% {
+    transform: scale(1.42);
+    box-shadow: 0 0 0 1.5px white, 0 3px 8px #34231a35;
+  }
+}
+.sg .guideNoteIcons i.peek {
+  z-index: 1;
+  animation: notePeek 850ms ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .sg .guideNoteIcons i.peek {
+    animation-timing-function: step-end;
   }
 }

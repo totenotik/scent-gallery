@@ -1,4 +1,4 @@
-import { read } from "@/lib/store";
+import { catalog } from "@/app/storefrontCatalog";
 import { groupedHit, searchHit, searchProducts } from "@/components/searchHit";
 import { winterId, withSeasons } from "@/components/ScentSeasons";
 
@@ -6,7 +6,7 @@ export function GET(req: Request) {
   const params = new URL(req.url).searchParams;
   const q = params.get("q")?.trim().slice(0, 120) || "";
   const full = params.get("full") === "1";
-  const { products, sections } = read();
+  const { products, sections } = catalog();
   const matches =
     q || full
       ? searchProducts(

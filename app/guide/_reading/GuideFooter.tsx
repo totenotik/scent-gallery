@@ -1,3 +1,4 @@
+import { NearPicture } from "@/components/NearPicture";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight } from "lucide-react";
@@ -71,14 +72,16 @@ export function GuideFooter({ path }: { path: string }) {
           {choices.map(({ path, category, h1, cover }) => (
             <Link key={path} href={path} prefetch={false} className="storyCard">
               <span className="storyCrop">
-                <Image
-                  src={cover}
-                  alt=""
-                  width={320}
-                  height={200}
-                  sizes="(max-width: 600px) 78vw, 290px"
-                  loading="lazy"
-                />
+                <NearPicture>
+                  <Image
+                    src={cover}
+                    alt=""
+                    width={320}
+                    height={200}
+                    sizes="(max-width: 600px) 78vw, 290px"
+                    loading="lazy"
+                  />
+                </NearPicture>
               </span>
               <small>{category}</small>
               <h3>{h1}</h3>
