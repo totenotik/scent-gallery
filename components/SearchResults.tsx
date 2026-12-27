@@ -3,10 +3,10 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import { Droplet } from "lucide-react";
 import { Favorite, SearchBasket } from "./Basket";
-import type { groupedHit } from "./searchHit";
-import "./search-screen.css";
+import type { searchHit } from "./searchHit";
 
-export type Hit = ReturnType<typeof groupedHit>;
+
+export type Hit = ReturnType<typeof searchHit>;
 const groups = [
   ["all", "Все товары", "all-480"],
   ["oils", "Ароматические масла", "category-oils"],
@@ -19,42 +19,44 @@ const groups = [
   ["autumn", "Осенние", "autumn-mini"],
 ];
 export default function SearchResults({
-  hits,
   query,
   change,
 }: {
-  hits?: Hit[];
   query: string;
   change: (q: string) => void;
 }) {
+  const [attempt, retry] = useState(0);
   const [group, select] = useState("all");
   const [result, show] = useState<{
-    query: string;
-    items: Hit[];
-    failed?: boolean;
+    key:string; items:Hit[]; total:number; failed?:boolean; offset:number;
   }>();
+  const key = new URLSearchParams({q:query,group}).toString();
+  const [next, setNext] = useState({key,offset:0});
+  if (next.key !== key) setNext({key,offset:0});
+  const offset = next.key === key ? next.offset : 0;
   useEffect(() => {
-    if (!query && hits) return;
     const ctrl = new AbortController();
-    fetch("/api/search?full=1&q=" + encodeURIComponent(query), {
-      signal: ctrl.signal,
-    })
-      .then((r) => {
-        if (!r.ok) throw Error();
-        return r.json();
-      })
-      .then((items) => {
-        if (!ctrl.signal.aborted) show({ query, items });
-      })
-      .catch(() => {
-        if (!ctrl.signal.aborted) show({ query, items: [], failed: true });
-      });
-    return () => ctrl.abort();
-  }, [query, hits]);
-  const data = !query && hits ? {query,items:hits,failed:false} : result?.query === query ? result : null;
-  const items =
-    data?.items.filter((x) => group === "all" || (group === "oils" ? !x.groups.includes("bases-additives") : x.groups.includes(group))) ||
-    [];
+    const timer = window.setTimeout(async () => {
+      try {
+        const res = await fetch("/api/search?full=1&offset="+offset+"&"+key,{signal:ctrl.signal});
+        if (!res.ok) throw Error();
+        const batch:{items:Hit[];total:number} = await res.json();
+        if (ctrl.signal.aborted) return;
+        show(prev => {
+          const rows = offset && prev?.key===key ? prev.items.slice(0,offset) : [];
+          const items = [...new Map([...rows,...batch.items].map(x=>[x.id,x])).values()];
+          return {key,items,total:batch.total,offset};
+        });
+      } catch {
+        if (!ctrl.signal.aborted) show(prev => offset && prev?.key === key
+          ? {...prev,failed:true}
+          : {key,items:[],total:0,failed:true,offset});
+      }
+    }, query && !offset ? 100 : 0);
+    return () => { ctrl.abort(); window.clearTimeout(timer); };
+  },[key,offset,query,attempt]);
+  const data = result?.key===key ? result : null;
+  const items = data?.items ?? [];
   return (
     <>
       <div className="examples">
@@ -98,14 +100,12 @@ export default function SearchResults({
             ? "Ищем…"
             : data.failed
               ? "Ошибка загрузки"
-              : "Найдено " + items.length}
+              : "Найдено " + data.total}
         </span>
       </div>
-      {data && !items.length && (
+      {data && !data.failed && !items.length && (
         <p>
-          {data.failed
-            ? "Не удалось загрузить товары. "
-            : "Ничего не найдено. "}
+          Ничего не найдено.{" "}
           <button
             className="clearFind"
             onClick={() => {
@@ -149,17 +149,31 @@ export default function SearchResults({
               )}
               <span>{x.name}</span>
             </a>
-            <Favorite id={x.id} cover />
+            <Favorite id={x.id} choice={{...x,price:x.cents,cover:x.cover ?? ""}} cover />
             <div>
               <span>
                 {x.price}
                 <small>{x.weight}</small>
               </span>
-              <SearchBasket id={x.id} label={x.name + " " + x.weight} />
+              <SearchBasket choice={{...x,price:x.cents,cover:x.cover ?? ""}} label={x.name + " " + x.weight} />
             </div>
           </article>
         ))}
       </div>
+      {data?.failed && (
+        <p role="alert">Не удалось загрузить товары.{" "}
+          <button type="button" className="clearFind" onClick={() => {
+            show({...data,failed:false});
+            retry(n => n+1);
+          }}>Повторить</button>
+        </p>
+      )}
+      {data && !data.failed && items.length < data.total && (
+        <button type="button" className="clearFind" disabled={data.offset !== offset}
+          onClick={()=>setNext({key,offset:items.length})}>
+          {data.offset !== offset ? "Загрузка…" : "Показать ещё"}
+        </button>
+      )}
     </>
   );
 }

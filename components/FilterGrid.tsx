@@ -1,43 +1,24 @@
 "use client";
-import { useEffect, useRef, useMemo, Children, createContext, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ChevronDown, Check, Search, Grid2X2, Grid3X3, List, SlidersHorizontal, X } from "lucide-react";
 import { terms, normalize, keys } from "@/lib/oil";
-import { traitHighlights, traitSearch } from "./traitSearch";
-import { exactRows } from "./exactSearch";
+import { traitHighlights } from "./traitSearch";
+import { CatalogCard } from "./CatalogCards";
+import { CardLayout, TraitFilters } from "./GridContext";
+import type { PageData } from "./catalogPage";
+import { catalogQuery, category, fields, names, pageSize, parse, titles,
+  type Field, type Row, type Source } from "./catalogParams";
 import { SearchClear } from "./SearchClear";
-import { similarQuery } from "./similar";
 import { searchForms } from "./layoutSearch";
 import atlas from "./atlas.json";
 import { purposes } from "./Bases";
 import { tags } from "./CollectionLabels";
-export const CardLayout = createContext({ list: false, compact: false, sidebar: false });
-type Trait = "family" | "facet" | "purpose";
-export const TraitFilters = createContext<{
-  selected: Record<Trait, string[]>;
-  highlighted: (label: string) => boolean;
-  flip: (field: Trait, id: string) => void;
-} | null>(null);
-const titles = {
-  category: "Категории",
-  purpose: "Назначение",
-  group: "Подборки",
-  brand: "Бренды",
-  family: "Семейства",
-  facet: "Оттенки",
-  note: "Ноты",
-};
-type Field = keyof typeof titles;
-type Row = Record<Field, string[]>;
-const fields = keys(titles);
-const brands: Record<string, string> = { cs: "CandleScience" };
-const category: Record<string,string> = { oils: "Ароматические масла", bases: "Основы и добавки" };
 export function CatalogName() {
   const params = useSearchParams();
   const ids = params.getAll("category");
   return ids.length === 1 && Object.hasOwn(category, ids[0]) ? category[ids[0]] : "Все товары";
 }
-const names = { ...terms, category, purpose: purposes, group: tags, brand: brands };
 const thumbnails = new Map([
   [tags.new, "new"],
   [tags.hit, "popular"],
@@ -77,39 +58,28 @@ const modes = [
   ["compact", "Компактные карточки", Grid3X3],
   ["list", "Список", List],
 ] as const;
-function parse(params: Record<string, string | string[] | undefined>) {
-  return Object.fromEntries(
-    fields.map((k) => [
-      k,
-      [...new Set([params[k] ?? [], k === "group" ? params.season ?? [] : []].flat().filter(Boolean))],
-    ]),
-  ) as Row;
-}
 export function CatalogGrid({
   belowGrid,
   afterCatalog,
-  children,
+  data,
+  source,
   initial,
   params,
-  facets,
-  sortRows,
   brandLogo,
   collectionTiles,
   brandBanner,
-  materials = false,
 }: {
   belowGrid?: ReactNode;
   afterCatalog?: ReactNode;
-  children: ReactNode;
+  data: PageData;
+  source: Source;
   initial: string;
   params: Record<string, string | string[] | undefined>;
-  facets: Row[];
-  materials?: boolean;
   brandLogo?: ReactNode;
   brandBanner?: ReactNode;
   collectionTiles?: ReactNode;
-  sortRows: {name:string;prices:number[];skus:string[];keywords?:string}[];
 }) {
+  const materials = source === "bases";
   const router = useRouter();
   const purposeMenu = useRef<HTMLDetailsElement>(null);
   useEffect(() => {
@@ -131,28 +101,73 @@ export function CatalogGrid({
   const [open, toggle] = useState(false);
   const [sidebar, showSidebar] = useState(true);
   const [search, find] = useState<Partial<Record<Field, string>>>({});
-  const [quick, typeQuick] = useState("");
-  const index = useMemo(() => sortRows.map((row,i) => normalize([
-    row.name, row.keywords, ...row.skus,
-    ...fields.flatMap(k => facets[i][k].map(id=>names[k][id])),
-  ].join(" "))), [sortRows,facets]);
-  const traits = traitSearch(quick);
-  const highlighted = traitHighlights(quick, typeof params.q === "string" ? params.q : "");
-  const words = traits ? [] : normalize(quick).split(" ").filter(Boolean).map(searchForms);
-  const direct = words.length ? exactRows(sortRows, quick, row => row.skus) : undefined;
-  const preferred = new Set(direct);
-  const exact = direct ? new Set(facets.filter((_, i) => preferred.has(sortRows[i]))) : words.length ? new Set(facets.filter((_,i) =>
-    words.every(forms => forms.some(word=>index[i].includes(word)))
-  )) : null;
-  const near = similarQuery(quick);
-  const hits = traits
-    ? new Set(facets.filter(row => traits.matches(row.family, row.facet, row.purpose)))
-    : exact?.size === 0 ? new Set(facets.filter((_,i) => near(index[i]))) : exact;
+  const [quick, typeQuick] = useState(typeof params.quick === "string" ? params.quick.slice(0,120) : "");
+  const [sort, setSort] = useState(typeof params.sort === "string" ? params.sort : "");
+  const [page, setPage] = useState(data.page);
+  const [result, receive] = useState(data);
+  const [pending, wait] = useState(false);
+  const [failed, fail] = useState(false);
+  const request = useRef<AbortController | null>(null);
+  const timer = useRef<number | undefined>(undefined);
+  useEffect(() => () => {
+    request.current?.abort();
+    window.clearTimeout(timer.current);
+  }, []);
+  const q = typeof params.q === "string" ? params.q : "";
+  const highlighted = traitHighlights(quick, q);
+
+  function load(filters:Row, order:string, text:string, delay=0) {
+    request.current?.abort();
+    window.clearTimeout(timer.current);
+    const ctrl = new AbortController();
+    request.current = ctrl;
+    setPage(1);
+    wait(true);
+    fail(false);
+    timer.current = window.setTimeout(async () => {
+      try {
+        const query = catalogQuery(source, filters, order, text, q);
+        const res = await fetch("/api/catalog?" + query, {signal:ctrl.signal});
+        if (!res.ok) throw Error();
+        const rows:PageData = await res.json();
+        if (!ctrl.signal.aborted) receive(rows);
+      } catch {
+        if (!ctrl.signal.aborted) fail(true);
+      } finally {
+        if (!ctrl.signal.aborted) wait(false);
+      }
+    }, delay);
+  }
+  function pageLink(n:number) {
+    const query = catalogQuery(source, selected, sort, quick, q);
+    const url = new URLSearchParams(query);
+    url.delete("source");
+    if (params.catalog === "1") url.set("catalog","1");
+    if (params.collections === "1") url.set("collections","1");
+    if (mode !== "large") url.set("view",mode);
+    if (n > 1) url.set("page", String(n));
+    const path = materials ? "/bases" : source === "brand" ? "/candlescience" : "/";
+    return path + (url.size ? "?" + url : "") + "#catalog-products";
+  }
+  function searchFor(text:string) {
+    typeQuick(text);
+    const url = new URL(location.href);
+    url.searchParams.delete("page");
+    if (text) url.searchParams.set("quick",text);
+    else url.searchParams.delete("quick");
+    window.history.replaceState(null,"",url);
+    load(selected,sort,text,text ? 130 : 0);
+  }
   const active = fields.filter(k => !materials || k !== "purpose").flatMap((k) => selected[k].map((id) => ({ k, id })));
-  function change(next: Row, view = mode) {
+  function change(next: Row, view = mode, text = quick) {
     set(next);
     setMode(view);
     const url = new URL(location.href);
+    if (next !== selected) {
+      url.searchParams.delete("page");
+      if (!text) url.searchParams.delete("quick");
+      load(next,sort,text);
+    }
     url.searchParams.delete("season");
     for (const k of fields) {
       url.searchParams.delete(k);
@@ -175,6 +190,7 @@ export function CatalogGrid({
     toggle(false);
     if (params.catalog === "1" && !params.q && location.pathname === "/") {
       window.history.replaceState(null, "", url);
+      load(parse({}),sort,"");
     } else {
       router.push(url.pathname + url.search);
     }
@@ -186,45 +202,20 @@ export function CatalogGrid({
       [k]: ids.includes(id) ? ids.filter((x) => x !== id) : [...ids, id],
     });
   }
-  const match = (row: Row, skip?: Field) =>
-    (!hits || hits.has(row)) && fields.every(
-      (k) =>
-        k === skip ||
-        !selected[k].length ||
-        selected[k].some((id) => row[k].includes(id)),
-    );
-  const [sort, setSort] = useState(typeof params.sort === "string" ? params.sort : "");
-  const visible = Children.toArray(children)
-    .map((child,i)=>({child,row:sortRows[i],facet:facets[i]}))
-    .filter(({facet})=>match(facet))
-    .sort(({row:a,facet:fa},{row:b,facet:fb})=>{
-      if (sort === "family" || sort === "facet" || sort === "purpose") {
-        const first = names[sort][fa[sort][0]], second = names[sort][fb[sort][0]];
-        if (!first || !second) return Number(!!second) - Number(!!first);
-        return first.localeCompare(second, "ru") || a.name.localeCompare(b.name, "ru");
-      }
-      if(sort==="az")return a.name.localeCompare(b.name,"ru");
-      if (sort === "cheap" || sort === "expensive") {
-        const first = Math.min(...a.prices), second = Math.min(...b.prices);
-        if (first === Infinity || second === Infinity) return Number(first === Infinity)-Number(second === Infinity);
-        return sort === "cheap" ? first-second : second-first;
-      }
-      return 0;
-    }).map(({child})=>child);
   const banners = selected.group.filter(id => Object.hasOwn(tags, id));
   if (!banners.length && selected.category.length === 1 && selected.category[0] === "oils") banners.push("all");
   const purposeOptions = materials && (
         <div className="purposeBar" role="group" aria-label="Назначение материалов">
           <button type="button" aria-pressed={!selected.purpose.length}
             onClick={()=>change({...selected,purpose:[]})}><Check aria-hidden size={15}/>Все</button>
-          {keys(purposes).filter(id=>facets.some(f=>f.purpose.includes(id))).map(id=>(
+          {keys(purposes).filter(id=>result.counts.purpose.some(([key])=>key===id)).map(id=>(
             <button type="button" key={id} aria-pressed={selected.purpose.includes(id)}
               onClick={()=>flip("purpose",id)}><Check aria-hidden size={15}/>{purposes[id]}</button>
           ))}
         </div>
   );
   const reset = () => {
-    change(parse({}));
+    change(parse({}),mode,"");
     find({});
     typeQuick("");
   };
@@ -242,13 +233,13 @@ export function CatalogGrid({
           ))}
         </section>
       ) : collectionTiles || brandBanner}
-      <div className="filterBar">
+      <div className="filterBar" id="catalog-products">
         <div className="quickFind">
           <Search size={18} aria-hidden />
           <input type="search" aria-label="Быстрый поиск в каталоге"
             placeholder={materials ? "Название, CAS или артикул" : "Название, нота или оттенок"} autoComplete="off" maxLength={120}
-            value={quick} onChange={event=>typeQuick(event.target.value)} />
-          {quick && <SearchClear clear={() => typeQuick("")} />}
+            value={quick} onChange={event=>searchFor(event.target.value)} />
+          {quick && <SearchClear clear={() => searchFor("")} />}
         </div>
         {!materials && <>
         <button
@@ -268,11 +259,13 @@ export function CatalogGrid({
           Фильтры
         </button>
         </>}
-        <span aria-live="polite">Найдено {visible.length}</span>
+        <span aria-live="polite">{pending ? "Поиск…" : "Найдено " + result.total}</span>
         <select aria-label="Сортировка" value={sort} onChange={event=>{
           const value=event.target.value;
           setSort(value);
+          load(selected,value,quick);
           const url=new URL(location.href);
+          url.searchParams.delete("page");
           if(value)url.searchParams.set("sort",value);
           else url.searchParams.delete("sort");
           window.history.replaceState(null,"",url);
@@ -339,12 +332,7 @@ export function CatalogGrid({
           data-open={open}
         >
           {fields.map((k) => {
-            const counts = new Map<string, number>();
-            for (const row of facets) {
-              const include = Number(match(row, k));
-              for (const id of new Set(row[k]))
-                counts.set(id, (counts.get(id) || 0) + include);
-            }
+            const counts = new Map(result.counts[k]);
             if (k === "purpose" && !selected.category.includes("bases")) return null;
             if (k === "category" && counts.size < 2 && !params.q) return null;
             const ids =
@@ -377,7 +365,7 @@ export function CatalogGrid({
                         onChange={showAll} />
                       <Grid2X2 className="categoryIcon" aria-hidden strokeWidth={1.65} />
                       Все товары
-                      <small>{params.q ? "" : facets.length}</small>
+                      <small>{params.q ? "" : result.all}</small>
                     </label>
                   )}
                   {options.slice(0, expanded[k] ? undefined : 8).map((id) => {
@@ -416,13 +404,17 @@ export function CatalogGrid({
             );
           })}
           <button className="filterTrigger" onClick={() => toggle(false)}>
-            Показать товары ({visible.length})
+            Показать товары ({result.total})
           </button>
         </section>}
-        <div className="grid">
-          {visible.length ? (
+        <div className="grid" aria-busy={pending} inert={pending}>
+          {failed ? <div className="noResults" role="alert">Не удалось загрузить товары.{" "}
+            <button onClick={()=>load(selected,sort,quick)}>Повторить</button>
+          </div> : result.items.length ? (
             <CardLayout.Provider value={{list: mode === "list", compact: mode === "compact", sidebar: !materials && sidebar}}>
-              <TraitFilters.Provider value={mode !== "large" ? {selected, flip, highlighted} : null}>{visible}</TraitFilters.Provider>
+              <TraitFilters.Provider value={mode !== "large" ? {selected, flip, highlighted} : null}>
+                {result.items.map((item,i)=><CatalogCard key={item.product} item={item} first={i < 4 && (materials || source === "home" || !brandBanner)} />)}
+              </TraitFilters.Provider>
             </CardLayout.Provider>
           ) : (
             <div className="noResults">
@@ -432,6 +424,13 @@ export function CatalogGrid({
           )}
         </div>
       </div>
+      {!failed && !pending && result.total > pageSize && (
+        <nav className="catalogPaging" aria-label="Страницы каталога">
+          {page > 1 && <a rel="prev" href={pageLink(page-1)}>← Назад</a>}
+          <span aria-current="page">{page} / {Math.ceil(result.total/pageSize)}</span>
+          {page*pageSize < result.total && <a rel="next" href={pageLink(page+1)}>Далее →</a>}
+        </nav>
+      )}
     </div>
     {belowGrid}
     {mode === "large" && !active.length && !quick.trim() && afterCatalog}

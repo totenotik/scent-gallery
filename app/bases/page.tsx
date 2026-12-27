@@ -7,30 +7,34 @@ import { connection } from "next/server";
 import Link from "next/link";
 import { catalog } from "@/lib/store";
 import { CatalogGrid } from "@/components/FilterGrid";
-import { bases, basesSection, productPurposes } from "@/components/Bases";
-import { cards } from "@/components/Listing";
+import { bases, basesSection } from "@/components/Bases";
+import { catalogPage } from "@/components/catalogPage";
+import { notFound } from "next/navigation";
 import { PublicStore } from "@/components/PublicStore";
 
-import { seo } from "@/lib/catalog";
+import { catalogSeo } from "@/components/catalogSeo";
 import { photo } from "@/components/ShopHeader";
 
-export async function generateMetadata() {
+export async function generateMetadata({ searchParams }: PageProps<"/bases">) {
   await connection();
-  return seo(basesContent(catalog().pages[2]));
+  return catalogSeo(basesContent(catalog().pages[2]),await searchParams);
 }
 
 export default async function BasesPage({ searchParams }: PageProps<"/bases">) {
   await canonicalStorefront("/bases", searchParams);
-  const {view, sort, purpose} = await searchParams;
+  const {view, sort, purpose, page: number, quick} = await searchParams;
+  const params = {sort,purpose,page:number,quick};
   await connection();
   const data = catalog();
   const page = basesContent(data.pages[2]);
   const section = basesSection(data.sections);
   const items = data.products.filter(p => p.visible && section && p.sections.includes(section.id));
+  const {data:result,productsOnPage} = catalogPage(items,params,true);
+  if (result.page > 1 && !result.items.length) notFound();
   return (
     <PublicStore active={bases.id}>
       <main className="shop">
-        {!sort && !purpose && <CatalogSchema products={items} name={page.name} />}
+        {!sort && !purpose && !quick && <CatalogSchema products={productsOnPage} name={page.name} />}
         <BreadcrumbSchema links={[["Главная", "/"], [page.name, bases.path]]} />
         <nav className="crumbs" aria-label="Хлебные крошки">
           <Link href="/">Главная</Link>
@@ -43,17 +47,10 @@ export default async function BasesPage({ searchParams }: PageProps<"/bases">) {
           </div>
           {items.length ? (
             <CatalogGrid
-              materials
+              source="bases" data={result} key={JSON.stringify(params)}
               initial={view === "compact" || view === "list" ? view : "large"}
-              params={{sort, purpose}}
-              facets={items.map(p => ({
-                purpose:productPurposes(p.product_id), category:[], group:[], brand:[], family:[], facet:[], note:[],
-              }))}
-              sortRows={items.map(p => ({
-                name:p.name, keywords:p.keywords, skus:p.variants.map(v=>v.sku),
-                prices:p.variants.filter(v=>v.stock!==0).map(v=>v.price),
-              }))}
-            >{cards(items)}</CatalogGrid>
+              params={params}
+            />
           ) : (
             <section>
               <h2>Какие материалы выбрать</h2>

@@ -1,6 +1,7 @@
 "use client";
+import { useSelection, type Choice, type Pack } from "./useSelection";
+import type { PackGroup } from "./storePacks";
 import { RewardHint, explanation } from "./RewardHint";
-import Channels from "./Channels";
 import { packLabel } from "./packLabel";
 import { PackSelect } from "./PackSelect";
 import {AccountLink} from "./AccountLink";
@@ -16,6 +17,8 @@ import { ChevronDown, Heart, Share2, Plus, Minus, X, Trash2 } from "lucide-react
 import Image from "next/image";
 import Link from "next/link";
 import dynamic from "next/dynamic";
+// Only used after checkout. The checkout chunk also includes this module.
+const Channels = dynamic(() => import("./Channels"), { ssr: false });
 const Checkout = dynamic(() => import("./Checkout").then(module => module.Checkout), {
   ssr: false,
   loading: () => <p role="status">Загружаем форму…</p>
@@ -63,18 +66,9 @@ function ScentoryBasket({ size = 24 }: { size?: number }) {
     </svg>
   );
 }
-type Pack = {
-  rate:number; old:number; rule:string;
-  id: string;
-  name: string;
-  product: string;
-  material?: boolean;
-  cover: string;
-  price: number;
-  mg: number;
-  ml?: number;
-  stock: number | null;
-};
+function option(choice: Choice): Pack {
+  return {...choice, rate: 0, old: 0, rule: ""};
+}
 type Counts = Record<string, number>;
 const key = "scentory.basket.v1";
 let memory: string | undefined;
@@ -149,7 +143,8 @@ const Context = createContext<{
   open: () => void;
   notify: (notice: Notice) => void;
   change: (id: string, delta: number) => void;
-  add: (id: string, amount?: number) => void;
+  add: (pack: Pack, amount?: number) => void;
+  remember: (pack: Pack) => void;
   qty: Counts;
   total: number;
   sum: number;
@@ -159,10 +154,10 @@ const minimumOrder = 120000;
 const rub = (price: number) => (price / 100).toLocaleString("ru-RU") + " ₽";
 export function Basket({
   mapKey,
-  packs,
+  groups,
   children,
 }: {
-  packs: Pack[];
+  groups: PackGroup[];
   mapKey?: string;
   children: React.ReactNode;
 }) {
@@ -175,6 +170,13 @@ export function Basket({
   const saved = savedItems(
     useSyncExternalStore(subscribe, favSnapshot, () => "{}"),
   );
+  const raw = useSyncExternalStore(subscribe, snapshot, () => "{}");
+  const qty = counts(raw);
+  const selection = useSelection([...Object.keys(qty), ...Object.values(saved)], groups);
+  const {packs, pending, remember} = selection;
+  const loading = pending && (selection.error
+    ? <p role="alert">Не удалось загрузить товары. <button onClick={selection.retry}>Повторить</button></p>
+    : <p role="status">Загружаем товары…</p>);
   const favorites = packs.filter((p) => saved[p.product] === p.id);
   const [wanted, setWanted] = useState<Counts>({});
   const [feedback, report] = useState("");
@@ -184,8 +186,6 @@ export function Basket({
     savedDialog.current?.showModal();
   };
   const find = (id: string) => packs.find((p) => p.id === id);
-  const raw = useSyncExternalStore(subscribe, snapshot, () => "{}");
-  const qty = counts(raw);
   const [pendingClear, scheduleClear] = useState<{raw: string; until: number}>();
   const [seconds, countdown] = useState(3);
   const clearing = !!pendingClear && opened && pendingClear.raw === raw;
@@ -208,12 +208,6 @@ export function Basket({
     return () => window.clearInterval(timer);
   }, [clearing, pendingClear]);
   const lines = packs.filter((p) => qty[p.id]);
-  const hasItems = lines.length > 0;
-  useEffect(() => {
-    if (!hasItems) return;
-    // Load code only. Profile and address requests still require an open checkout.
-    void import("./Checkout").catch(() => {});
-  }, [hasItems]);
   const total = lines.reduce((s, p) => s + qty[p.id], 0);
   const sum = lines.reduce((s, p) => s + qty[p.id] * p.price, 0);
   const limit = (id: string) => {
@@ -323,15 +317,17 @@ export function Basket({
   }
   const change = (id: string, delta: number) =>
     updateBasket(id, delta, limit(id));
-  function add(id: string, amount = 1) {
-    const pack = find(id);
-    if (!pack || amount < 1 || (qty[id] || 0) + amount > limit(id)) return;
-    change(id, amount);
+  function add(pack: Pack, amount = 1) {
+    const {id} = pack;
+    const max = Math.min(9999, pack.stock ?? 9999);
+    if (amount < 1 || (qty[id] || 0) + amount > max) return;
+    if (!find(id)) remember(pack);
+    updateBasket(id, amount, max);
     notify({pack, kind:"cart", text:"В корзине · " + ((qty[id] || 0) + amount) + " уп."});
   }
   return (
     <Context.Provider
-      value={{ favorites, showFavorites, find, open, qty, total, sum, limit, add, notify, change }}
+      value={{ favorites, showFavorites, find, open, qty, total, sum, limit, add, notify, change, remember }}
     >
       {children}
       <div role="status" className="basketNotice">
@@ -343,30 +339,30 @@ export function Basket({
         {savedOpen && <>
         <div className="basketTop">
           <h2>Избранное</h2>
-          {!!favorites.length && <button title="Поделиться избранным" aria-label="Поделиться избранным" onClick={()=>copyList(favorites,wanted)}><Share2/></button>}
+          {!pending && !!favorites.length && <button title="Поделиться избранным" aria-label="Поделиться избранным" onClick={()=>copyList(favorites,wanted)}><Share2/></button>}
           <div className="basketTools"><CartButton drawer total={total} sum={sum} open={open}/></div>
           <button title="Закрыть" aria-label="Закрыть" onClick={()=>savedDialog.current?.close()}><X/></button>
         </div>
         {feedback && <div role="status" className="drawerMessage">{feedback}</div>}
-        {favorites.length ? <>
+        {loading || (favorites.length ? <>
           {favorites.map(p=>renderLine(p,true))}
           <div className="drawerButtons">
             <button onClick={()=>addSaved(favorites)}>Все товары в корзину</button>
             <button onClick={()=>{writeFavorites({});setWanted({});report("");}}>Очистить избранное</button>
           </div>
-        </> : <EmptyDrawer saved />}
+        </> : <EmptyDrawer saved />)}
         </>}
       </dialog>
       <dialog ref={dialog} onClose={()=>{scheduleClear(undefined);setOpened(false)}} className="storeBasket orderDrawer" aria-label="Корзина">
         <div className="basketTop">
           <h2>Оформление заказа</h2>
-          {!!total && <button className="shareCart" title="Поделиться корзиной" aria-label="Поделиться корзиной" onClick={()=>copyList(lines,qty)}><Share2/></button>}
+          {!pending && !!total && <button className="shareCart" title="Поделиться корзиной" aria-label="Поделиться корзиной" onClick={()=>copyList(lines,qty)}><Share2/></button>}
           <button title="Закрыть" aria-label="Закрыть" onClick={()=>dialog.current?.close()}><X/></button>
         </div>
         {feedback && <div role="status" className="drawerMessage">{feedback}</div>}
-        {receipt?<section className="orderGoal"><h3>Заявка №{receipt.number} принята</h3><p>Менеджер проверит наличие и свяжется с вами. Сейчас оплачивать не нужно.</p><Channels mode="receipt" open={opened}/>{receipt.account&&<Link href="/account?tab=orders">Мои заказы →</Link>}</section>:!total&&<EmptyDrawer />}
-        {lines.map(p=>renderLine(p))}
-        {!!total && <div className="drawerButtons">
+        {loading || (receipt?<section className="orderGoal"><h3>Заявка №{receipt.number} принята</h3><p>Менеджер проверит наличие и свяжется с вами. Сейчас оплачивать не нужно.</p><Channels mode="receipt" open={opened}/>{receipt.account&&<Link href="/account?tab=orders">Мои заказы →</Link>}</section>:!total&&<EmptyDrawer />)}
+        {!pending && lines.map(p=>renderLine(p))}
+        {!pending && !!total && <div className="drawerButtons">
           {clearing ? <button type="button" className="undoClear" onClick={()=>scheduleClear(undefined)}>
             <span role="status">Удаление через {seconds} с</span> · <b>Отменить</b>
           </button> : <button type="button" onClick={()=>{
@@ -374,7 +370,7 @@ export function Basket({
             scheduleClear({raw, until:Date.now()+3000});
           }}><Trash2/>Очистить корзину</button>}
         </div>}
-        {total > 0 && (
+        {!pending && total > 0 && (
           <>
             <h3 className="basketSum" aria-live="polite">Сумма: {opened ? <AnimatedSum sum={sum} /> : rub(sum)}</h3>
             <div className="orderGoal" data-half={sum >= minimumOrder/2} data-reached={sum >= minimumOrder}>
@@ -485,46 +481,48 @@ export function BasketButton({ quickOrder }: { quickOrder?: React.ReactNode }) {
     </div>
   ) : null;
 }
-export function SearchBasket({ id, label }: { id: string; label: string }) {
+export function SearchBasket({ choice, label }: { choice: Choice; label: string }) {
+  const {id} = choice;
   const cart = useContext(Context);
   if (!cart) return null;
-  const limit = cart.limit(id);
+  const limit = Math.min(9999,choice.stock ?? 9999);
   const n = cart.qty[id] || 0;
   if (n) return (
     <div className="packStepper" role="group" aria-label={"Количество · " + label}>
       <button title="Уменьшить количество" aria-label="Уменьшить количество" type="button" onClick={()=>cart.change(id,-1)}><Minus size={16}/></button>
       <output>{n}</output>
-      <button title="Увеличить количество" aria-label="Увеличить количество" type="button" disabled={n>=limit} onClick={()=>cart.add(id)}><Plus size={16}/></button>
+      <button title="Увеличить количество" aria-label="Увеличить количество" type="button" disabled={n>=limit} onClick={()=>cart.add(option(choice))}><Plus size={16}/></button>
     </div>
   );
   const full = !limit;
   const action = !limit ? "Нет в наличии" : full ? "Достигнут лимит" : "В корзину";
   return (
     <button type="button" className="searchBasket" aria-label={action + " · " + label}
-      title={action} disabled={full} onClick={() => cart.add(id)}>
+      title={action} disabled={full} onClick={() => cart.add(option(choice))}>
       <ScentoryBasket size={19} />
     </button>
   );
 }
 
 export function AddPack({
-  id,
+  choice,
   size,
   name,
 }: {
-  id: string;
+  choice: Choice;
   size: string;
   name: string;
 }) {
   const cart = useContext(Context);
   if (!cart) return null;
+  const {id} = choice;
   const n = cart.qty[id] || 0,
-    limit = cart.limit(id);
+    limit = Math.min(9999,choice.stock ?? 9999);
   if (n > 0 && limit > 0) return (
     <div className="packStepper" role="group" aria-label={"Количество · " + size + " " + (name || "")}>
       <button type="button" title="Уменьшить количество" aria-label="Уменьшить количество" onClick={()=>cart.change(id,-1)}><Minus size={16}/></button>
       <output>{n}</output>
-      <button type="button" title="Увеличить количество" aria-label="Увеличить количество" disabled={n>=limit} onClick={()=>cart.add(id)}><Plus size={16}/></button>
+      <button type="button" title="Увеличить количество" aria-label="Увеличить количество" disabled={n>=limit} onClick={()=>cart.add(option(choice))}><Plus size={16}/></button>
     </div>
   );
   const label = limit === 0 ? "Нет в наличии" : "В корзину";
@@ -535,7 +533,7 @@ export function AddPack({
       title={label}
       aria-label={label + " · " + size + " " + (name || "")}
       disabled={n >= limit}
-      onClick={() => cart.add(id)}
+      onClick={() => cart.add(option(choice))}
     >
       {limit > 0 && <ScentoryBasket size={20} />}
       <b>{label}</b>
@@ -562,15 +560,16 @@ function writeBasket(next: Counts) {
   window.dispatchEvent(new Event(key));
 }
 
-export function Favorite({id, cover = false}: {id:string; cover?:boolean}) {
+export function Favorite({id, choice, cover = false}: {id:string; choice?:Choice; cover?:boolean}) {
   const cart = useContext(Context);
-  const pack = cart?.find(id);
+  const pack = cart?.find(id) ?? (choice && option(choice));
   if (!cart || !pack) return null;
   const saved = cart.favorites.some(p=>p.id===id);
   const title = saved ? "Убрать из избранного" : "В избранное";
   return <button className={cover ? "favorite coverHeart" : "favorite"} type="button"
     title={title} aria-label={title+" · "+pack.name+" · "+packLabel(pack)} aria-pressed={saved}
     onClick={()=>{
+      if (!saved) cart.remember(pack);
       toggle(pack);
       cart.notify({pack,kind:"heart",text:saved?"Удалено из избранного":"В избранном"});
     }}>
@@ -620,7 +619,7 @@ export function PackActions({ id, size, price }: { id: string; size: string; pri
             <button type="button" title="Увеличить количество" aria-label="Увеличить количество" disabled={amount >= remaining} onClick={() => request(amount + 1)}><Plus size={16}/></button>
           </div>}
           <button type="button" title={label} className="packBasket" data-empty={limit === 0} aria-label={label} disabled={!remaining} onClick={() => {
-            cart.add(id, amount);
+            cart.add(pack, amount);
             request(1);
           }}>
             {limit > 0 && <ScentoryBasket size={20} />}

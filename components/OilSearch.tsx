@@ -111,7 +111,7 @@ export default function OilSearch({
                 <span>{x.name}</span>
                 <small>{x.weight && x.weight + " · "}{x.price}</small>
               </a>
-              {suggestions && <SearchBasket id={x.id} label={x.name + " " + x.weight} />}
+              {suggestions && <SearchBasket choice={{...x,price:x.cents,cover:x.cover ?? ""}} label={x.name + " " + x.weight} />}
             </div>
           )) : <p>Ничего не найдено</p>}
           {value.trim() ? !!items.length && <button>Все результаты →</button>
