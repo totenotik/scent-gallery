@@ -1,5 +1,15 @@
 "use client";
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, type PointerEvent, type ReactNode } from "react";
+
+function replay(event: PointerEvent<HTMLDivElement>) {
+  if (event.pointerType === "touch") return;
+  const layer = event.currentTarget.querySelector("svg");
+  // Restart only the artwork, leaving the photo zoom and image loading alone.
+  for (const animation of layer?.getAnimations?.({ subtree: true }) ?? []) {
+    animation.currentTime = 0;
+    animation.play();
+  }
+}
 
 export function Motion({ children }: { children: ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -22,5 +32,9 @@ export function Motion({ children }: { children: ReactNode }) {
       visible.disconnect();
     };
   }, []);
-  return <div ref={ref} className="motion">{children}</div>;
+  return (
+    <div ref={ref} className="motion" onPointerEnter={replay}>
+      {children}
+    </div>
+  );
 }

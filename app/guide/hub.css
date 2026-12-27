@@ -59,12 +59,10 @@
   outline-offset: -3px;
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .guideCover > .motion,
-  .guideHero .guideCover img {
+  .guideCover > .motion {
     transition: transform 0.32s ease;
   }
-  .guideCover:is(:hover, :focus-visible) > .motion,
-  .guideHero .guideCover:is(:hover, :focus-visible) img {
+  .guideCover:is(:hover, :focus-visible) > .motion {
     transform: scale(1.055);
   }
 }

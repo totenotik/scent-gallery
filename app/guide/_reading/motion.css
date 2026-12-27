@@ -16,7 +16,10 @@
 :is(.guideTeaser, .guideArticle) .motion {
   min-height: 255px;
 }
-:is(.guideTeaser, .guideArticle) .motion > svg {
+.guideHero .motion {
+  position: relative;
+}
+:is(.guideCover, .guideArticle) .motion > svg {
   stroke-width: 1;
   position: absolute;
   height: 100%;
@@ -24,7 +27,7 @@
   inset: 0;
   pointer-events: none;
 }
-:is(.guideTeaser, .guideArticle) .motion > svg * {
+:is(.guideCover, .guideArticle) .motion > svg * {
   opacity: 0;
 }
 @keyframes sgLine {
@@ -86,20 +89,20 @@
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  :is(.guideTeaser, .guideArticle) .run .line {
+  :is(.guideCover, .guideArticle) .run .line {
     stroke-dasharray: 1;
     animation: sgLine 3.8s ease-in-out both;
   }
-  :is(.guideTeaser, .guideArticle) .run .shine {
+  :is(.guideCover, .guideArticle) .run .shine {
     animation: sgLight 3s ease-in-out both;
   }
-  :is(.guideTeaser, .guideArticle) .run .rise {
+  :is(.guideCover, .guideArticle) .run .rise {
     animation: sgRise 3s ease-out both;
   }
-  :is(.guideTeaser, .guideArticle) .run .drop {
+  :is(.guideCover, .guideArticle) .run .drop {
     animation: sgDrop 2.15s cubic-bezier(0.44, 0.04, 0.96, 0.59) both;
   }
-  :is(.guideTeaser, .guideArticle) .run .late {
+  :is(.guideCover, .guideArticle) .run .late {
     animation-delay: 0.65s;
   }
   :is(.guideTeaser, .guideArticle) .fill {
