@@ -1,4 +1,4 @@
-import { read } from "@/lib/store";
+import { catalog } from "@/app/storefrontCatalog";
 import { storePacks } from "@/components/storePacks";
 
 // Only public data. Include sibling sizes so the drawer can switch packs locally.
@@ -10,7 +10,7 @@ export async function POST(request: Request) {
     return new Response(null, {status: 400});
   }
   const selected = new Set(ids);
-  const items = read().products.filter(p =>
+  const items = catalog().products.filter(p =>
     p.visible && p.variants.some(v => selected.has(v.variant_id)));
   return Response.json(await storePacks(items), {headers: {"Cache-Control": "private, no-store"}});
 }

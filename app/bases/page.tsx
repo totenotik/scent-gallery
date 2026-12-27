@@ -5,7 +5,7 @@ import { BasesGuide } from "@/components/Guides";
 import { BreadcrumbSchema, CatalogSchema } from "@/components/ProductSchema";
 import { connection } from "next/server";
 import Link from "next/link";
-import { catalog } from "@/lib/store";
+import { catalog } from "@/app/storefrontCatalog";
 import { CatalogGrid } from "@/components/FilterGrid";
 import { bases, basesSection } from "@/components/Bases";
 import { catalogPage } from "@/components/catalogPage";

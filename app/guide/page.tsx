@@ -2,6 +2,7 @@ import { canonicalStorefront } from "@/app/storefront-host";
 import Link from "next/link";
 import { PublicStore } from "@/components/PublicStore";
 import Image from "next/image";
+import diffuser from "./_reading/previews/diffuser.avif";
 import { Topics } from "./Topics";
 import { articlePath, articleTitle } from "./article";
 import "./hub.css";
@@ -37,15 +38,18 @@ export default async function Guide({ searchParams }: PageProps<"/guide">) {
           <Topics
             feature={
               <section className="guideHero">
-                <Image
-                  src="/bases-diffuser.webp"
-                  loading="eager"
-                  fetchPriority="high"
-                  unoptimized
-                  width={672}
-                  height={840}
-                  alt="Диффузор с деревянными палочками"
-                />
+                <picture style={{ display: "contents" }}>
+                  <source style={{ display: "none" }} type="image/avif" srcSet={diffuser.src} />
+                  <Image
+                    src="/bases-diffuser.webp"
+                    loading="eager"
+                    fetchPriority="high"
+                    unoptimized
+                    width={672}
+                    height={840}
+                    alt="Диффузор с деревянными палочками"
+                  />
+                </picture>
                 <div>
                   <small>Основы и добавки</small>
                   <h2>{articleTitle}</h2>

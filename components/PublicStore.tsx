@@ -3,7 +3,7 @@ import { storePacks } from "./storePacks";
 import type { Product } from "@/lib/catalog";
 import { SupportEmail } from "@/components/SupportEmail";
 import Link from "next/link";
-import { catalog } from "@/lib/store";
+import { catalog } from "@/app/storefrontCatalog";
 import { Basket } from "./Basket";
 import "./public-store.css";
 

@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { type Product, type Faq, pathOf } from "@/lib/catalog";
-import { catalog } from "@/lib/store";
+import { catalog } from "@/app/storefrontCatalog";
 import { cover } from "./Listing";
 import { JsonLd } from "./ProductSchema";
 import { QuestionList } from "./Question";

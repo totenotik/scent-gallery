@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 import { BreadcrumbSchema, OrganizationSchema, WebsiteSchema, CatalogSchema } from "./ProductSchema";
 import { PublicStore } from "./PublicStore";
 import { Collections } from "./Collections";
+import { NearPicture } from "./NearPicture";
 import { photo } from "./ShopHeader";
 import { CatalogGrid } from "./FilterGrid";
 import { searchProducts } from "./searchHit";
@@ -115,7 +116,7 @@ export default async function Storefront({
             )}
             belowGrid={brand && (
               <div className="brandIntro" data-brand-banner>
-                {photo("82db0491-4afc-4aea-811d-50f820f457bf", "Канистры с маслами CandleScience", false, "banner")}
+                <NearPicture>{photo("82db0491-4afc-4aea-811d-50f820f457bf", "Канистры с маслами CandleScience", false, "banner")}</NearPicture>
               </div>
             )}
             afterCatalog={!filtered && !overview && !params.category &&

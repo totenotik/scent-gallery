@@ -1,4 +1,4 @@
-import { read } from "@/lib/store";
+import { catalog } from "@/app/storefrontCatalog";
 import { basesSection } from "@/components/Bases";
 import { winterId, withSeasons } from "@/components/ScentSeasons";
 import { searchProducts } from "@/components/searchHit";
@@ -9,7 +9,7 @@ export function GET(request: Request) {
   const query = new URL(request.url).searchParams;
   const source = query.get("source");
   const materials = source === "bases";
-  const {products,sections} = read();
+  const {products,sections} = catalog();
   const base = basesSection(sections);
   const winter = winterId(sections);
   const visible = products.filter(p => p.visible && (materials ? base && p.sections.includes(base.id)

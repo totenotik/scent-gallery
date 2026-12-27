@@ -1,5 +1,5 @@
 import type { Product } from "@/lib/catalog";
-import { catalog } from "@/lib/store";
+import { catalog } from "@/app/storefrontCatalog";
 import { relatedPage } from "./relatedPage";
 import { RelatedSlider } from "./RelatedSlider";
 

@@ -27,7 +27,8 @@ import {
   type Order,
   type Line,
 } from "@/lib/orders";
-import { catalog, dir } from "@/lib/store";
+import { dir } from "@/lib/store";
+import { catalog } from "@/app/storefrontCatalog";
 import { owner, accountAdmin } from "@/app/access";
 import { inspectCustomer, saveProfile, changeOrder, registerShipment } from "./actions";
 import { Delivery, CopyLink } from "./_bank/Payment";
@@ -417,8 +418,15 @@ export default async function Cabinet({
       : [],
     tab === "shelf" || tab === "overview"
       ? sql<
-          { item: Line }[]
-        >`select distinct on (item->>'product_id') item from shop.orders cross join lateral jsonb_array_elements(items) item where ${scope} and paid and status!='cancelled' order by item->>'product_id',number desc`
+          { item: Line; total: number }[]
+        >`select item, count(*) over ()::int as total from (
+            select distinct on (item->>'product_id') item
+            from shop.orders cross join lateral jsonb_array_elements(items) item
+            where ${scope} and paid and status!='cancelled'
+            order by item->>'product_id', number desc
+          ) latest
+          order by item->>'product_id'
+          ${tab === "overview" ? sql`limit 4` : sql``}`
       : [],
   ]);
   const ready = !!(admin && id && orders.length && Object.hasOwn(orders[0],"tochka") && await credentials().catch(()=>null));
@@ -511,7 +519,7 @@ export default async function Cabinet({
               </Link>
             ) : (
               <Link prefetch={false} href={prefix + "shelf"}>
-                На полке<b>{shelf.length}</b>
+                На полке<b>{shelf[0]?.total ?? 0}</b>
               </Link>
             )}
           </div>
@@ -606,14 +614,12 @@ export default async function Cabinet({
             </div>
             {shelf.length > 0 && (
               <div className="shelf">
-                {shelf
-                  .slice(0, tab === "overview" ? 4 : undefined)
-                  .map(({ item }) => (
-                    <div key={item.product_id}>
-                      <Photo line={item} shelf />
-                      {item.name}
-                    </div>
-                  ))}
+                {shelf.map(({ item }) => (
+                  <div key={item.product_id}>
+                    <Photo line={item} shelf />
+                    {item.name}
+                  </div>
+                ))}
               </div>
             )}
           </section>

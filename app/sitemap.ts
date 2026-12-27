@@ -2,7 +2,7 @@ import { materials } from "./guide/materials";
 import { articlePath } from "./guide/article";
 import type { MetadataRoute } from "next";
 import { seo } from "@/lib/catalog";
-import { catalog } from "@/lib/store";
+import { catalog } from "@/app/storefrontCatalog";
 
 // The owner can publish or hide a product without rebuilding the site.
 export const dynamic = "force-dynamic";
