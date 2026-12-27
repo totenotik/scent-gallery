@@ -5,22 +5,30 @@ import { PackSelect } from "./PackSelect";
 
 import { purposes } from "./Bases";
 import { terms } from "@/lib/oil";
-import { ListView, TraitFilters } from "./FilterGrid";
+import { CardLayout, TraitFilters } from "./FilterGrid";
 import { useContext, useState, type ReactNode } from "react";
 import { AddPack, Favorite } from "./Basket";
 import { rub, type Weight } from "./OilWeights";
 
 export function CardPhoto({ id, alt, first }: { id: string; alt: string; first: boolean }) {
-  const list = useContext(ListView);
+  const { list, compact, sidebar } = useContext(CardLayout);
   const url = "/media/" + id + "?w=";
-  const widths = list ? [144, 360] : [324, 360, 540, 720];
+  // The compact photo only takes 32% of a card. In the regular grid the
+  // optional filter column takes 248px on desktop. Keep eager sizes in sync.
+  const widths = list ? [96, 144, 216] : [144, 216, 270, 324, 360, 432, 540, 640, 720];
+  const sizes = list ? "(max-width: 700px) 50px, 76px" :
+    compact ? "(max-width: 620px) 30vw, (max-width: 1150px) 15vw, 128px" :
+    "(max-width: 550px) calc(47vw - 22px), (max-width: 819px) calc(47vw - 30px), " +
+    "(max-width: 940px) calc(31.34vw - 34px), " +
+    (sidebar
+      ? "(max-width: 1079px) calc(31.34vw - 116px), (max-width: 1280px) calc(23.5vw - 96px), 205px"
+      : "(max-width: 1079px) calc(31.34vw - 34px), (max-width: 1280px) calc(23.5vw - 34px), 267px");
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img width={640} height={640} alt={alt} decoding="async"
       className="w-full max-w-md mx-auto object-cover rounded-xl mb-5"
-      loading={first ? "eager" : "lazy"} fetchPriority={first ? "high" : "auto"}
-      sizes={list ? "(max-width: 700px) 50px, 76px" :
-        "(max-width: 550px) calc(47vw - 22px), (max-width: 700px) 46vw, (max-width: 940px) 30vw, (max-width: 1300px) 23vw, 21vw"}
+      loading={first ? "eager" : "lazy"} fetchPriority={first ? "high" : "low"}
+      sizes={first ? sizes : "auto, " + sizes}
       srcSet={widths.map(w => url + w + " " + w + "w").join(", ")}
       src={url + widths[0]} />
   );
@@ -37,7 +45,7 @@ type CardProps = {
 };
 
 export function CatalogCard({ path, name, photo, rows, material, children, position }: CardProps) {
-  const list = useContext(ListView);
+  const { list } = useContext(CardLayout);
   const [picked, pick] = useState<string>();
   const current =
     rows.find((v) => v.variant_id === picked) ??
@@ -106,7 +114,7 @@ export function TraitTabs({
   facet: string[];
 }) {
   const filters = useContext(TraitFilters);
-  const list = useContext(ListView);
+  const { list } = useContext(CardLayout);
   const [expanded, setExpanded] = useState(false);
   if (!filters || list) return null;
   if (purpose.length) return (

@@ -11,7 +11,7 @@ import { searchForms } from "./layoutSearch";
 import atlas from "./atlas.json";
 import { purposes } from "./Bases";
 import { tags } from "./CollectionLabels";
-export const ListView = createContext(false);
+export const CardLayout = createContext({ list: false, compact: false, sidebar: false });
 type Trait = "family" | "facet" | "purpose";
 export const TraitFilters = createContext<{
   selected: Record<Trait, string[]>;
@@ -421,9 +421,9 @@ export function CatalogGrid({
         </section>}
         <div className="grid">
           {visible.length ? (
-            <ListView.Provider value={mode === "list"}>
+            <CardLayout.Provider value={{list: mode === "list", compact: mode === "compact", sidebar: !materials && sidebar}}>
               <TraitFilters.Provider value={mode !== "large" ? {selected, flip, highlighted} : null}>{visible}</TraitFilters.Provider>
-            </ListView.Provider>
+            </CardLayout.Provider>
           ) : (
             <div className="noResults">
               {materials ? "Нет подходящих материалов." : "Нет подходящих ароматов."}{" "}

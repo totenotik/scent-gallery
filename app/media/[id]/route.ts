@@ -5,7 +5,7 @@ import { dir, read } from "@/lib/store";
 import { owner } from "@/app/access";
 
 // Each upload has a fresh UUID. Always check visibility before reusing bytes.
-const widths = new Set([144, 324, 360, 540, 720]);
+const widths = new Set([96, 144, 216, 270, 324, 360, 432, 480, 540, 640, 720]);
 const cache = new Map<string, Buffer>();
 const pending = new Map<string, Promise<Buffer>>();
 const budget = 16 * 1024 * 1024;

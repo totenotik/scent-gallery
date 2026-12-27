@@ -8,6 +8,12 @@ const AccountMenu = dynamic(() => import("./AccountMenu"), { ssr: false });
 const LoginDialog = dynamic(() => import("@/app/account/LoginDialog"), {
   ssr: false,
 });
+// Start downloading the two small dialogs while the server checks the session.
+// Never cache the profile or infer permissions from the client.
+function prepareDialogs() {
+  void import("./AccountMenu").catch(() => {});
+  void import("@/app/account/LoginDialog").catch(() => {});
+}
 export function AccountLink() {
   const [open, setOpen] = useState(false);
   const [menu, setMenu] = useState<{
@@ -28,6 +34,8 @@ export function AccountLink() {
         aria-expanded={!!menu || open}
         className="mobileText profileLink"
         aria-label="Личный кабинет"
+        onPointerDown={prepareDialogs}
+        onFocus={prepareDialogs}
         onClick={async (e) => {
           if (
             e.ctrlKey ||

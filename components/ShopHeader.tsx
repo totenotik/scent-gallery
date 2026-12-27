@@ -10,7 +10,7 @@ import Link from "next/link";
 import { ChevronDown, Menu, Droplets, Layers, Flame, Grid2X2, FlaskConical, Truck, Tags, ChevronRight } from "lucide-react";
 import "./storefront.css";
 import Image from "next/image";
-export function photo(id: string | undefined, alt: string, priority = false, banner = false) {
+export function photo(id: string | undefined, alt: string, priority = false, kind: "banner" | "logo" | "cover" = "cover") {
   // Only serve the high-resolution originals while these exact uploads are active.
   const home = id === "5bb1b0f3-122a-443c-9a8b-c660f3c2f428";
   const brand = id === "82db0491-4afc-4aea-811d-50f820f457bf";
@@ -25,7 +25,7 @@ export function photo(id: string | undefined, alt: string, priority = false, ban
         alt={alt}
         loading={priority ? "eager" : "lazy"}
         fetchPriority={priority ? "high" : "auto"}
-        sizes="100vw"
+        sizes={home ? "(min-width: 1280px) 1200px, 94vw" : "100vw"}
         srcSet={home
           ? file + "-768.webp 768w, " + file + "-1440.webp 1440w, " + file + ".webp 2172w"
           : file + "-768.webp 768w, " + file + ".webp 1881w"}
@@ -36,7 +36,7 @@ export function photo(id: string | undefined, alt: string, priority = false, ban
   return id ? (
     <Image
       unoptimized
-      src={"/media/" + id + (banner ? "" : "?w=540")}
+      src={"/media/" + id + (kind === "banner" ? "" : kind === "logo" ? "?w=324" : "?w=540")}
       width={2172}
       height={724}
       loading={priority ? "eager" : "lazy"}
@@ -101,8 +101,8 @@ export function ShopHeader({
   return (
     <div className="shop stickyNav">
       <header className={staff ? "staffHeader" : undefined}>
-        <Link data-logo-hint="СЭ́НТОРИ" className="word" href="/">
-          {photo(logo, "SCENTORY", true)}
+        <Link prefetch={false} data-logo-hint="СЭ́НТОРИ" className="word" href="/">
+          {photo(logo, "SCENTORY", true, "logo")}
         </Link>
         <nav>
           <ShopMenu className="catalogMenu">

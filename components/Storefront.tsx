@@ -64,7 +64,7 @@ export default async function Storefront({
             <h1 className="hero">
               {page.cover === "5bb1b0f3-122a-443c-9a8b-c660f3c2f428" ? (
                 <>
-                  {photo(page.cover, "Мир ароматических масел · CandleScience · США", true, true)}
+                  {photo(page.cover, "Мир ароматических масел · CandleScience · США", true, "banner")}
                   <a className="heroAction" href="/candlescience" aria-label="В каталог" />
                 </>
               ) : (
@@ -73,7 +73,7 @@ export default async function Storefront({
                     page.cover,
                     "Мир ароматических масел · CandleScience · США — В каталог",
                     true,
-                    true,
+                    "banner",
                   )}
                 </a>
               )}
@@ -111,7 +111,7 @@ export default async function Storefront({
             )}
             belowGrid={brand && (
               <div className="brandIntro" data-brand-banner>
-                {photo("82db0491-4afc-4aea-811d-50f820f457bf", "Канистры с маслами CandleScience", false, true)}
+                {photo("82db0491-4afc-4aea-811d-50f820f457bf", "Канистры с маслами CandleScience", false, "banner")}
               </div>
             )}
             afterCatalog={!filtered && !overview && !params.category &&
