@@ -46,7 +46,7 @@ export default function Article({
             Сначала сравните свежую ветку и пряную хвою на бумаге. Затем
             проверьте, что останется от каждого впечатления в воске.
           </p>
-          <a className="cta pineJump" href="#tool-2">
+          <a className="cta" href="#tool-2">
             Выбрать характер ↓
           </a>
         </div>

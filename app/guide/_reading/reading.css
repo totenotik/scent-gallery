@@ -84,12 +84,17 @@
   border-color: #debca9;
 }
 .sg .guideIntro a.cta {
-  background: #f1eef5;
-  border-color: #ded5e5;
-  color: var(--accent);
+  background: var(--rust);
+  border-color: transparent;
+  color: #fff;
 }
-.sg .guideIntro a.cta:hover {
-  background: #e9e1ef;
+.sg .guideIntro a.cta:is(:hover, :focus-visible) {
+  background: #79331f;
+}
+@media (pointer: coarse) {
+  .sg .guideIntro a.cta {
+    min-height: 38px;
+  }
 }
 .sg button[aria-pressed="true"]:hover {
   background: #4f3267;
