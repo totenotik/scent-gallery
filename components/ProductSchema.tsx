@@ -23,8 +23,14 @@ const organization = {
 const shippingId = site + "/#shipping";
 const returnId = site + "/#returns";
 
+const phoneLabel = "+7 (919) 717-61-06";
+const phoneDigits = phoneLabel.replace(/\D/g, "");
+
 export const contacts = {
-  telephone: "+79091019706",
+  phoneLabel,
+  telephone: "+" + phoneDigits,
+  whatsapp: "https://wa.me/" + phoneDigits,
+  telegram: "scentory_ru",
   city: "Пермь",
   street: "ул. Солдатова, 26А",
 };

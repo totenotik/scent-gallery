@@ -53,9 +53,14 @@ export async function PublicStore({
             <div>
               <h2>Связаться с нами</h2>
               <a className="footNumber" href={"tel:" + contacts.telephone}>
-                +7 (909) 101-97-06
+                {contacts.phoneLabel}
               </a>
-              <p>WhatsApp · Telegram · MAX</p>
+              <p>
+                <a href={contacts.whatsapp}>WhatsApp</a> · MAX
+              </p>
+              <a href={"https://t.me/" + contacts.telegram}>
+                Telegram @{contacts.telegram}
+              </a>
               <SupportEmail />
             </div>
           </div>
