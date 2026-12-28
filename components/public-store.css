@@ -39,6 +39,43 @@
   font-weight: 600;
   line-height: 1.35;
 }
+.footMessengers {
+  display: flex;
+  gap: 6px;
+  margin-inline-start: -3px;
+}
+.footMessengers a {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+}
+.footGrid a[href^="mailto:"] {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  border-radius: 4px;
+}
+.footGrid a[href^="mailto:"]:is(:hover, :focus-visible) {
+  color: #efb39e;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.footGrid a[href^="mailto:"]:focus-visible,
+.footMessengers a:focus-visible {
+  outline: 2px solid var(--warm);
+  outline-offset: 1px;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .footMessengers svg {
+    transition: transform 180ms ease;
+  }
+  .footMessengers a:hover svg {
+    transform: scale(1.07);
+  }
+}
 .footWord {
   letter-spacing: 0.16em;
   font-size: 26px;
